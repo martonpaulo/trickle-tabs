@@ -14,18 +14,21 @@ const CANDIDATES = [
 
 export const browserPath = CANDIDATES.find((path) => existsSync(path));
 
-export async function launch({ extensionDir, startUrl, port = 9333 }) {
-  const profile = mkdtempSync(join(tmpdir(), 'trickle-tabs-profile-'));
+export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = [], profile: reuseProfile }) {
+  const profile = reuseProfile ?? mkdtempSync(join(tmpdir(), 'trickle-tabs-profile-'));
   const child = spawn(browserPath, [
     '--headless=new',
     `--user-data-dir=${profile}`,
     `--remote-debugging-port=${port}`,
     '--no-first-run',
     '--no-default-browser-check',
-    `--load-extension=${extensionDir}`,
-    // Chromium 137+ ignores --load-extension unless this feature is disabled.
-    '--disable-features=DisableLoadExtensionCommandLineSwitch',
-    startUrl,
+    ...(extensionDir ? [
+      `--load-extension=${extensionDir}`,
+      // Chromium 137+ ignores --load-extension unless this feature is disabled.
+      '--disable-features=DisableLoadExtensionCommandLineSwitch',
+    ] : []),
+    ...extraArgs,
+    ...(startUrl ? [startUrl] : []),
   ], { stdio: 'ignore' });
 
   let info;
@@ -71,12 +74,14 @@ export async function launch({ extensionDir, startUrl, port = 9333 }) {
     return result.result.value;
   }
 
-  async function close() {
+  // keepProfile leaves the profile on disk, so a test can start the browser again with it.
+  async function close({ keepProfile = false } = {}) {
+    await send('Browser.close').catch(() => {});
     ws.close();
+    await sleep(1000);
     child.kill();
-    await sleep(500);
-    rmSync(profile, { recursive: true, force: true });
+    if (!keepProfile && !reuseProfile) rmSync(profile, { recursive: true, force: true });
   }
 
-  return { send, attach, evaluate, close };
+  return { send, attach, evaluate, close, profile, pid: child.pid };
 }
