@@ -1,7 +1,7 @@
 import { copy } from './copy.js';
 import { $ } from './dom.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, freePercent, idleMinutesNow, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
+  ENABLED_KEY, SETTINGS_KEY, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
@@ -11,7 +11,7 @@ async function render() {
   const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   const enabled = local[ENABLED_KEY] ?? true;
   const settings = withDefaults(local[SETTINGS_KEY]);
-  const tabs = (await chrome.tabs.query({})).filter((t) => t.discarded || isWebUrl(t.url || t.pendingUrl));
+  const tabs = (await chrome.tabs.query({})).filter((t) => isAsleep(t) || isWebUrl(t.url || t.pendingUrl));
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
   const low = memoryIsLow(memory, settings);
   const [current] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -21,9 +21,9 @@ async function render() {
   $('enabled').setAttribute('aria-label', copy.switchLabel);
   $('status').textContent = enabled ? copy.statusOn : copy.statusOff;
 
-  $('sleeping-count').textContent = tabs.filter((t) => t.discarded).length;
+  $('sleeping-count').textContent = tabs.filter(isAsleep).length;
   $('sleeping-label').textContent = copy.sleeping;
-  $('open-count').textContent = tabs.filter((t) => !t.discarded).length;
+  $('open-count').textContent = tabs.filter((t) => !isAsleep(t)).length;
   $('open-label').textContent = copy.open;
   $('memory-label').textContent = copy.memoryLabel;
   if (memory) {

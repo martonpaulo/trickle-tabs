@@ -32,6 +32,10 @@ export const DEFAULT_SETTINGS = {
 
 export const isWebUrl = (url) => /^https?:/.test(url ?? '');
 
+// A tab uses no memory when the browser discarded it, and also when Brave restored it at startup
+// without loading it: such a tab has the status "unloaded" but is not marked as discarded.
+export const isAsleep = (tab) => tab.discarded || tab.status === 'unloaded';
+
 // Free memory as a whole percentage, as people read it.
 export const freePercent = (info) => Math.round((info.availableCapacity / info.capacity) * 100);
 export const ratioToPercent = (ratio) => Math.round(ratio * 100);
@@ -76,7 +80,7 @@ export function memoryIsLow(info, settings) {
 // The reason a tab must stay awake, or null when it may sleep.
 export function reasonToStayAwake(tab, settings) {
   if (tab.active) return 'active';
-  if (tab.discarded) return 'already asleep';
+  if (isAsleep(tab)) return 'already asleep';
   if (tab.audible) return 'playing sound';
   if (tab.pinned) return 'pinned';
   if (tab.status !== 'complete') return 'loading';

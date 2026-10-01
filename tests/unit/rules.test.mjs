@@ -50,6 +50,7 @@ test('tabs that must stay awake give their reason', () => {
   assert.equal(reasonToStayAwake(tab({ autoDiscardable: false }), settings), 'marked to stay awake');
   assert.equal(reasonToStayAwake(tab({ splitViewId: 4 }), settings), 'in split view');
   assert.equal(reasonToStayAwake(tab({ discarded: true }), settings), 'already asleep');
+  assert.equal(reasonToStayAwake(tab({ status: 'unloaded' }), settings), 'already asleep');
   assert.equal(reasonToStayAwake(tab({}), settings), null);
 });
 
