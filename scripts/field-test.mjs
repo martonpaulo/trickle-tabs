@@ -1,7 +1,7 @@
 // Field test with real websites: opens many background tabs at once in a headless Brave with a
 // temporary profile, without and then with the extension, and reports memory, CPU and, per site,
 // whether the tab kept its title, icon and URL and loaded when opened. Needs a network connection.
-// Usage: node scripts/field-test.mjs
+// Usage: node scripts/field-test.mjs [both|with|without]; EXTENSION_DIR selects another extension folder.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -30,7 +30,8 @@ const SITES = [
   'https://brave.com/',
 ];
 const SETTLE_MS = 45000;
-const extensionDir = fileURLToPath(new URL('../src/', import.meta.url));
+const extensionDir = process.env.EXTENSION_DIR ?? fileURLToPath(new URL('../src/', import.meta.url));
+const mode = process.argv[2] ?? 'both';
 
 // Sums memory (RSS) and CPU time of the browser process and every process it started.
 // Helper processes (one per site) do not carry the profile path, so they are found by parent ID.
@@ -105,7 +106,7 @@ async function run(withExtension) {
 }
 
 if (!browserPath) throw new Error('No Chromium browser found; set BROWSER_PATH.');
-const without = await run(false);
-console.error(JSON.stringify({ without: { ...without, sites: undefined } }));
-const withExt = await run(true);
+const without = mode === 'with' ? null : await run(false);
+if (without) console.error(JSON.stringify({ without: { ...without, sites: undefined } }));
+const withExt = mode === 'without' ? null : await run(true);
 console.log(JSON.stringify({ without, withExt }, null, 2));
