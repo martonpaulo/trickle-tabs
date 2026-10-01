@@ -10,4 +10,4 @@ check:
 
 ## test: browser test in a headless Brave; skipped when no Chromium browser is installed
 test:
-	node --test tests/e2e/
+	node --test --test-concurrency=1 tests/e2e/

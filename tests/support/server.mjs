@@ -1,7 +1,7 @@
 // A local site with slow pages, so a test can observe how many tabs load at the same time.
 import { createServer } from 'node:http';
 
-export function startServer({ pages }) {
+export function startServer({ pages, headerDelayMs = 0 }) {
   const requests = [];
   const server = createServer(async (req, res) => {
     requests.push({ at: Date.now(), path: req.url });
@@ -11,8 +11,10 @@ export function startServer({ pages }) {
       res.end('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="red"/></svg>');
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'text/html' });
     const page = req.url.match(/^\/page\/(\d+)/)?.[1];
+    // A slow server: the browser starts loading the tab before the page commits.
+    if (page && headerDelayMs) await new Promise((r) => setTimeout(r, headerDelayMs));
+    res.writeHead(200, { 'Content-Type': 'text/html' });
     if (!page) {
       const links = Array.from({ length: pages }, (_, i) => `<p><a id="l${i + 1}" href="/page/${i + 1}">link ${i + 1}</a></p>`);
       res.end(`<html><head><title>Start</title></head><body>${links.join('')}</body></html>`);

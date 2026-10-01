@@ -64,11 +64,16 @@ chrome.tabs.onCreated.addListener(async (tab) => {
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (fresh.has(tabId) && changeInfo.status === 'loading') {
-    // Only now does the browser know the tab's URL; discarding earlier leaves the tab blank.
+    // Wait until the browser knows the tab's URL: the queue needs it to load the tab again,
+    // and discarding earlier can leave the tab blank.
+    const url = tab.url || tab.pendingUrl;
+    if (!url) return;
     fresh.delete(tabId);
+    // Leave browser pages, files and other schemes alone.
+    if (!/^https?:/.test(url)) return;
     if (previewing.size < MAX_PARALLEL) return startPreview(tabId, null);
     const newId = await discard(tabId);
-    if (newId !== null) queue.push({ tabId: newId, url: tab.url });
+    if (newId !== null) queue.push({ tabId: newId, url });
     return;
   }
 
@@ -87,6 +92,18 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   forget(tabId);
   pump();
+});
+
+// The browser gives a tab a new ID when it discards or prerenders it; keep tracking the same tab.
+chrome.tabs.onReplaced.addListener((addedId, removedId) => {
+  if (fresh.delete(removedId)) fresh.add(addedId);
+  const waiting = queue.find((q) => q.tabId === removedId);
+  if (waiting) waiting.tabId = addedId;
+  const p = previewing.get(removedId);
+  if (p) {
+    previewing.delete(removedId);
+    previewing.set(addedId, p);
+  }
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
