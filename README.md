@@ -18,8 +18,8 @@ freezes. **Trickle Tabs makes each new background tab wait in a queue without lo
 tabs at a time, a tab loads only until its title and icon appear, and then waits again.** The page
 loads for real when you open the tab, also when you open it before its turn.
 
-**Tabs you stop using go to sleep.** A tab nobody looked at for 30 minutes is discarded, and for
-5 minutes when the computer is low on memory. It loads again when you open it. Trickle Tabs reads
+**Tabs you stop using go to sleep.** A tab nobody looked at for 10 minutes is discarded, and for
+3 minutes when the computer is low on memory. It loads again when you open it. Trickle Tabs reads
 the free memory itself, so it adapts to the computer without settings.
 
 **Some tabs never sleep:** the tab you are looking at, tabs playing sound, pinned tabs, and chat and
@@ -44,8 +44,23 @@ Brave 1.96 or later on macOS. Other browsers and systems are not supported.
 Open links in the background as usual: <kbd>Cmd</kbd>+click, a middle click, or **Open all
 bookmarks**. The tabs appear with their title and icon. Open a tab to load its page.
 
-Select the Trickle Tabs icon in the toolbar to turn it off. The icon shows **off**. Select it again
-to turn it on. Brave remembers the choice when it restarts.
+Select the Trickle Tabs icon in the toolbar to see how many tabs sleep and how much memory is free.
+From there:
+
+| Control | What it does |
+| :--- | :--- |
+| On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
+| Keep this site awake | Adds the current site to the keep-awake list, or removes it. |
+| Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
+| Settings | Opens the settings page. |
+
+### Settings
+
+| Setting | Default |
+| :--- | :--- |
+| Put a tab to sleep after | 10 minutes |
+| When memory is low, after | 3 minutes; memory is low below 20% free |
+| Sites that stay awake | chat and mail sites; add or remove any site |
 
 ## Check that it works
 
@@ -73,7 +88,7 @@ tabs.
 - A waiting tab loads its page twice in total: once for its title and icon, and once when you open it. A single-use link, such as a password reset link, can expire in between. Open such a link in the current tab.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
 - A sleeping tab loads again when you open it. Text you typed in a form of a tab you left for
-  30 minutes can be lost. Pin such a tab to keep it awake.
+  10 minutes can be lost. Pin such a tab to keep it awake.
 - Only Brave on macOS is supported.
 
 ## Uninstall

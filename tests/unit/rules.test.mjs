@@ -4,7 +4,7 @@ import {
   DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
-const settings = DEFAULT_SETTINGS;
+const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5 };
 const MIN = 60_000;
 const now = 100 * MIN;
 const tab = (fields) => ({
@@ -73,6 +73,11 @@ test('tabs the queue is handling are left to it', () => {
 });
 
 test('stored settings keep defaults for missing fields', () => {
-  assert.equal(withDefaults({ idleMinutes: 10 }).pressureIdleMinutes, 5);
-  assert.equal(withDefaults(undefined).idleMinutes, 30);
+  assert.equal(withDefaults({ idleMinutes: 20 }).pressureIdleMinutes, 3);
+  assert.equal(withDefaults(undefined).idleMinutes, 10);
+});
+
+test('an idle time of "never" puts no tab to sleep', () => {
+  const never = { ...settings, idleMinutes: null };
+  assert.deepEqual(tabsToSleep([tab({ id: 6, lastAccessed: 0 })], { now, settings: never, memoryLow: false }), []);
 });

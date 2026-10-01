@@ -1,6 +1,7 @@
 // Pure rules: which tabs may sleep, and when. No browser API here, so Node tests can import it.
 
 export const SETTINGS_KEY = 'trickle-tabs.settings';
+export const ENABLED_KEY = 'trickle-tabs.enabled';
 
 // Sites that must stay awake to receive messages or calls. The owner can add or remove sites.
 export const DEFAULT_KEEP_AWAKE = [
@@ -21,9 +22,9 @@ export const DEFAULT_KEEP_AWAKE = [
 
 export const DEFAULT_SETTINGS = {
   // A tab nobody looked at for this long sleeps, when the computer has memory to spare.
-  idleMinutes: 30,
+  idleMinutes: 10,
   // The same, when free memory is low.
-  pressureIdleMinutes: 5,
+  pressureIdleMinutes: 3,
   // Free memory below this share of the total counts as low.
   pressureRatio: 0.2,
   keepAwake: DEFAULT_KEEP_AWAKE,
@@ -82,9 +83,16 @@ export function reasonToStayAwake(tab, settings) {
   return null;
 }
 
+// The idle time that applies now, in minutes; null means tabs never sleep.
+export function idleMinutesNow(settings, memoryLow) {
+  return memoryLow ? settings.pressureIdleMinutes : settings.idleMinutes;
+}
+
 // Tabs to put to sleep now, least recently used first.
 export function tabsToSleep(tabs, { now, settings, memoryLow, busy = new Set() }) {
-  const idleMs = (memoryLow ? settings.pressureIdleMinutes : settings.idleMinutes) * 60_000;
+  const minutes = idleMinutesNow(settings, memoryLow);
+  if (minutes === null) return [];
+  const idleMs = minutes * 60_000;
   return tabs
     .filter((tab) => !busy.has(tab.id) && reasonToStayAwake(tab, settings) === null)
     .filter((tab) => now - (tab.lastAccessed ?? now) >= idleMs)

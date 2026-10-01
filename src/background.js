@@ -10,9 +10,8 @@
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
 
-import { SETTINGS_KEY, keepsAwake, memoryIsLow, tabsToSleep, withDefaults } from './rules.js';
+import { ENABLED_KEY, SETTINGS_KEY, keepsAwake, memoryIsLow, tabsToSleep, withDefaults } from './rules.js';
 
-const ENABLED_KEY = 'trickle-tabs.enabled';
 const STATE_KEY = 'trickle-tabs.state';
 const SWEEP_ALARM = 'trickle-tabs.sweep';
 const MAX_PARALLEL = 2;
@@ -158,15 +157,19 @@ async function markAwakeSites() {
   }
 }
 
-// Puts tabs to sleep that nobody looked at for a while: 30 minutes by default, 5 when memory is low.
-async function sleepIdleTabs() {
-  if (!enabled) return;
+// Puts tabs to sleep that nobody looked at for a while: 10 minutes by default, 3 when memory is low.
+// "now" puts every tab that may sleep to sleep at once, whatever its idle time.
+async function sleepIdleTabs({ now = false } = {}) {
+  if (!enabled && !now) return 0;
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
   const busy = new Set([...state.queue.map((q) => q.tabId), ...Object.keys(state.previewing).map(Number)]);
   // Tabs this extension marked stay awake because of their site, so the mark is not a separate reason.
   const tabs = (await chrome.tabs.query({})).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
-  const sleepers = tabsToSleep(tabs, { now: Date.now(), settings, memoryLow: memoryIsLow(memory, settings), busy });
-  for (const tab of sleepers) await discard(tab.id);
+  const rules = now ? { ...settings, idleMinutes: 0, pressureIdleMinutes: 0 } : settings;
+  const sleepers = tabsToSleep(tabs, { now: Date.now(), settings: rules, memoryLow: memoryIsLow(memory, settings), busy });
+  let count = 0;
+  for (const tab of sleepers) if ((await discard(tab.id)) !== null) count += 1;
+  return count;
 }
 
 chrome.tabs.onCreated.addListener(async (tab) => {
@@ -242,19 +245,26 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === SWEEP_ALARM) await sweep();
 });
 
+// The popup and the settings page change these values; this worker reacts to them.
 chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== 'local' || !changes[SETTINGS_KEY]) return;
+  if (area !== 'local') return;
   await ready;
-  settings = withDefaults(changes[SETTINGS_KEY].newValue);
-  await markAwakeSites();
+  if (changes[ENABLED_KEY]) {
+    enabled = changes[ENABLED_KEY].newValue ?? true;
+    await showEnabled();
+  }
+  if (changes[SETTINGS_KEY]) {
+    settings = withDefaults(changes[SETTINGS_KEY].newValue);
+    await markAwakeSites();
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+  if (message?.type !== 'sleep-now') return false;
+  ready.then(() => sleepIdleTabs({ now: true })).then((count) => reply({ count }));
+  return true; // The reply is asynchronous.
 });
 
 // Lets the browser tests run the minute check at once instead of waiting for the alarm.
 globalThis.trickleTabs = { sweep: async () => { await ready; await sweep(); } };
 
-chrome.action.onClicked.addListener(async () => {
-  await ready;
-  enabled = !enabled;
-  await chrome.storage.local.set({ [ENABLED_KEY]: enabled });
-  await showEnabled();
-});

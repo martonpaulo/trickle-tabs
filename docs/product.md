@@ -24,8 +24,9 @@ moment the tabs open.
 - **Restored tabs wait.** Brave 1.96.60 already restores background tabs without loading them,
   so Trickle Tabs adds nothing there (measured in
   [`docs/research/2026-10-field-test.md`](research/2026-10-field-test.md)).
-- **Idle tabs pause.** A tab nobody looked at for 30 minutes is discarded, and for 5 minutes when
-  free memory is below 20%. Brave's Memory Saver stays on as a second line of protection.
+- **Idle tabs pause.** A tab nobody looked at for 10 minutes is discarded, and for 3 minutes when
+  free memory is below 20% (owner decision, 2026-10-01: 30 minutes was too long). The settings page
+  changes both times. Brave's Memory Saver stays on as a second line of protection.
 - **Some tabs stay on.** Tabs that must stay active are never paused: the active tab, pinned tabs,
   tabs playing audio, chat and mail sites, and every site in the keep-awake list. The same tabs are
   also protected from Brave's Memory Saver.
