@@ -1,0 +1,92 @@
+// Pure rules: which tabs may sleep, and when. No browser API here, so Node tests can import it.
+
+export const SETTINGS_KEY = 'trickle-tabs.settings';
+
+// Sites that must stay awake to receive messages or calls. The owner can add or remove sites.
+export const DEFAULT_KEEP_AWAKE = [
+  'web.whatsapp.com',
+  'web.telegram.org',
+  'messenger.com',
+  'discord.com',
+  'slack.com',
+  'teams.microsoft.com',
+  'teams.live.com',
+  'meet.google.com',
+  'mail.google.com',
+  'calendar.google.com',
+  'outlook.live.com',
+  'outlook.office.com',
+  'zoom.us',
+];
+
+export const DEFAULT_SETTINGS = {
+  // A tab nobody looked at for this long sleeps, when the computer has memory to spare.
+  idleMinutes: 30,
+  // The same, when free memory is low.
+  pressureIdleMinutes: 5,
+  // Free memory below this share of the total counts as low.
+  pressureRatio: 0.2,
+  keepAwake: DEFAULT_KEEP_AWAKE,
+};
+
+export function withDefaults(stored) {
+  return { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+}
+
+// "slack.com" matches "slack.com" and "app.slack.com", never "notslack.com".
+export function hostMatches(host, site) {
+  const h = (host ?? '').toLowerCase().replace(/^www\./, '');
+  const s = site.toLowerCase().trim().replace(/^www\./, '');
+  return s !== '' && (h === s || h.endsWith(`.${s}`));
+}
+
+export function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+
+export function keepsAwake(url, settings) {
+  const host = hostOf(url);
+  return settings.keepAwake.some((site) => hostMatches(host, site));
+}
+
+// Normalizes what a person types in the site list: "https://www.Slack.com/x" becomes "slack.com".
+export function normalizeSite(input) {
+  const text = (input ?? '').trim().toLowerCase();
+  if (!text) return '';
+  const host = text.includes('://') ? hostOf(text) : text.split('/')[0];
+  return host.replace(/^www\./, '').replace(/:\d+$/, '');
+}
+
+export function memoryIsLow(info, settings) {
+  if (!info?.capacity) return false;
+  return info.availableCapacity / info.capacity < settings.pressureRatio;
+}
+
+// The reason a tab must stay awake, or null when it may sleep.
+export function reasonToStayAwake(tab, settings) {
+  if (tab.active) return 'active';
+  if (tab.discarded) return 'already asleep';
+  if (tab.audible) return 'playing sound';
+  if (tab.pinned) return 'pinned';
+  if (tab.status !== 'complete') return 'loading';
+  if (!/^https?:/.test(tab.url ?? '')) return 'not a web page';
+  if (keepsAwake(tab.url, settings)) return 'site kept awake';
+  // Another extension or the owner asked the browser never to discard this tab.
+  if (tab.autoDiscardable === false) return 'marked to stay awake';
+  // Brave split view shows two tabs at the same time; the second one is visible.
+  if (tab.splitViewId !== undefined && tab.splitViewId !== -1) return 'in split view';
+  return null;
+}
+
+// Tabs to put to sleep now, least recently used first.
+export function tabsToSleep(tabs, { now, settings, memoryLow, busy = new Set() }) {
+  const idleMs = (memoryLow ? settings.pressureIdleMinutes : settings.idleMinutes) * 60_000;
+  return tabs
+    .filter((tab) => !busy.has(tab.id) && reasonToStayAwake(tab, settings) === null)
+    .filter((tab) => now - (tab.lastAccessed ?? now) >= idleMs)
+    .sort((a, b) => (a.lastAccessed ?? 0) - (b.lastAccessed ?? 0));
+}

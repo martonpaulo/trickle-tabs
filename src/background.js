@@ -4,8 +4,13 @@
 // The page loads for real when the user opens the tab.
 // Discarding is native to the browser: if the extension is removed, the tabs keep working.
 //
+// Tabs nobody looked at for a while also go to sleep (discarded); the time depends on how much
+// memory is free. Sites in the keep-awake list never sleep, and Brave's Memory Saver is told the same.
+//
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
+
+import { SETTINGS_KEY, keepsAwake, memoryIsLow, tabsToSleep, withDefaults } from './rules.js';
 
 const ENABLED_KEY = 'trickle-tabs.enabled';
 const STATE_KEY = 'trickle-tabs.state';
@@ -17,15 +22,18 @@ const ICON_GRACE_MS = 2000; // the browser fetches the favicon only after the pa
 // queue: [{ tabId, url }], discarded tabs waiting for their preview, oldest first.
 // previewing: { [tabId]: { url, startedAt, title, icon } }, tabs loading until title and icon arrive.
 // fresh: [tabId], background tabs whose URL was not known yet when they were created.
-let state = { queue: [], previewing: {}, fresh: [] };
+// marked: [tabId], tabs this extension marked as not discardable because their site stays awake.
+let state = { queue: [], previewing: {}, fresh: [], marked: [] };
 let enabled = true;
+let settings = withDefaults();
 const timers = new Map();
 
 const ready = (async () => {
   const stored = await chrome.storage.session.get(STATE_KEY);
-  if (stored[STATE_KEY]) state = stored[STATE_KEY];
-  const local = await chrome.storage.local.get(ENABLED_KEY);
+  if (stored[STATE_KEY]) state = { ...state, ...stored[STATE_KEY] };
+  const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   enabled = local[ENABLED_KEY] ?? true;
+  settings = withDefaults(local[SETTINGS_KEY]);
   await showEnabled();
   await chrome.alarms.create(SWEEP_ALARM, { periodInMinutes: 1 });
   await sweep();
@@ -120,6 +128,45 @@ async function sweep() {
     else setTimer(tabId, left);
   }
   await pump();
+  await markAwakeSites();
+  await sleepIdleTabs();
+}
+
+// Tells the browser, and so Brave's Memory Saver, never to discard tabs of keep-awake sites,
+// and removes that mark from tabs this extension marked when their site no longer stays awake.
+async function markAwakeSites() {
+  const marked = new Set(state.marked);
+  for (const tab of await chrome.tabs.query({})) {
+    const awake = /^https?:/.test(tab.url ?? '') && keepsAwake(tab.url, settings);
+    try {
+      if (awake && tab.autoDiscardable !== false) {
+        await chrome.tabs.update(tab.id, { autoDiscardable: false });
+        marked.add(tab.id);
+      } else if (!awake && marked.has(tab.id)) {
+        await chrome.tabs.update(tab.id, { autoDiscardable: true });
+        marked.delete(tab.id);
+      }
+    } catch {
+      marked.delete(tab.id); // The tab was closed.
+    }
+  }
+  const open = new Set((await chrome.tabs.query({})).map((t) => t.id));
+  const next = [...marked].filter((id) => open.has(id));
+  if (JSON.stringify(next) !== JSON.stringify(state.marked)) {
+    state.marked = next;
+    await save();
+  }
+}
+
+// Puts tabs to sleep that nobody looked at for a while: 30 minutes by default, 5 when memory is low.
+async function sleepIdleTabs() {
+  if (!enabled) return;
+  const memory = await chrome.system.memory.getInfo().catch(() => undefined);
+  const busy = new Set([...state.queue.map((q) => q.tabId), ...Object.keys(state.previewing).map(Number)]);
+  // Tabs this extension marked stay awake because of their site, so the mark is not a separate reason.
+  const tabs = (await chrome.tabs.query({})).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
+  const sleepers = tabsToSleep(tabs, { now: Date.now(), settings, memoryLow: memoryIsLow(memory, settings), busy });
+  for (const tab of sleepers) await discard(tab.id);
 }
 
 chrome.tabs.onCreated.addListener(async (tab) => {
@@ -145,6 +192,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (Object.keys(state.previewing).length < MAX_PARALLEL) return startPreview(tabId, url, { navigate: false });
     return hold(tabId, url);
   }
+
+  if (changeInfo.url && keepsAwake(changeInfo.url, settings)) await markAwakeSites();
 
   const preview = state.previewing[tabId];
   if (!preview) return;
@@ -192,6 +241,16 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   await ready;
   if (alarm.name === SWEEP_ALARM) await sweep();
 });
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local' || !changes[SETTINGS_KEY]) return;
+  await ready;
+  settings = withDefaults(changes[SETTINGS_KEY].newValue);
+  await markAwakeSites();
+});
+
+// Lets the browser tests run the minute check at once instead of waiting for the alarm.
+globalThis.trickleTabs = { sweep: async () => { await ready; await sweep(); } };
 
 chrome.action.onClicked.addListener(async () => {
   await ready;

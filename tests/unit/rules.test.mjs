@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, tabsToSleep, withDefaults,
+} from '../../src/rules.js';
+
+const settings = DEFAULT_SETTINGS;
+const MIN = 60_000;
+const now = 100 * MIN;
+const tab = (fields) => ({
+  id: 1, active: false, discarded: false, audible: false, pinned: false, status: 'complete',
+  url: 'https://example.com/', autoDiscardable: true, lastAccessed: now - 60 * MIN, ...fields,
+});
+
+test('a site matches itself and its subdomains, never a look-alike', () => {
+  assert.equal(hostMatches('app.slack.com', 'slack.com'), true);
+  assert.equal(hostMatches('slack.com', 'slack.com'), true);
+  assert.equal(hostMatches('www.slack.com', 'slack.com'), true);
+  assert.equal(hostMatches('notslack.com', 'slack.com'), false);
+  assert.equal(hostMatches('slack.com.evil.io', 'slack.com'), false);
+  assert.equal(hostMatches('slack.com', ''), false);
+});
+
+test('chat sites stay awake by default', () => {
+  assert.equal(keepsAwake('https://web.whatsapp.com/', settings), true);
+  assert.equal(keepsAwake('https://app.slack.com/client/T1', settings), true);
+  assert.equal(keepsAwake('https://www.youtube.com/watch?v=x', settings), false);
+});
+
+test('what a person types becomes a plain site name', () => {
+  assert.equal(normalizeSite('  https://www.Example.com/path?q=1 '), 'example.com');
+  assert.equal(normalizeSite('chat.example.org/support'), 'chat.example.org');
+  assert.equal(normalizeSite('localhost:8080'), 'localhost');
+  assert.equal(normalizeSite(''), '');
+});
+
+test('memory is low below the configured share of the total', () => {
+  assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 1e9 }, settings), true);
+  assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 3e9 }, settings), false);
+  assert.equal(memoryIsLow(undefined, settings), false);
+});
+
+test('tabs that must stay awake give their reason', () => {
+  assert.equal(reasonToStayAwake(tab({ active: true }), settings), 'active');
+  assert.equal(reasonToStayAwake(tab({ audible: true }), settings), 'playing sound');
+  assert.equal(reasonToStayAwake(tab({ pinned: true }), settings), 'pinned');
+  assert.equal(reasonToStayAwake(tab({ status: 'loading' }), settings), 'loading');
+  assert.equal(reasonToStayAwake(tab({ url: 'brave://settings' }), settings), 'not a web page');
+  assert.equal(reasonToStayAwake(tab({ url: 'https://discord.com/app' }), settings), 'site kept awake');
+  assert.equal(reasonToStayAwake(tab({ autoDiscardable: false }), settings), 'marked to stay awake');
+  assert.equal(reasonToStayAwake(tab({ splitViewId: 4 }), settings), 'in split view');
+  assert.equal(reasonToStayAwake(tab({ discarded: true }), settings), 'already asleep');
+  assert.equal(reasonToStayAwake(tab({}), settings), null);
+});
+
+test('idle tabs sleep, least recently used first; recent tabs stay awake', () => {
+  const tabs = [
+    tab({ id: 1, lastAccessed: now - 40 * MIN }),
+    tab({ id: 2, lastAccessed: now - 90 * MIN }),
+    tab({ id: 3, lastAccessed: now - 10 * MIN }),
+  ];
+  assert.deepEqual(tabsToSleep(tabs, { now, settings, memoryLow: false }).map((t) => t.id), [2, 1]);
+});
+
+test('with low memory, tabs sleep sooner', () => {
+  const tabs = [tab({ id: 3, lastAccessed: now - 10 * MIN }), tab({ id: 4, lastAccessed: now - 2 * MIN })];
+  assert.deepEqual(tabsToSleep(tabs, { now, settings, memoryLow: true }).map((t) => t.id), [3]);
+});
+
+test('tabs the queue is handling are left to it', () => {
+  const tabs = [tab({ id: 5 })];
+  assert.deepEqual(tabsToSleep(tabs, { now, settings, memoryLow: false, busy: new Set([5]) }), []);
+});
+
+test('stored settings keep defaults for missing fields', () => {
+  assert.equal(withDefaults({ idleMinutes: 10 }).pressureIdleMinutes, 5);
+  assert.equal(withDefaults(undefined).idleMinutes, 30);
+});

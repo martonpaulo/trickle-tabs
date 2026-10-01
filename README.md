@@ -18,8 +18,16 @@ freezes. **Trickle Tabs makes each new background tab wait in a queue without lo
 tabs at a time, a tab loads only until its title and icon appear, and then waits again.** The page
 loads for real when you open the tab, also when you open it before its turn.
 
-A waiting tab is a normal browser tab, discarded by the browser itself. If you remove Trickle Tabs,
-your tabs keep working.
+**Tabs you stop using go to sleep.** A tab nobody looked at for 30 minutes is discarded, and for
+5 minutes when the computer is low on memory. It loads again when you open it. Trickle Tabs reads
+the free memory itself, so it adapts to the computer without settings.
+
+**Some tabs never sleep:** the tab you are looking at, tabs playing sound, pinned tabs, and chat and
+mail sites such as WhatsApp, Telegram, Messenger, Discord, Slack, Teams, Google Meet, Gmail,
+Google Calendar, Outlook and Zoom. Brave's Memory Saver also leaves these sites awake.
+
+A waiting or sleeping tab is a normal browser tab, discarded by the browser itself. If you remove
+Trickle Tabs, your tabs keep working.
 
 ## Requirements
 
@@ -56,13 +64,16 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 ## Privacy
 
 Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address
-of each new tab only to load the tab later. It stores its on or off state, and, until Brave closes,
-the queue of waiting tabs.
+of each tab only to load it later and to check the keep-awake sites. It reads how much memory is
+free. It stores its on or off state and its settings, and, until Brave closes, the queue of waiting
+tabs.
 
 ## Limitations
 
 - A waiting tab loads its page twice in total: once for its title and icon, and once when you open it. A single-use link, such as a password reset link, can expire in between. Open such a link in the current tab.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
+- A sleeping tab loads again when you open it. Text you typed in a form of a tab you left for
+  30 minutes can be lost. Pin such a tab to keep it awake.
 - Only Brave on macOS is supported.
 
 ## Uninstall
