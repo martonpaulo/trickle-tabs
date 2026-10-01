@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Background tabs show their title and icon, but load only when you open them.",
   "permissions": [
+    "alarms",
     "storage",
     "tabs"
   ],

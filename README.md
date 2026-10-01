@@ -14,8 +14,9 @@ Keeps Brave fast when you open many tabs: background tabs show their title and i
 ## Why Trickle Tabs
 
 When you open many links at once, every background tab loads at the same time, and a slow computer
-freezes. **Trickle Tabs lets each background tab load only until its title and icon appear, two
-tabs at a time, and then makes it wait.** The page loads for real when you open the tab.
+freezes. **Trickle Tabs makes each new background tab wait in a queue without loading. In its turn, two
+tabs at a time, a tab loads only until its title and icon appear, and then waits again.** The page
+loads for real when you open the tab, also when you open it before its turn.
 
 A waiting tab is a normal browser tab, discarded by the browser itself. If you remove Trickle Tabs,
 your tabs keep working.
@@ -36,7 +37,7 @@ Open links in the background as usual: <kbd>Cmd</kbd>+click, a middle click, or 
 bookmarks**. The tabs appear with their title and icon. Open a tab to load its page.
 
 Select the Trickle Tabs icon in the toolbar to turn it off. The icon shows **off**. Select it again
-to turn it on. The browser turns it on again when it restarts.
+to turn it on. Brave remembers the choice when it restarts.
 
 ## Check that it works
 
@@ -48,17 +49,19 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 | Symptom | Fix |
 | :--- | :--- |
 | Background tabs still load at the same time | Open `brave://extensions` and check that Trickle Tabs is on and shows no error. |
+| A tab shows no title for a while | It is waiting in the queue; with many tabs, the last ones wait about a minute. Open it to load it now. |
 | A tab shows its address instead of its title | The page did not send a title within 6 seconds. Open the tab once; it keeps the title after that. |
 | The extension disappeared after you moved the folder | Select **Load unpacked** again and choose the new `src` folder. |
 
 ## Privacy
 
 Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address
-of each new tab only to load the tab again later, and it stores only its on or off state, in memory.
+of each new tab only to load the tab later. It stores its on or off state, and, until Brave closes,
+the queue of waiting tabs.
 
 ## Limitations
 
-- Tabs that Brave restores at startup still load at the same time.
+- A waiting tab loads its page twice in total: once for its title and icon, and once when you open it. A single-use link, such as a password reset link, can expire in between. Open such a link in the current tab.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
 - Only Brave on macOS is supported.
 
