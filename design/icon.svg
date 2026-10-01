@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 120 120">
+  <title>Trickle Tabs</title>
+  <rect width="120" height="120" rx="26" fill="#7C3AED"/>
+  <path d="M22 92 V44 Q22 36 30 36 H56 Q62 36 65 42 L69 50 H90 Q98 50 98 58 V92 Q98 98 92 98 H28 Q22 98 22 92 Z" fill="#FFFFFF"/>
+  <rect x="49" y="62" width="8" height="24" rx="2" fill="#7C3AED"/>
+  <rect x="63" y="62" width="8" height="24" rx="2" fill="#7C3AED"/>
+</svg>

@@ -13,3 +13,7 @@ select the reload button in `brave://extensions` after each change.
 
 `make test` skips the browser test when no Chromium browser is installed. Set `BROWSER_PATH` to use
 another Chromium browser.
+
+The icons in `src/icons/` are rendered from `design/icon.svg` and `design/icon-16.svg` with
+`scripts/render-icons.sh`, which needs `rsvg-convert` (`brew install librsvg`). Run it after you
+change an icon source, and commit the PNG files.
