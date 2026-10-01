@@ -21,6 +21,8 @@
 - Merge policy: merge commits only, every commit of the branch preserved. Never squash.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`.
 - Delete branches after merge: enabled.
+- Default-branch protection: none, because every change goes directly to `main`.
+- Secret scanning and push protection: unavailable for this private repository on the current GitHub plan (`security_and_analysis` reads `null`); the publishing gate in `skd-github-publishing-conventions` still applies.
 - Release, signing, and secret-storage policy: Not applicable. There is no distribution channel: the owner loads `src/` in Brave as an unpacked extension. No signing and no secrets.
 - Skills baseline revision: `1cee2363dbecf197f915595bded3021b732cb8a8`
 - Skills baseline applied: `2026-10-01`
