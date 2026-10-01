@@ -6,12 +6,13 @@ export const copy = {
   statusOff: 'Paused: tabs load and stay open as usual',
   sleeping: 'sleeping',
   open: 'open',
+  sleptToday: (n) => (n === 1 ? 'Today, 1 tab went to sleep.' : `Today, ${n} tabs went to sleep.`),
   memoryLabel: 'Memory',
   memoryFree: (percent) => `${percent}% free`,
   memoryLow: (percent) => `Low: ${percent}% free`,
   rule: (minutes) => (minutes === null
     ? 'Unused tabs do not go to sleep.'
-    : `Tabs you have not used for ${minutes === 1 ? '1 minute' : `${minutes} minutes`} go to sleep. A sleeping tab reloads when you click it.`),
+    : `Unused tabs sleep after ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`),
   ruleOff: 'Turn Trickle Tabs on to save memory again.',
   neverSleep: 'Never put this site to sleep',
   keptBecause: {
@@ -24,7 +25,6 @@ export const copy = {
   },
   notWebPage: 'This is a Brave page. Trickle Tabs leaves it alone.',
   sleepThisTab: 'Put this tab to sleep',
-  shortcut: (keys) => `Shortcut: ${keys}`,
   sleepNow: 'Put other tabs to sleep now',
   sleptNow: (n) => (n === 0 ? 'No other tab can sleep now.' : n === 1 ? '1 tab is now sleeping.' : `${n} tabs are now sleeping.`),
   settings: 'Settings…',
@@ -34,6 +34,10 @@ export const copy = {
   sleepSection: 'Sleep',
   idleNormal: 'Put unused tabs to sleep after',
   idleLow: (percent) => `When memory is low (under ${percent}% free), after`,
+  maxAwake: 'Keep at most this many unused tabs awake',
+  maxAwakeHelp: 'When you open one more, the tab you used least recently goes to sleep. Tabs that must stay awake do not count.',
+  tabs: (n) => `${n} tabs`,
+  noLimit: 'No limit',
   never: 'Never',
   minutes: (m) => (m === 1 ? '1 minute' : m === 60 ? '1 hour' : m === 120 ? '2 hours' : `${m} minutes`),
   awakeSection: 'Always awake',

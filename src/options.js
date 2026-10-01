@@ -4,6 +4,7 @@ import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, ratioToPercent, withDe
 
 const IDLE_CHOICES = [5, 10, 15, 30, 60, 120, null];
 const LOW_CHOICES = [1, 2, 3, 5, 10, null];
+const MAX_AWAKE_CHOICES = [4, 6, 8, 12, 16, 24, null];
 
 let settings = withDefaults((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
 
@@ -14,17 +15,22 @@ async function save(next) {
   render();
 }
 
-function fillSelect(select, choices, value) {
-  select.replaceChildren(...choices.map((minutes) => {
-    const option = new Option(minutes === null ? copy.never : copy.minutes(minutes), minutes === null ? 'never' : String(minutes));
-    option.selected = minutes === value;
+// "never" stands for null, the value that turns a limit off.
+const NONE = 'never';
+const valueOf = (option) => (option === NONE ? null : Number(option));
+
+function fillSelect(select, choices, value, label, noneLabel) {
+  select.replaceChildren(...choices.map((choice) => {
+    const option = new Option(choice === null ? noneLabel : label(choice), choice === null ? NONE : String(choice));
+    option.selected = choice === value;
     return option;
   }));
 }
 
 function render() {
-  fillSelect($('idle'), IDLE_CHOICES, settings.idleMinutes);
-  fillSelect($('idle-low'), LOW_CHOICES, settings.pressureIdleMinutes);
+  fillSelect($('idle'), IDLE_CHOICES, settings.idleMinutes, copy.minutes, copy.never);
+  fillSelect($('idle-low'), LOW_CHOICES, settings.pressureIdleMinutes, copy.minutes, copy.never);
+  fillSelect($('max-awake'), MAX_AWAKE_CHOICES, settings.maxAwakeTabs, copy.tabs, copy.noLimit);
   $('sites').replaceChildren(...settings.keepAwake.map((site) => {
     const item = document.createElement('li');
     const name = document.createElement('span');
@@ -43,9 +49,9 @@ function render() {
   $('empty').hidden = settings.keepAwake.length > 0;
 }
 
-const minutesOf = (value) => (value === 'never' ? null : Number(value));
-$('idle').addEventListener('change', (e) => save({ ...settings, idleMinutes: minutesOf(e.target.value) }));
-$('idle-low').addEventListener('change', (e) => save({ ...settings, pressureIdleMinutes: minutesOf(e.target.value) }));
+$('idle').addEventListener('change', (e) => save({ ...settings, idleMinutes: valueOf(e.target.value) }));
+$('idle-low').addEventListener('change', (e) => save({ ...settings, pressureIdleMinutes: valueOf(e.target.value) }));
+$('max-awake').addEventListener('change', (e) => save({ ...settings, maxAwakeTabs: valueOf(e.target.value) }));
 $('add-input').addEventListener('input', () => { $('error').textContent = ''; });
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -68,6 +74,8 @@ $('intro').textContent = copy.settingsIntro;
 $('sleep-section').textContent = copy.sleepSection;
 $('idle-label').textContent = copy.idleNormal;
 $('idle-low-label').textContent = copy.idleLow(ratioToPercent(settings.pressureRatio));
+$('max-awake-label').textContent = copy.maxAwake;
+$('max-awake-help').textContent = copy.maxAwakeHelp;
 $('awake-section').textContent = copy.awakeSection;
 $('awake-help').textContent = copy.awakeHelp;
 $('add-input').placeholder = copy.addSitePlaceholder;

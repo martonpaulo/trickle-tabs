@@ -15,6 +15,18 @@ export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
       res.end(req.url.startsWith('/frame') ? '<p>frame</p>' : 'x'.repeat(2048));
       return;
     }
+    // A page whose title only a script of the site sets, as single-page apps do.
+    if (req.url.startsWith('/scripted/')) {
+      const n = req.url.split('/')[2];
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(`<html><head><title></title><link rel="icon" href="/icon/s${n}.svg"><script src="/title.js?${n}"></script></head><body>app</body></html>`);
+      return;
+    }
+    if (req.url.startsWith('/title.js')) {
+      res.writeHead(200, { 'Content-Type': 'text/javascript' });
+      res.end(`document.title = 'Scripted ${req.url.split('?')[1]}';`);
+      return;
+    }
     // A page with a form, and the page the form sends to.
     if (req.url.startsWith('/form') || req.url.startsWith('/sent')) {
       res.writeHead(200, { 'Content-Type': 'text/html' });

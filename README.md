@@ -20,7 +20,8 @@ loads for real when you open the tab, also when you open it before its turn.
 
 **Tabs you stop using go to sleep.** A tab nobody looked at for 10 minutes is discarded, and for
 3 minutes when the computer is low on memory. It loads again when you open it. Trickle Tabs reads
-the free memory itself, so it adapts to the computer without settings.
+the free memory itself, so it adapts to the computer without settings. Also, at most 8 tabs that
+may sleep stay awake: when you open one more, the tab you used least recently sleeps at once.
 
 **Some tabs never sleep:** the tab you are looking at, tabs playing sound, pinned tabs, tabs with
 text you typed and did not send, sites you allowed to send notifications, and chat and mail sites
@@ -54,7 +55,7 @@ From there:
 | :--- | :--- |
 | On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
 | Never put this site to sleep | Adds the current site to the keep-awake list, or removes it. |
-| Put this tab to sleep | Puts the current tab to sleep and goes back to the tab you used before. The shortcut is <kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>; change it in `brave://extensions/shortcuts`. |
+| Put this tab to sleep | Puts the current tab to sleep and goes back to the tab you used before. |
 | Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
 | Settings | Opens the settings page. |
 
@@ -64,6 +65,7 @@ From there:
 | :--- | :--- |
 | Put a tab to sleep after | 10 minutes |
 | When memory is low, after | 3 minutes; memory is low below 20% free |
+| Keep at most this many unused tabs awake | 8 tabs |
 | Sites that stay awake | chat and mail sites; add or remove any site |
 
 ## Check that it works
@@ -89,10 +91,11 @@ Trickle Tabs needs these permissions:
 | Read your browsing history | To see the address of each tab, to load a waiting tab later and to check the keep-awake sites. |
 | Read and change data on all websites | To know that a page has text you typed and did not send. It reads no text: it only learns that a field changed, and keeps the tab awake. |
 | Change the settings of websites | To read which sites you allowed to send notifications. It changes no setting. |
-| Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts from other sites. |
+| Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts. |
 
 While a waiting tab loads its title and icon, Trickle Tabs blocks that tab's video, sound, fonts,
-frames and scripts from other sites. This is why it asks for the permission to block content. It
+frames and scripts. Only when the page then has no title, it loads it once more with the site's own
+scripts. This is why it asks for the permission to block content. It
 blocks nothing in any other tab.
 
 Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address

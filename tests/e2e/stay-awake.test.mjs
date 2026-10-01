@@ -1,5 +1,5 @@
 // Tabs that must stay awake: typed text not sent yet, and sites allowed to send notifications.
-// Also the toolbar count and the keyboard command.
+// Also the toolbar count and "Put this tab to sleep".
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -77,7 +77,7 @@ test('the toolbar icon shows how many tabs sleep', { skip }, async () => {
   assert.equal(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), sleeping > 0 ? String(sleeping) : '');
 });
 
-test('the keyboard command puts the current tab to sleep and goes back to the previous tab', { skip }, async () => {
+test('"Put this tab to sleep" puts the current tab to sleep and goes back to the previous tab', { skip }, async () => {
   await openActive(`${site.origin}/page/1?current`);
   const before = await byPath('/page/1?current');
   assert.equal(await browser.evaluate(worker, 'globalThis.trickleTabs.sleepThisTab()'), true);

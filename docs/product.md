@@ -24,6 +24,8 @@ moment the tabs open.
 - **Restored tabs wait.** Brave 1.96.60 already restores background tabs without loading them,
   so Trickle Tabs adds nothing there (measured in
   [`docs/research/2026-10-field-test.md`](research/2026-10-field-test.md)).
+- **A limit of awake tabs.** At most 8 tabs that may sleep stay awake; opening one more puts the
+  least recently used one to sleep at once.
 - **Idle tabs pause.** A tab nobody looked at for 10 minutes is discarded, and for 3 minutes when
   free memory is below 20% (owner decision, 2026-10-01: 30 minutes was too long). The settings page
   changes both times. Brave's Memory Saver stays on as a second line of protection.
@@ -31,8 +33,9 @@ moment the tabs open.
   tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
   and mail sites, and every site in the keep-awake list. The same sites are also protected from
   Brave's Memory Saver.
-- **Visible and direct.** The toolbar icon shows how many tabs sleep. One click, or
-  Option+Shift+Z, puts the current tab to sleep.
+- **Visible and direct.** The toolbar icon shows how many tabs sleep, and the popup how many went
+  to sleep today. One click puts the current tab to sleep (no keyboard shortcut: owner decision,
+  2026-10-01).
 - **Clear options.** The popup and one settings page hold every setting, with sensible defaults.
 
 ## What it will never do

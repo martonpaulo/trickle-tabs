@@ -3,6 +3,7 @@
 export const SETTINGS_KEY = 'trickle-tabs.settings';
 export const ENABLED_KEY = 'trickle-tabs.enabled';
 export const STATE_KEY = 'trickle-tabs.state';
+export const STATS_KEY = 'trickle-tabs.stats';
 
 // Sites that must stay awake to receive messages or calls. The owner can add or remove sites.
 export const DEFAULT_KEEP_AWAKE = [
@@ -28,6 +29,9 @@ export const DEFAULT_SETTINGS = {
   pressureIdleMinutes: 3,
   // Free memory below this share of the total counts as low.
   pressureRatio: 0.2,
+  // At most this many tabs that may sleep stay awake; the least recently used ones sleep at once.
+  // null means no limit.
+  maxAwakeTabs: 8,
   keepAwake: DEFAULT_KEEP_AWAKE,
 };
 
@@ -102,13 +106,24 @@ export function idleMinutesNow(settings, memoryLow) {
   return memoryLow ? settings.pressureIdleMinutes : settings.idleMinutes;
 }
 
-// Tabs to put to sleep now, least recently used first.
+const MS_PER_MINUTE = 60_000;
+const leastRecentFirst = (a, b) => (a.lastAccessed ?? 0) - (b.lastAccessed ?? 0);
+
+// Tabs to put to sleep now, least recently used first: tabs idle for too long, and the tabs
+// beyond the limit of awake tabs.
 export function tabsToSleep(tabs, { now, settings, memoryLow, busy = new Set() }) {
-  const minutes = idleMinutesNow(settings, memoryLow);
-  if (minutes === null) return [];
-  const idleMs = minutes * 60_000;
-  return tabs
+  const candidates = tabs
     .filter((tab) => !busy.has(tab.id) && reasonToStayAwake(tab, settings) === null)
-    .filter((tab) => now - (tab.lastAccessed ?? now) >= idleMs)
-    .sort((a, b) => (a.lastAccessed ?? 0) - (b.lastAccessed ?? 0));
+    .sort(leastRecentFirst);
+  const minutes = idleMinutesNow(settings, memoryLow);
+  const idle = minutes === null
+    ? []
+    : candidates.filter((tab) => now - (tab.lastAccessed ?? now) >= minutes * MS_PER_MINUTE);
+  const overLimit = settings.maxAwakeTabs === null
+    ? []
+    : candidates.slice(0, Math.max(0, candidates.length - settings.maxAwakeTabs));
+  return [...new Set([...overLimit, ...idle])].sort(leastRecentFirst);
 }
+
+// The local calendar day, as the key of the daily count.
+export const dayOf = (date) => date.toLocaleDateString('en-CA');

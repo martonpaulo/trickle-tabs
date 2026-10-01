@@ -3,14 +3,14 @@ import { copy } from './copy.js';
 import { $ } from './dom.js';
 import { loadFacts } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
+  ENABLED_KEY, SETTINGS_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
 let view;
 
 async function render() {
-  const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
+  const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY, STATS_KEY]);
   const enabled = local[ENABLED_KEY] ?? true;
   const settings = withDefaults(local[SETTINGS_KEY]);
   const tabs = (await chrome.tabs.query({})).filter((t) => isAsleep(t) || isWebUrl(t.url || t.pendingUrl));
@@ -27,6 +27,8 @@ async function render() {
   $('sleeping-label').textContent = copy.sleeping;
   $('open-count').textContent = tabs.filter((t) => !isAsleep(t)).length;
   $('open-label').textContent = copy.open;
+  const stats = local[STATS_KEY];
+  $('today').textContent = copy.sleptToday(stats?.day === dayOf(new Date()) ? stats.slept : 0);
   $('memory-label').textContent = copy.memoryLabel;
   if (memory) {
     const percent = freePercent(memory);
@@ -52,9 +54,6 @@ async function render() {
 
   $('sleep-this').textContent = copy.sleepThisTab;
   $('sleep-this').hidden = !web;
-  const command = (await chrome.commands.getAll()).find((c) => c.name === globalThis.COMMANDS.sleepThisTab);
-  $('shortcut').textContent = web && command?.shortcut ? copy.shortcut(command.shortcut) : '';
-  $('shortcut').hidden = !$('shortcut').textContent;
   $('sleep-now').textContent = copy.sleepNow;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;

@@ -38,9 +38,22 @@ after(async () => {
   await site?.close();
 });
 
-test('the preview fetches the page, its own script and its icon', { skip }, async () => {
-  assert.equal(hits('/first.js'), PAGES);
+test('the preview fetches the page and its icon, and no script when the page has a title', { skip }, async () => {
   assert.equal(hits('/icon/'), PAGES);
+  assert.equal(hits('/first.js'), 0);
+});
+
+test('a page whose title a script sets gets its title from a second preview with its own scripts', { skip }, async () => {
+  await browser.evaluate(worker, `chrome.tabs.create({ url: '${site.origin}/scripted/7', active: false }).then(() => true)`);
+  for (let i = 0; i < 40; i++) {
+    const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
+    if (tab?.discarded && tab.title === 'Scripted 7') break;
+    await sleep(500);
+  }
+  const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
+  assert.equal(tab.title, 'Scripted 7');
+  assert.equal(tab.discarded, true);
+  assert.equal(hits('/title.js'), 1, 'the script loads only in the second preview');
 });
 
 test('the preview fetches no video, frame, font or script of another site', { skip }, async () => {

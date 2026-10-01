@@ -39,6 +39,7 @@
   --toggle-knob: 18px;
   --meter-height: 6px;
   --hairline: 1px;
+  --hover-brightness: 1.08;
 }
 
 /* 2 Base */
@@ -94,7 +95,14 @@ button, select, input { font: inherit; color: inherit; }
   color: var(--accent); font: var(--font-strong);
   border-radius: var(--leo-radius-full); padding: var(--leo-spacing-m) var(--leo-spacing-xl);
 }
+/* The primary button is filled, as Brave's own primary buttons are. */
+.button.primary {
+  border-color: transparent;
+  background: var(--leo-color-button-background);
+  color: var(--leo-color-schemes-on-primary);
+}
 .button:hover { background: var(--leo-color-primary-10); }
+.button.primary:hover { background: var(--leo-color-button-background); filter: brightness(var(--hover-brightness)); }
 .button:disabled { color: var(--leo-color-text-disabled); border-color: var(--line); background: none; }
 .link { border: none; background: none; padding: 0; color: var(--accent); }
 .link:hover { text-decoration: underline; }
@@ -107,17 +115,21 @@ select, input[type="text"] {
 meter { width: 100%; height: var(--meter-height); }
 
 /* 4 Popup */
-.popup { width: var(--popup-width); padding: var(--leo-spacing-xl); display: grid; gap: var(--leo-spacing-l); }
+.popup { width: var(--popup-width); padding: var(--leo-spacing-l); display: grid; gap: var(--leo-spacing-m); }
 .popup header { display: flex; align-items: center; gap: var(--leo-spacing-l); }
 .popup header img { width: var(--icon-s); height: var(--icon-s); }
 .popup header .row-text { flex: 1; }
 .popup header h1 { font: var(--font-heading); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; padding: var(--leo-spacing-xl); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; padding: var(--leo-spacing-l) var(--leo-spacing-xl) 0; }
+.today { padding: var(--leo-spacing-s) var(--leo-spacing-xl) var(--leo-spacing-l); }
 .stat b { display: block; font: var(--font-number); font-variant-numeric: tabular-nums; }
-.memory { display: grid; gap: var(--leo-spacing-m); padding: var(--leo-spacing-xl); }
+.memory {
+  display: grid; gap: var(--leo-spacing-s); padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+  border-top: var(--hairline) solid var(--line);
+}
 .memory .row { min-height: 0; padding: 0; }
 .site { overflow-wrap: anywhere; font: var(--font-strong); }
-.actions { display: grid; gap: var(--leo-spacing-m); }
+.actions { display: grid; gap: var(--leo-spacing-s); }
 .actions .button { width: 100%; }
 .footer { display: flex; justify-content: flex-end; }
 

@@ -4,7 +4,7 @@ import {
   DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
-const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5 };
+const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5, maxAwakeTabs: null };
 const MIN = 60_000;
 const now = 100 * MIN;
 const tab = (fields) => ({
@@ -83,4 +83,16 @@ test('stored settings keep defaults for missing fields', () => {
 test('an idle time of "never" puts no tab to sleep', () => {
   const never = { ...settings, idleMinutes: null };
   assert.deepEqual(tabsToSleep([tab({ id: 6, lastAccessed: 0 })], { now, settings: never, memoryLow: false }), []);
+});
+
+test('beyond the limit of awake tabs, the least recently used tabs sleep at once', () => {
+  const limited = { ...settings, maxAwakeTabs: 2 };
+  const tabs = [1, 2, 3, 4].map((id) => tab({ id, lastAccessed: now - id * 1000 }));
+  assert.deepEqual(tabsToSleep(tabs, { now, settings: limited, memoryLow: false }).map((t) => t.id), [4, 3]);
+});
+
+test('tabs that must stay awake do not count toward the limit', () => {
+  const limited = { ...settings, maxAwakeTabs: 1 };
+  const tabs = [tab({ id: 1, pinned: true }), tab({ id: 2, lastAccessed: now - 1000 }), tab({ id: 3, lastAccessed: now - 2000 })];
+  assert.deepEqual(tabsToSleep(tabs, { now, settings: limited, memoryLow: false }).map((t) => t.id), [3]);
 });

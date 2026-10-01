@@ -15,10 +15,11 @@
 import './messages.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, isAsleep, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep, withDefaults,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep,
+  withDefaults,
 } from './rules.js';
 
-const { MESSAGES, COMMANDS } = globalThis;
+const { MESSAGES } = globalThis;
 const BADGE_COLOR = '#5e5e62'; // Leo --leo-color-primitive-neutral-40: a quiet gray on light and dark toolbars
 const SWEEP_ALARM = 'trickle-tabs.sweep';
 const MAX_PARALLEL = 2;
@@ -55,49 +56,77 @@ async function save() {
 }
 
 // While a tab loads for its title and icon, it does not need sound, video, fonts, frames,
-// plugins, live connections or scripts from other sites. Blocking them makes the preview cost a
-// fraction of a full load. Images stay allowed: the favicon is an image request of the page.
-// Scripts of the site itself stay allowed: some sites set the title with a script.
+// plugins, live connections or scripts. Blocking them makes the preview cost a fraction of a full
+// load. Images stay allowed: the favicon is an image request of the page.
+// A preview first runs with no script at all. Only when the page then has no title, because the
+// site sets its title with a script, it runs once more with the site's own scripts.
 const PREVIEW_RULES = [
-  { id: 1, condition: { resourceTypes: ['media', 'font', 'sub_frame', 'object', 'websocket', 'ping'] } },
-  { id: 2, condition: { resourceTypes: ['script'], domainType: 'thirdParty' } },
+  { id: 1, appliesTo: 'every preview', condition: { resourceTypes: ['media', 'font', 'sub_frame', 'object', 'websocket', 'ping'] } },
+  { id: 2, appliesTo: 'every preview', condition: { resourceTypes: ['script'], domainType: 'thirdParty' } },
+  { id: 3, appliesTo: 'previews without scripts', condition: { resourceTypes: ['script'] } },
 ];
 let ruleTabs = '';
 
 async function syncPreviewRules() {
-  const tabIds = Object.keys(state.previewing).map(Number).sort();
-  if (tabIds.join() === ruleTabs) return;
-  ruleTabs = tabIds.join();
+  const previews = Object.entries(state.previewing).map(([id, preview]) => ({ id: Number(id), scripts: preview.scripts }));
+  const tabsFor = {
+    'every preview': previews.map((p) => p.id).sort(),
+    'previews without scripts': previews.filter((p) => !p.scripts).map((p) => p.id).sort(),
+  };
+  const key = JSON.stringify(tabsFor);
+  if (key === ruleTabs) return;
+  ruleTabs = key;
   await chrome.declarativeNetRequest.updateSessionRules({
     removeRuleIds: PREVIEW_RULES.map((r) => r.id),
-    addRules: tabIds.length
-      ? PREVIEW_RULES.map((r) => ({ id: r.id, priority: 1, action: { type: 'block' }, condition: { ...r.condition, tabIds } }))
-      : [],
+    addRules: PREVIEW_RULES
+      .filter((r) => tabsFor[r.appliesTo].length)
+      .map((r) => ({ id: r.id, priority: 1, action: { type: 'block' }, condition: { ...r.condition, tabIds: tabsFor[r.appliesTo] } })),
   }).catch((error) => console.warn(`Trickle Tabs: could not update the preview rules: ${error.message}`));
 }
 
-// The toolbar icon shows how many tabs sleep, or "off". Many tab events come in bursts, so one
-// refresh at a time is enough: a refresh requested meanwhile runs once after it.
-let badgeRefresh = null;
-let badgeAgain = false;
-
-function refreshBadge() {
-  if (badgeRefresh) {
-    badgeAgain = true;
-    return;
-  }
-  badgeRefresh = (async () => {
-    const sleeping = (await chrome.tabs.query({})).filter(isAsleep).length;
-    const text = !enabled ? 'off' : sleeping > 0 ? String(sleeping) : '';
-    await chrome.action.setBadgeText({ text });
-    await chrome.action.setTitle({ title: enabled ? `Trickle Tabs: ${sleeping} sleeping` : 'Trickle Tabs: off' });
-  })().finally(() => {
-    badgeRefresh = null;
-    if (badgeAgain) {
-      badgeAgain = false;
-      refreshBadge();
+// Tab events come in bursts. A coalesced task runs one at a time; a request that arrives while it
+// runs makes it run once more afterwards, so the result is never stale and never computed twice.
+function coalesced(task) {
+  let running = null;
+  let again = false;
+  const trigger = () => {
+    if (running) {
+      again = true;
+      return;
     }
-  });
+    running = task().catch((error) => console.warn(`Trickle Tabs: ${error.message}`)).finally(() => {
+      running = null;
+      if (again) {
+        again = false;
+        trigger();
+      }
+    });
+  };
+  return trigger;
+}
+
+// The toolbar icon shows how many tabs sleep, or "off".
+const refreshBadge = coalesced(async () => {
+  const sleeping = (await chrome.tabs.query({})).filter(isAsleep).length;
+  const text = !enabled ? 'off' : sleeping > 0 ? String(sleeping) : '';
+  await chrome.action.setBadgeText({ text });
+  await chrome.action.setTitle({ title: enabled ? `Trickle Tabs: ${sleeping} sleeping` : 'Trickle Tabs: off' });
+});
+
+// Checks the idle time and the limit of awake tabs when the person changes tabs or a page loads,
+// so the tab beyond the limit sleeps at once instead of at the next minute check.
+const checkSleep = coalesced(async () => {
+  await sleepIdleTabs();
+  refreshBadge();
+});
+
+// Counts the tabs put to sleep today, for the popup.
+async function countSlept(count) {
+  if (count === 0) return;
+  const today = dayOf(new Date());
+  const { [STATS_KEY]: stats } = await chrome.storage.local.get(STATS_KEY);
+  const sleptToday = stats?.day === today ? stats.slept : 0;
+  await chrome.storage.local.set({ [STATS_KEY]: { day: today, slept: sleptToday + count } });
 }
 
 // A site stays awake when it is in the keep-awake list or may send notifications.
@@ -142,7 +171,7 @@ async function hold(tabId, url) {
 }
 
 async function startPreview(tabId, url, { navigate }) {
-  state.previewing[tabId] = { url, startedAt: Date.now(), title: false, icon: false };
+  state.previewing[tabId] = { url, startedAt: Date.now(), title: false, icon: false, scripts: false };
   await save();
   setTimer(tabId, PREVIEW_TIMEOUT_MS);
   if (!navigate) return;
@@ -236,6 +265,7 @@ async function sleepIdleTabs({ now = false } = {}) {
   const sleepers = tabsToSleep(tabs, { now: Date.now(), settings: rules, memoryLow: memoryIsLow(memory, settings), busy });
   let count = 0;
   for (const tab of sleepers) if ((await discard(tab.id)) !== null) count += 1;
+  await countSlept(count);
   return count;
 }
 
@@ -249,6 +279,7 @@ async function sleepThisTab() {
   if (!previous) return false;
   await chrome.tabs.update(previous.id, { active: true });
   const slept = (await discard(current.id)) !== null;
+  if (slept) await countSlept(1);
   refreshBadge();
   return slept;
 }
@@ -288,6 +319,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (await staysAwake(changeInfo.url)) await markAwakeSites();
   }
   if (changeInfo.discarded !== undefined || changeInfo.status) refreshBadge();
+  if (changeInfo.status === 'complete' && !state.previewing[tabId]) checkSleep();
 
   const preview = state.previewing[tabId];
   if (!preview) return;
@@ -295,6 +327,15 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.title && !(tab.url ?? '').includes(changeInfo.title)) preview.title = true;
   if (changeInfo.favIconUrl) preview.icon = true;
   if (preview.title && preview.icon) return finishPreview(tabId);
+  if (changeInfo.status === 'complete' && !preview.title && !preview.scripts) {
+    // The site sets its title with a script: run the preview once more with the site's own scripts.
+    preview.scripts = true;
+    preview.startedAt = Date.now();
+    await save();
+    setTimer(tabId, PREVIEW_TIMEOUT_MS);
+    await chrome.tabs.reload(tabId).catch(() => finishPreview(tabId));
+    return;
+  }
   if (changeInfo.status === 'complete') setTimer(tabId, preview.icon ? 0 : ICON_GRACE_MS);
   await save();
 });
@@ -310,6 +351,7 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
   // A tab opened during its preview misses what the preview blocked, so load it again in full.
   if (previewing) await chrome.tabs.reload(tabId).catch(() => {});
   await pump();
+  checkSleep();
 });
 
 // The browser gives a tab a new ID when it discards or prerenders it; keep tracking the same tab.
@@ -389,12 +431,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   return true; // The reply is asynchronous.
 });
 
-chrome.commands.onCommand.addListener(async (command) => {
-  await ready;
-  if (command === COMMANDS.sleepThisTab) await sleepThisTab();
-});
-
-// Lets the browser tests run the minute check, or the keyboard command, at once.
+// Lets the browser tests run the minute check at once, and put the current tab to sleep.
 globalThis.trickleTabs = {
   sweep: async () => { await ready; await sweep(); },
   sleepThisTab: async () => { await ready; return sleepThisTab(); },

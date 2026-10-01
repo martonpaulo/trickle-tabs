@@ -17,7 +17,8 @@
       <p class="stat"><b id="sleeping-count"></b><span id="sleeping-label" class="muted"></span></p>
       <p class="stat"><b id="open-count"></b><span id="open-label" class="muted"></span></p>
     </div>
-    <div class="memory row">
+    <p id="today" class="today muted small"></p>
+    <div class="memory">
       <div class="row"><span id="memory-label"></span><span id="memory-value"></span></div>
       <meter id="memory" min="0" max="100" optimum="100"></meter>
       <p id="rule" class="muted small"></p>
@@ -33,10 +34,9 @@
   </div>
 
   <div class="actions">
-    <button id="sleep-this" class="button" type="button"></button>
-    <p id="shortcut" class="muted small"></p>
-    <button id="sleep-now" class="button" type="button"></button>
+    <button id="sleep-now" class="button primary" type="button"></button>
     <p id="result" role="status" aria-live="polite" class="muted small"></p>
+    <button id="sleep-this" class="button" type="button"></button>
   </div>
   <div class="footer"><button id="settings" class="link" type="button"></button></div>
   <script type="module" src="popup.js"></script>
