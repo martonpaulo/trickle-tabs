@@ -1,0 +1,82 @@
+// Starts a headless Chromium browser with the extension loaded and a separate temporary profile,
+// and drives it through the Chrome DevTools Protocol. The user's own browser profile is never used.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const CANDIDATES = [
+  process.env.BROWSER_PATH,
+  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+  '/usr/bin/brave-browser',
+].filter(Boolean);
+
+export const browserPath = CANDIDATES.find((path) => existsSync(path));
+
+export async function launch({ extensionDir, startUrl, port = 9333 }) {
+  const profile = mkdtempSync(join(tmpdir(), 'trickle-tabs-profile-'));
+  const child = spawn(browserPath, [
+    '--headless=new',
+    `--user-data-dir=${profile}`,
+    `--remote-debugging-port=${port}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    `--load-extension=${extensionDir}`,
+    // Chromium 137+ ignores --load-extension unless this feature is disabled.
+    '--disable-features=DisableLoadExtensionCommandLineSwitch',
+    startUrl,
+  ], { stdio: 'ignore' });
+
+  let info;
+  for (let i = 0; i < 40 && !info; i++) {
+    await sleep(250);
+    info = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null);
+  }
+  if (!info) throw new Error('The browser did not open its DevTools port.');
+
+  const ws = new WebSocket(info.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+  let nextId = 0;
+  const waiting = new Map();
+  ws.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && waiting.has(message.id)) {
+      waiting.get(message.id)(message);
+      waiting.delete(message.id);
+    }
+  };
+  const send = (method, params = {}, sessionId) => new Promise((resolve) => {
+    const id = ++nextId;
+    waiting.set(id, resolve);
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+
+  async function attach(predicate) {
+    for (let i = 0; i < 20; i++) {
+      const { result } = await send('Target.getTargets');
+      const target = result.targetInfos.find(predicate);
+      if (target) {
+        const { result: attached } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+        return attached.sessionId;
+      }
+      await sleep(250);
+    }
+    throw new Error('Target not found.');
+  }
+
+  async function evaluate(sessionId, expression) {
+    const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'evaluation failed');
+    return result.result.value;
+  }
+
+  async function close() {
+    ws.close();
+    child.kill();
+    await sleep(500);
+    rmSync(profile, { recursive: true, force: true });
+  }
+
+  return { send, attach, evaluate, close };
+}

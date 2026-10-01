@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Local agent work
+.scratch/
+.claude/settings.local.json
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
