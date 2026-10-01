@@ -104,6 +104,10 @@ Open `brave://extensions` and select **Remove** under Trickle Tabs. Your tabs st
 Commands and the browser test are in [`CONTRIBUTING.md`](CONTRIBUTING.md). The product definition is
 in [`docs/product.md`](docs/product.md).
 
-## License
+## License and credits
 
 [MIT](LICENSE) © 2026 Marton Paulo.
+
+The interface uses Brave's Leo design tokens, under the Mozilla Public License 2.0.
+
+[`NOTICE.md`](NOTICE.md) lists the third-party material.

@@ -1,7 +1,7 @@
 import { copy } from './copy.js';
-import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, withDefaults } from './rules.js';
+import { $ } from './dom.js';
+import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, ratioToPercent, withDefaults } from './rules.js';
 
-const $ = (id) => document.getElementById(id);
 const IDLE_CHOICES = [5, 10, 15, 30, 60, 120, null];
 const LOW_CHOICES = [1, 2, 3, 5, 10, null];
 
@@ -31,7 +31,7 @@ function render() {
     name.textContent = site;
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'text';
+    remove.className = 'link';
     remove.textContent = copy.remove;
     remove.setAttribute('aria-label', copy.removeSite(site));
     remove.addEventListener('click', () => save({ ...settings, keepAwake: settings.keepAwake.filter((s) => s !== site) }));
@@ -67,7 +67,7 @@ $('title').textContent = copy.settingsTitle;
 $('intro').textContent = copy.settingsIntro;
 $('sleep-section').textContent = copy.sleepSection;
 $('idle-label').textContent = copy.idleNormal;
-$('idle-low-label').textContent = copy.idleLow;
+$('idle-low-label').textContent = copy.idleLow(ratioToPercent(settings.pressureRatio));
 $('awake-section').textContent = copy.awakeSection;
 $('awake-help').textContent = copy.awakeHelp;
 $('add-input').placeholder = copy.addSitePlaceholder;

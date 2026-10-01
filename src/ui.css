@@ -1,39 +1,139 @@
-/* Native look: system colors, the system font, and the macOS accent color. */
+/*
+ * Trickle Tabs interface. It looks like Brave on macOS because every color, font, space, radius
+ * and shadow comes from Brave's own Leo tokens (vendor/leo/variables.css). The only values written
+ * here are the sizes Leo has no token for, named once in section 1.
+ *
+ * 1 Tokens  2 Base  3 Components  4 Popup  5 Settings page  6 Motion
+ */
+@import url("vendor/leo/variables.css");
+
+/* 1 Tokens */
 :root {
   color-scheme: light dark;
-  --text: CanvasText;
-  --muted: color-mix(in srgb, CanvasText 62%, Canvas);
-  --line: color-mix(in srgb, CanvasText 12%, Canvas);
-  --raised: color-mix(in srgb, CanvasText 5%, Canvas);
-  --accent: AccentColor;
-  --warn: #c2410c;
-  font: 13px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  accent-color: AccentColor;
+  --page: var(--leo-color-page-background);
+  --card: var(--leo-color-container-background);
+  --card-shadow: var(--leo-effect-elevation-01);
+  --line: var(--leo-color-divider-subtle);
+  --text: var(--leo-color-text-primary);
+  --text-muted: var(--leo-color-text-secondary);
+  --accent: var(--leo-color-text-interactive);
+  --warn: var(--leo-color-systemfeedback-warning-text);
+  --focus: var(--leo-effect-focus-state);
+  --field: var(--leo-color-container-highlight);
+
+  --font: var(--leo-font-default-regular);
+  --font-strong: var(--leo-font-default-semibold);
+  --font-small: var(--leo-font-small-regular);
+  --font-heading: var(--leo-font-heading-h4);
+  --font-title: var(--leo-font-heading-h2);
+  --font-number: var(--leo-font-heading-h1);
+
+  /* Sizes Leo has no token for. */
+  --popup-width: 340px;
+  --page-width: 680px;
+  --row-height: 48px;
+  --icon-s: 32px;
+  --icon-l: 56px;
+  --toggle-width: 40px;
+  --toggle-height: 24px;
+  --toggle-knob: 18px;
+  --meter-height: 6px;
+  --hairline: 1px;
 }
-@media (prefers-color-scheme: dark) { :root { --warn: #fb923c; } }
+
+/* 2 Base */
 * { box-sizing: border-box; }
-body { margin: 0; background: Canvas; color: var(--text); }
-h1, h2, p { margin: 0; }
-h1 { font-size: 13px; font-weight: 600; }
-h2 { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.muted { color: var(--muted); }
+body { margin: 0; background: var(--page); color: var(--text); font: var(--font); }
+h1, h2, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1 { font: var(--font-title); }
+h2 { font: var(--font-heading); }
+.muted { color: var(--text-muted); }
+.small { font: var(--font-small); }
 .warn { color: var(--warn); }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-button, select, input { font: inherit; color: inherit; }
-button {
-  appearance: none; border: 1px solid var(--line); background: var(--raised); color: var(--text);
-  border-radius: 6px; padding: 5px 12px; cursor: default;
-}
-button:active { background: var(--line); }
-button.text { border: none; background: none; padding: 0; color: var(--accent); }
-select, input[type="text"] {
-  border: 1px solid var(--line); background: Field; color: FieldText; border-radius: 6px; padding: 4px 8px;
-}
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* A switch built on a native checkbox, sized like the macOS one. */
-.switch { appearance: none; margin: 0; width: 32px; height: 18px; border-radius: 9px; background: var(--line); position: relative; flex: none; }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 120ms ease; }
-.switch:checked { background: var(--accent); }
-.switch:checked::after { transform: translateX(14px); }
-@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
 [hidden] { display: none !important; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+:where(button, select, label[for], .toggle) { cursor: pointer; }
+button, select, input { font: inherit; color: inherit; }
+
+/* 3 Components */
+.card {
+  background: var(--card);
+  border-radius: var(--leo-radius-m);
+  box-shadow: var(--card-shadow);
+}
+.card > .row + .row, .card > * + .row, .rows > li + li { border-top: var(--hairline) solid var(--line); }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--leo-spacing-xl);
+  min-height: var(--row-height); padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+}
+.row-text { display: grid; gap: var(--leo-spacing-xs); }
+
+/* Brave's toggle: the primary color when on, the strong divider color when off. */
+.toggle {
+  appearance: none; margin: 0; flex: none; position: relative;
+  width: var(--toggle-width); height: var(--toggle-height);
+  border-radius: var(--leo-radius-full); background: var(--leo-color-divider-strong);
+}
+.toggle::after {
+  content: ""; position: absolute;
+  inset-block-start: calc((var(--toggle-height) - var(--toggle-knob)) / 2);
+  inset-inline-start: calc((var(--toggle-height) - var(--toggle-knob)) / 2);
+  width: var(--toggle-knob); height: var(--toggle-knob);
+  border-radius: var(--leo-radius-full); background: var(--leo-color-primitive-neutral-100);
+}
+.toggle:checked { background: var(--leo-color-schemes-primary); }
+.toggle:checked::after {
+  background: var(--leo-color-schemes-on-primary);
+  transform: translateX(calc(var(--toggle-width) - var(--toggle-height)));
+}
+
+/* Brave's outline pill button, and a plain text button for links. */
+.button {
+  border: var(--hairline) solid var(--leo-color-divider-interactive); background: none;
+  color: var(--accent); font: var(--font-strong);
+  border-radius: var(--leo-radius-full); padding: var(--leo-spacing-m) var(--leo-spacing-xl);
+}
+.button:hover { background: var(--leo-color-primary-10); }
+.button:disabled { color: var(--leo-color-text-disabled); border-color: var(--line); background: none; }
+.link { border: none; background: none; padding: 0; color: var(--accent); }
+.link:hover { text-decoration: underline; }
+
+select, input[type="text"] {
+  border: var(--hairline) solid var(--line); background: var(--field); color: var(--text);
+  border-radius: var(--leo-radius-m); padding: var(--leo-spacing-m) var(--leo-spacing-l);
+}
+
+meter { width: 100%; height: var(--meter-height); }
+
+/* 4 Popup */
+.popup { width: var(--popup-width); padding: var(--leo-spacing-xl); display: grid; gap: var(--leo-spacing-l); }
+.popup header { display: flex; align-items: center; gap: var(--leo-spacing-l); }
+.popup header img { width: var(--icon-s); height: var(--icon-s); }
+.popup header .row-text { flex: 1; }
+.popup header h1 { font: var(--font-heading); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; padding: var(--leo-spacing-xl); }
+.stat b { display: block; font: var(--font-number); font-variant-numeric: tabular-nums; }
+.memory { display: grid; gap: var(--leo-spacing-m); padding: var(--leo-spacing-xl); }
+.memory .row { min-height: 0; padding: 0; }
+.site { overflow-wrap: anywhere; font: var(--font-strong); }
+.actions { display: grid; gap: var(--leo-spacing-m); }
+.actions .button { width: 100%; }
+.footer { display: flex; justify-content: flex-end; }
+
+/* 5 Settings page */
+.settings { max-width: var(--page-width); margin: 0 auto; padding: var(--leo-spacing-5xl) var(--leo-spacing-xl); display: grid; gap: var(--leo-spacing-3xl); }
+.settings header { display: flex; gap: var(--leo-spacing-xl); align-items: center; }
+.settings header img { width: var(--icon-l); height: var(--icon-l); }
+.group { display: grid; gap: var(--leo-spacing-l); }
+.add-form { display: flex; gap: var(--leo-spacing-m); }
+.add-form input { flex: 1; }
+.rows li { display: flex; justify-content: space-between; align-items: center; gap: var(--leo-spacing-xl); padding: var(--leo-spacing-l) var(--leo-spacing-xl); }
+.rows li span { overflow-wrap: anywhere; }
+.help { padding: 0 var(--leo-spacing-xs); }
+#error:empty, #saved:empty, #result:empty { display: none; }
+
+/* 6 Motion */
+@media (prefers-reduced-motion: no-preference) {
+  .toggle::after { transition: transform var(--leo-duration-m) var(--leo-easing-out); }
+}

@@ -1,17 +1,17 @@
 import { copy } from './copy.js';
+import { $ } from './dom.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, hostOf, idleMinutesNow, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, withDefaults,
+  ENABLED_KEY, SETTINGS_KEY, freePercent, idleMinutesNow, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
+  ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
-const $ = (id) => document.getElementById(id);
-const isWeb = (url) => /^https?:/.test(url ?? '');
 let view;
 
 async function render() {
   const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   const enabled = local[ENABLED_KEY] ?? true;
   const settings = withDefaults(local[SETTINGS_KEY]);
-  const tabs = (await chrome.tabs.query({})).filter((t) => t.discarded || isWeb(t.url || t.pendingUrl));
+  const tabs = (await chrome.tabs.query({})).filter((t) => t.discarded || isWebUrl(t.url || t.pendingUrl));
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
   const low = memoryIsLow(memory, settings);
   const [current] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -27,19 +27,21 @@ async function render() {
   $('open-label').textContent = copy.open;
   $('memory-label').textContent = copy.memoryLabel;
   if (memory) {
-    const percent = Math.round((memory.availableCapacity / memory.capacity) * 100);
+    const percent = freePercent(memory);
     $('memory').value = percent;
     $('memory').setAttribute('aria-label', copy.memoryFree(percent));
     $('memory-value').textContent = low ? copy.memoryLow(percent) : copy.memoryFree(percent);
     $('memory-value').className = low ? 'warn' : 'muted';
+    $('memory').low = ratioToPercent(settings.pressureRatio);
   }
   $('rule').textContent = enabled ? copy.rule(idleMinutesNow(settings, low)) : copy.ruleOff;
 
-  const web = current && isWeb(current.url);
-  $('site').textContent = web ? hostOf(current.url).replace(/^www\./, '') : copy.notWebPage;
+  const web = current && isWebUrl(current.url);
+  $('site').textContent = web ? normalizeSite(current.url) : copy.notWebPage;
   $('site').className = web ? 'site' : 'muted';
-  $('keep-row').hidden = !web;
-  $('keep-text').textContent = copy.neverSleep;
+  $('keep').hidden = !web;
+  $('keep').setAttribute('aria-label', copy.neverSleep);
+  $('keep-text').textContent = web ? copy.neverSleep : '';
   $('keep').checked = Boolean(web && keepsAwake(current.url, settings));
   const reason = web ? reasonToStayAwake({ ...current, active: false, status: 'complete' }, settings) : null;
   $('kept').textContent = copy.keptBecause[reason] ?? '';

@@ -5,8 +5,7 @@ validate: check test
 
 ## check: syntax, manifest and rule tests; needs only Node
 check:
-	node --check src/background.js
-	node --check src/rules.js
+	for file in src/*.js; do node --check "$$file" || exit 1; done
 	node -e "JSON.parse(require('fs').readFileSync('src/manifest.json', 'utf8'))"
 	node --test tests/unit/
 

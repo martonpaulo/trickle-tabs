@@ -10,7 +10,9 @@
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
 
-import { ENABLED_KEY, SETTINGS_KEY, keepsAwake, memoryIsLow, tabsToSleep, withDefaults } from './rules.js';
+import {
+  ENABLED_KEY, SETTINGS_KEY, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep, withDefaults,
+} from './rules.js';
 
 const STATE_KEY = 'trickle-tabs.state';
 const SWEEP_ALARM = 'trickle-tabs.sweep';
@@ -67,7 +69,6 @@ async function syncPreviewRules() {
       : [],
   }).catch((error) => console.warn(`Trickle Tabs: could not update the preview rules: ${error.message}`));
 }
-const isWebUrl = (url) => /^https?:/.test(url ?? '');
 
 async function showEnabled() {
   await chrome.action.setBadgeText({ text: enabled ? '' : 'off' });
@@ -164,7 +165,7 @@ async function sweep() {
 async function markAwakeSites() {
   const marked = new Set(state.marked);
   for (const tab of await chrome.tabs.query({})) {
-    const awake = /^https?:/.test(tab.url ?? '') && keepsAwake(tab.url, settings);
+    const awake = isWebUrl(tab.url) && keepsAwake(tab.url, settings);
     try {
       if (awake && tab.autoDiscardable !== false) {
         await chrome.tabs.update(tab.id, { autoDiscardable: false });

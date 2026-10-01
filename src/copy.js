@@ -29,7 +29,7 @@ export const copy = {
   settingsIntro: 'Tabs you do not use go to sleep to save memory. A sleeping tab keeps its place, title and icon, and reloads when you click it.',
   sleepSection: 'Sleep',
   idleNormal: 'Put unused tabs to sleep after',
-  idleLow: 'When memory is low (under 20% free), after',
+  idleLow: (percent) => `When memory is low (under ${percent}% free), after`,
   never: 'Never',
   minutes: (m) => (m === 1 ? '1 minute' : m === 60 ? '1 hour' : m === 120 ? '2 hours' : `${m} minutes`),
   awakeSection: 'Always awake',

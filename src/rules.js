@@ -30,6 +30,12 @@ export const DEFAULT_SETTINGS = {
   keepAwake: DEFAULT_KEEP_AWAKE,
 };
 
+export const isWebUrl = (url) => /^https?:/.test(url ?? '');
+
+// Free memory as a whole percentage, as people read it.
+export const freePercent = (info) => Math.round((info.availableCapacity / info.capacity) * 100);
+export const ratioToPercent = (ratio) => Math.round(ratio * 100);
+
 export function withDefaults(stored) {
   return { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
 }
@@ -74,7 +80,7 @@ export function reasonToStayAwake(tab, settings) {
   if (tab.audible) return 'playing sound';
   if (tab.pinned) return 'pinned';
   if (tab.status !== 'complete') return 'loading';
-  if (!/^https?:/.test(tab.url ?? '')) return 'not a web page';
+  if (!isWebUrl(tab.url)) return 'not a web page';
   if (keepsAwake(tab.url, settings)) return 'site kept awake';
   // Another extension or the owner asked the browser never to discard this tab.
   if (tab.autoDiscardable === false) return 'marked to stay awake';

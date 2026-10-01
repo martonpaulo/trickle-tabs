@@ -4,52 +4,39 @@
   <meta charset="utf-8">
   <title>Trickle Tabs</title>
   <link rel="stylesheet" href="ui.css">
-  <style>
-    body { width: 300px; }
-    section { padding: 12px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
-    section:last-of-type { border-bottom: none; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 28px; height: 28px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; }
-    .stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    meter { width: 100%; height: 6px; }
-    .site { font-weight: 600; overflow-wrap: anywhere; }
-    label.check { display: flex; align-items: center; gap: 8px; }
-    .footer { display: flex; justify-content: space-between; align-items: center; }
-  </style>
 </head>
-<body>
-  <section>
-    <div class="row">
-      <div class="brand">
-        <img src="icons/icon-32.png" alt="">
-        <div><h1 id="name"></h1><p id="status" class="muted"></p></div>
-      </div>
-      <input id="enabled" class="switch" type="checkbox">
-    </div>
-  </section>
+<body class="popup">
+  <header>
+    <img src="icons/icon-32.png" alt="">
+    <div class="row-text"><h1 id="name"></h1><p id="status" class="muted small"></p></div>
+    <input id="enabled" class="toggle" type="checkbox">
+  </header>
 
-  <section id="numbers">
+  <div class="card">
     <div class="stats">
       <p class="stat"><b id="sleeping-count"></b><span id="sleeping-label" class="muted"></span></p>
       <p class="stat"><b id="open-count"></b><span id="open-label" class="muted"></span></p>
     </div>
-    <div class="row"><span id="memory-label"></span><span id="memory-value" class="muted"></span></div>
-    <meter id="memory" min="0" max="100" low="20" high="40" optimum="100"></meter>
-    <p id="rule" class="muted"></p>
-  </section>
+    <div class="memory row">
+      <div class="row"><span id="memory-label"></span><span id="memory-value"></span></div>
+      <meter id="memory" min="0" max="100" optimum="100"></meter>
+      <p id="rule" class="muted small"></p>
+    </div>
+  </div>
 
-  <section>
-    <p id="site" class="site"></p>
-    <label class="check" id="keep-row"><input id="keep" type="checkbox"><span id="keep-text"></span></label>
-    <p id="kept" class="muted"></p>
-  </section>
+  <div class="card">
+    <div class="row">
+      <div class="row-text"><span id="site" class="site"></span><span id="keep-text" class="muted small"></span></div>
+      <input id="keep" class="toggle" type="checkbox">
+    </div>
+    <p id="kept" class="row muted small"></p>
+  </div>
 
-  <section>
-    <button id="sleep-now" type="button"></button>
-    <p id="result" role="status" aria-live="polite" class="muted"></p>
-    <div class="footer"><span></span><button id="settings" class="text" type="button"></button></div>
-  </section>
+  <div class="actions">
+    <button id="sleep-now" class="button" type="button"></button>
+    <p id="result" role="status" aria-live="polite" class="muted small"></p>
+  </div>
+  <div class="footer"><button id="settings" class="link" type="button"></button></div>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
