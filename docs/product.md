@@ -1,0 +1,65 @@
+# Product definition
+
+## What it is
+
+Trickle Tabs is a browser extension that keeps Brave fast when you open many tabs: background tabs
+show their title and icon, but load their content only when you open them.
+
+## Who it is for
+
+A person on a slow or low-memory computer, such as a Mac with 8 GB of memory, who opens dozens of
+links at once in background tabs, or who keeps many tabs open across browser restarts.
+
+## The job
+
+Open many tabs now and read them later, without the computer freezing. Today, every new background
+tab loads at the same time, and when Brave restarts it reloads every tab it restores. Brave's
+Memory Saver discards tabs only after they stay inactive for some time, so it does not help at the
+moment the tabs open.
+
+## What it does
+
+- **Background tabs wait.** A tab opened in the background loads only until its title and icon
+  appear, at most two tabs at a time, and then waits, discarded, until you open it.
+- **Restored tabs wait.** When Brave restores many tabs at startup, they behave the same way.
+  Planned.
+- **Idle tabs pause.** A tab you have not looked at for a time you choose is discarded again.
+  Brave's Memory Saver stays on as a second line of protection. Planned.
+- **Some tabs stay on.** Tabs that must stay active are never paused: pinned tabs, tabs playing
+  audio, chat and support sites, and every domain you add to an exception list. The same tabs are
+  also protected from Brave's Memory Saver. Planned.
+- **Clear options.** One options page holds every setting, with sensible defaults. Planned.
+
+## What it will never do
+
+- **Replace a tab with an extension page.** Tabs that "sleep" on an extension page break when the
+  extension is removed or updated. Trickle Tabs uses the browser's own discard, so a tab stays a
+  normal tab.
+- **Collect or send data.** It makes no network request of its own and stores only its settings.
+  A tab-management extension sees every URL, so it must not be a privacy risk.
+- **Duplicate a native Brave feature.** When Brave already does something well, Trickle Tabs uses
+  it or works with it instead of rebuilding it. Brave's Memory Saver is the example.
+- **Go to an extension store.** It is a personal tool, loaded as an unpacked extension. A store adds
+  review, fees and a public support duty for no benefit to its one user.
+- **Support Firefox or Safari.** Their tab APIs are different, and Brave is the browser in use.
+
+## How you know it worked
+
+Open 20 links at once with Cmd+click: the computer stays responsive, every background tab shows its
+title and icon, and each tab loads when you open it. The browser test in
+`tests/e2e/background-tabs.test.mjs` checks this with 8 tabs on every run.
+
+## Constraints
+
+- Chromium Manifest V3, tested on Brave (Brave 1.96, Chromium 154, on macOS).
+- Uses native Brave and Chromium features first, as the owner asked.
+- No dependencies to install, so the extension folder loads as it is.
+
+## Decision index
+
+| Decision | Rule |
+| :--- | :--- |
+| Name Trickle Tabs, chosen from names checked as unused on GitHub and the web | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
+| Trickle Tabs pauses idle tabs; Brave's Memory Saver stays on as a backup | [What it does](#what-it-does) (owner decision, 2026-10-01) |
+| Discard and reload, never a placeholder page | [What it will never do](#what-it-will-never-do) (owner decision, 2026-10-01) |
+| Local unpacked extension only, Chromium only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |

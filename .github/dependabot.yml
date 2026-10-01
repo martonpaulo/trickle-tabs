@@ -1,0 +1,14 @@
+# Fleet Dependabot configuration (docs/fleet-conventions.md, #265).
+# Only `github-actions`: the repository has no package manifest.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:15"
+      timezone: Europe/Madrid
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
