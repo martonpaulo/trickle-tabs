@@ -51,8 +51,11 @@ title and icon, and each tab loads when you open it. The browser test in
 
 ## Constraints
 
-- Chromium Manifest V3, tested on Brave (Brave 1.96, Chromium 154, on macOS).
-- Uses native Brave and Chromium features first, as the owner asked.
+- **The stack is macOS and the owner's Brave only**: Brave 1.96.60 (Chromium 154) today. No other
+  browser or operating system is a target, and behavior is verified on that exact version (owner
+  decision, 2026-10-01).
+- Uses native Brave features first, as the owner asked. What Brave 1.96.60 offers natively is in
+  [`docs/research/2026-10-brave-tab-loading.md`](research/2026-10-brave-tab-loading.md).
 - No dependencies to install, so the extension folder loads as it is.
 
 ## Decision index
@@ -62,4 +65,4 @@ title and icon, and each tab loads when you open it. The browser test in
 | Name Trickle Tabs, chosen from names checked as unused on GitHub and the web | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
 | Trickle Tabs pauses idle tabs; Brave's Memory Saver stays on as a backup | [What it does](#what-it-does) (owner decision, 2026-10-01) |
 | Discard and reload, never a placeholder page | [What it will never do](#what-it-will-never-do) (owner decision, 2026-10-01) |
-| Local unpacked extension only, Chromium only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
+| Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |

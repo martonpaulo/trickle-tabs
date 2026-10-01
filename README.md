@@ -7,7 +7,7 @@ Keeps Brave fast when you open many tabs: background tabs show their title and i
 [![License](https://img.shields.io/badge/license-MIT-0a66c8?style=flat&labelColor=30363d)](LICENSE)
 
 [![Validate](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml)
-[![Brave and Chromium](https://img.shields.io/badge/Brave%20%7C%20Chromium-Manifest%20V3-0a66c8?style=flat&labelColor=30363d)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
+[![Brave 1.96 on macOS](https://img.shields.io/badge/Brave-1.96%20on%20macOS-0a66c8?style=flat&labelColor=30363d)](https://brave.com/latest/)
 
 </div>
 
@@ -22,7 +22,7 @@ your tabs keep working.
 
 ## Requirements
 
-Brave, or another Chromium browser, on a desktop computer.
+Brave 1.96 or later on macOS. Other browsers and systems are not supported.
 
 ## Install
 
@@ -60,7 +60,7 @@ of each new tab only to load the tab again later, and it stores only its on or o
 
 - Tabs that Brave restores at startup still load at the same time.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
-- Firefox and Safari are not supported.
+- Only Brave on macOS is supported.
 
 ## Uninstall
 
