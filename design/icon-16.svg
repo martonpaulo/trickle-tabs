@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <title>Trickle Tabs</title>
-  <rect width="16" height="16" rx="3.5" fill="#7C3AED"/>
-  <path d="M2 13 V5 Q2 4 3 4 H7 L8 5.5 H13 Q14 5.5 14 6.5 V13 Q14 14 13 14 H3 Q2 14 2 13 Z" fill="#FFFFFF"/>
-  <rect x="5" y="7" width="2" height="5" fill="#7C3AED"/>
-  <rect x="9" y="7" width="2" height="5" fill="#7C3AED"/>
+  <mask id="crescent">
+    <rect width="16" height="16" fill="#fff"/>
+    <circle cx="11" cy="5" r="5" fill="#000"/>
+  </mask>
+  <circle cx="7.5" cy="8.5" r="7" fill="#E8A23A" mask="url(#crescent)"/>
 </svg>

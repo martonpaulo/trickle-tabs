@@ -48,7 +48,7 @@ test('"Put other tabs to sleep now" puts every other web tab to sleep at once', 
   const web = (await tabs()).filter((t) => t.url.startsWith(site.origin));
   assert.ok(web.length >= 3);
   assert.ok(web.every((t) => t.discarded), JSON.stringify(web.map((t) => [t.url, t.discarded])));
-  assert.match(await browser.evaluate(popup, "document.getElementById('status').textContent"), /tabs went to sleep/);
+  assert.match(await browser.evaluate(popup, "document.getElementById('result').textContent"), /tabs are now sleeping/);
 });
 
 test('turning the extension off in the popup is remembered', { skip }, async () => {

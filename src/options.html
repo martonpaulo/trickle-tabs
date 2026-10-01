@@ -2,45 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Trickle Tabs settings</title>
+  <title>Trickle Tabs</title>
   <link rel="stylesheet" href="ui.css">
   <style>
-    body { padding: 32px 16px; }
-    main { max-width: 560px; margin: 0 auto; display: grid; gap: 20px; }
-    .field { display: grid; gap: 4px; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    li span { overflow-wrap: anywhere; }
+    body { padding: 40px 16px; }
+    main { max-width: 620px; margin: 0 auto; display: grid; gap: 28px; }
+    header { display: flex; gap: 14px; align-items: flex-start; }
+    header img { width: 48px; height: 48px; }
+    header h1 { font-size: 20px; margin-bottom: 4px; }
+    .group { display: grid; gap: 8px; }
+    .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+    .panel > * { padding: 10px 14px; }
+    .panel > * + * { border-top: 1px solid var(--line); }
+    .help { padding: 0 2px; }
+    #sites { padding: 0 !important; }
+    #sites li { padding: 8px 14px; }
+    #sites li + li { border-top: 1px solid var(--line); }
+    #sites li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    #sites { list-style: none; margin: 0; padding: 0; }
+    #sites li span { overflow-wrap: anywhere; }
     form { display: flex; gap: 8px; }
     form input { flex: 1; }
-    #error { min-height: 1.45em; }
+    #error:empty, #saved:empty { display: none; }
   </style>
 </head>
 <body>
   <main>
-    <h1 id="title"></h1>
-    <section class="card field">
-      <label for="idle" id="idle-label"></label>
-      <select id="idle"></select>
-      <p id="idle-help" class="muted"></p>
-    </section>
-    <section class="card field">
-      <label for="idle-low" id="idle-low-label"></label>
-      <select id="idle-low"></select>
-      <p id="idle-low-help" class="muted"></p>
-    </section>
-    <section class="card field" aria-labelledby="keep-title">
-      <h2 id="keep-title"></h2>
-      <p id="keep-help" class="muted"></p>
-      <ul id="sites"></ul>
-      <p id="empty" class="muted"></p>
-      <form id="add-form">
-        <input id="add-input" type="text" autocomplete="off" spellcheck="false">
-        <button id="add" class="primary" type="submit"></button>
-      </form>
-      <p id="error" class="warn" role="alert"></p>
-      <button id="restore" type="button"></button>
-    </section>
+    <header>
+      <img src="icons/icon-128.png" alt="">
+      <div><h1 id="title"></h1><p id="intro" class="muted"></p></div>
+    </header>
+
+    <div class="group">
+      <h2 id="sleep-section"></h2>
+      <div class="panel">
+        <div class="row"><label for="idle" id="idle-label"></label><select id="idle"></select></div>
+        <div class="row"><label for="idle-low" id="idle-low-label"></label><select id="idle-low"></select></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2 id="awake-section"></h2>
+      <div class="panel">
+        <form id="add-form"><input id="add-input" type="text" autocomplete="off" spellcheck="false"><button id="add" type="submit"></button></form>
+        <p id="error" class="warn" role="alert"></p>
+        <ul id="sites"></ul>
+        <p id="empty" class="muted"></p>
+      </div>
+      <p id="awake-help" class="muted help"></p>
+      <p class="help"><button id="restore" class="text" type="button"></button></p>
+    </div>
     <p id="saved" role="status" aria-live="polite" class="muted"></p>
   </main>
   <script type="module" src="options.js"></script>

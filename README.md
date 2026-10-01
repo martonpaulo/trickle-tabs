@@ -78,6 +78,10 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 
 ## Privacy
 
+While a waiting tab loads its title and icon, Trickle Tabs blocks that tab's video, sound, fonts,
+frames and scripts from other sites. This is why it asks for the permission to block content. It
+blocks nothing in any other tab.
+
 Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address
 of each tab only to load it later and to check the keep-awake sites. It reads how much memory is
 free. It stores its on or off state and its settings, and, until Brave closes, the queue of waiting

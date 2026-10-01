@@ -60,3 +60,20 @@ Read in the browser's own pages.
 - **`brave://discards`:** per tab, "Freeze", "Urgent Discard", "Proactive Discard" and an
   "Auto Discardable" toggle. Manual only; extensions cannot freeze a tab.
 - **Session restore** already leaves background tabs unloaded (see above).
+
+## Field test after the fixes (2026-10-01, evening)
+
+Same 20 sites, with the extension only. "Hold at creation" discards a new background tab before it
+makes any request; "light preview" blocks video, sound, fonts, frames and scripts of other sites
+while a tab loads its title and icon.
+
+| Measure | No extension | First version | Hold at creation | Hold + light preview |
+| :--- | :--- | :--- | :--- | :--- |
+| Peak memory | 4,705 MB | 3,124 MB | 1,521 MB | 1,406 MB |
+| Peak processes | 35 | 27 | 12 | 11 |
+| CPU time | 45.8 s | 13.6 s | 12.3 s | 10.2 s |
+| Tabs with their icon | — | 8 of 20 | 8 of 20 | 13 of 20 |
+| Time until every tab was ready | — | — | 56 s | 48 s |
+
+Every version kept every URL, and every tab loaded when opened. The test also showed that a
+keep-awake site (WhatsApp) opened in the background went through the queue; it now loads at once.

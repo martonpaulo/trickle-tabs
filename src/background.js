@@ -30,6 +30,8 @@ const timers = new Map();
 const ready = (async () => {
   const stored = await chrome.storage.session.get(STATE_KEY);
   if (stored[STATE_KEY]) state = { ...state, ...stored[STATE_KEY] };
+  ruleTabs = 'unknown'; // session rules outlive the worker; set them again from the saved state
+  await syncPreviewRules();
   const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   enabled = local[ENABLED_KEY] ?? true;
   settings = withDefaults(local[SETTINGS_KEY]);
@@ -38,7 +40,33 @@ const ready = (async () => {
   await sweep();
 })();
 
-const save = () => chrome.storage.session.set({ [STATE_KEY]: state });
+// Saves the state, and keeps the light-preview rules on exactly the tabs in preview.
+async function save() {
+  await chrome.storage.session.set({ [STATE_KEY]: state });
+  await syncPreviewRules();
+}
+
+// While a tab loads for its title and icon, it does not need sound, video, fonts, frames,
+// plugins, live connections or scripts from other sites. Blocking them makes the preview cost a
+// fraction of a full load. Images stay allowed: the favicon is an image request of the page.
+// Scripts of the site itself stay allowed: some sites set the title with a script.
+const PREVIEW_RULES = [
+  { id: 1, condition: { resourceTypes: ['media', 'font', 'sub_frame', 'object', 'websocket', 'ping'] } },
+  { id: 2, condition: { resourceTypes: ['script'], domainType: 'thirdParty' } },
+];
+let ruleTabs = '';
+
+async function syncPreviewRules() {
+  const tabIds = Object.keys(state.previewing).map(Number).sort();
+  if (tabIds.join() === ruleTabs) return;
+  ruleTabs = tabIds.join();
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: PREVIEW_RULES.map((r) => r.id),
+    addRules: tabIds.length
+      ? PREVIEW_RULES.map((r) => ({ id: r.id, priority: 1, action: { type: 'block' }, condition: { ...r.condition, tabIds } }))
+      : [],
+  }).catch((error) => console.warn(`Trickle Tabs: could not update the preview rules: ${error.message}`));
+}
 const isWebUrl = (url) => /^https?:/.test(url ?? '');
 
 async function showEnabled() {
@@ -176,7 +204,8 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   await ready;
   if (!enabled || tab.active || tab.pinned) return;
   const url = tab.pendingUrl || tab.url;
-  if (isWebUrl(url)) return hold(tab.id, url);
+  // A keep-awake site, such as a chat, loads at once even in the background.
+  if (isWebUrl(url)) return keepsAwake(url, settings) ? undefined : hold(tab.id, url);
   if (!url) {
     state.fresh.push(tab.id);
     await save();
@@ -190,7 +219,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (!url) return;
     forget(tabId);
     await save();
-    if (!isWebUrl(url) || tab.active) return;
+    if (!isWebUrl(url) || tab.active || keepsAwake(url, settings)) return;
     // The tab already started loading, so preview it now when there is room.
     if (Object.keys(state.previewing).length < MAX_PARALLEL) return startPreview(tabId, url, { navigate: false });
     return hold(tabId, url);
@@ -211,10 +240,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 chrome.tabs.onActivated.addListener(async ({ tabId }) => {
   await ready;
   const waiting = state.queue.find((q) => q.tabId === tabId);
+  const previewing = Boolean(state.previewing[tabId]);
   forget(tabId);
   await save();
   // A tab discarded before it loaded has no page to reload, so load its URL now.
   if (waiting) await chrome.tabs.update(tabId, { url: waiting.url }).catch(() => {});
+  // A tab opened during its preview misses what the preview blocked, so load it again in full.
+  if (previewing) await chrome.tabs.reload(tabId).catch(() => {});
   await pump();
 });
 

@@ -59,6 +59,14 @@ test('a keep-awake site stays awake and is protected from Memory Saver', { skip 
   assert.equal(awake.autoDiscardable, false);
 });
 
+test('a keep-awake site opened in the background loads at once, without waiting in the queue', { skip }, async () => {
+  await browser.evaluate(worker, `chrome.tabs.create({ url: '${local}/page/2?chat', active: false }).then(() => true)`);
+  await sleep(4000);
+  const tab = await byPath('/page/2?chat');
+  assert.equal(tab.discarded, false);
+  assert.equal(tab.title, 'Page 2');
+});
+
 test('a site removed from the list can sleep again', { skip }, async () => {
   await setSettings({ idleMinutes: 0.01, pressureIdleMinutes: 0.01, keepAwake: [] });
   await sleep(1000);

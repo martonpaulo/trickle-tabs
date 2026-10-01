@@ -5,6 +5,7 @@
   "description": "Background tabs wait to load, and tabs you stop using go to sleep, so Brave stays fast.",
   "permissions": [
     "alarms",
+    "declarativeNetRequest",
     "storage",
     "system.memory",
     "tabs"

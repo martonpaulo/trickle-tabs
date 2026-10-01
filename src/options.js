@@ -31,13 +31,16 @@ function render() {
     name.textContent = site;
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = '×';
+    remove.className = 'text';
+    remove.textContent = copy.remove;
     remove.setAttribute('aria-label', copy.removeSite(site));
     remove.addEventListener('click', () => save({ ...settings, keepAwake: settings.keepAwake.filter((s) => s !== site) }));
     item.append(name, remove);
     return item;
   }));
-  $('empty').textContent = settings.keepAwake.length ? '' : copy.emptyList;
+  $('sites').hidden = settings.keepAwake.length === 0;
+  $('empty').textContent = copy.emptyList;
+  $('empty').hidden = settings.keepAwake.length > 0;
 }
 
 const minutesOf = (value) => (value === 'never' ? null : Number(value));
@@ -61,12 +64,12 @@ $('add-form').addEventListener('submit', (event) => {
 $('restore').addEventListener('click', () => save({ ...settings, keepAwake: [...new Set([...settings.keepAwake, ...DEFAULT_KEEP_AWAKE])] }));
 
 $('title').textContent = copy.settingsTitle;
+$('intro').textContent = copy.settingsIntro;
+$('sleep-section').textContent = copy.sleepSection;
 $('idle-label').textContent = copy.idleNormal;
-$('idle-help').textContent = copy.idleNormalHelp;
 $('idle-low-label').textContent = copy.idleLow;
-$('idle-low-help').textContent = copy.idleLowHelp;
-$('keep-title').textContent = copy.keepAwakeTitle;
-$('keep-help').textContent = copy.keepAwakeHelp;
+$('awake-section').textContent = copy.awakeSection;
+$('awake-help').textContent = copy.awakeHelp;
 $('add-input').placeholder = copy.addSitePlaceholder;
 $('add-input').setAttribute('aria-label', copy.addSiteLabel);
 $('add').textContent = copy.addSite;
