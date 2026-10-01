@@ -2,6 +2,7 @@
 
 export const SETTINGS_KEY = 'trickle-tabs.settings';
 export const ENABLED_KEY = 'trickle-tabs.enabled';
+export const STATE_KEY = 'trickle-tabs.state';
 
 // Sites that must stay awake to receive messages or calls. The owner can add or remove sites.
 export const DEFAULT_KEEP_AWAKE = [
@@ -83,6 +84,9 @@ export function reasonToStayAwake(tab, settings) {
   if (isAsleep(tab)) return 'already asleep';
   if (tab.audible) return 'playing sound';
   if (tab.pinned) return 'pinned';
+  // Facts the service worker adds to the tab: typed text not sent yet, and notification permission.
+  if (tab.unsavedText) return 'unsaved text';
+  if (tab.notifies) return 'sends notifications';
   if (tab.status !== 'complete') return 'loading';
   if (!isWebUrl(tab.url)) return 'not a web page';
   if (keepsAwake(tab.url, settings)) return 'site kept awake';

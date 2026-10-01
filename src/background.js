@@ -5,16 +5,21 @@
 // Discarding is native to the browser: if the extension is removed, the tabs keep working.
 //
 // Tabs nobody looked at for a while also go to sleep (discarded); the time depends on how much
-// memory is free. Sites in the keep-awake list never sleep, and Brave's Memory Saver is told the same.
+// memory is free. Some tabs never sleep: sites in the keep-awake list, sites allowed to send
+// notifications, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
+// The toolbar icon shows how many tabs sleep.
 //
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
 
+import './messages.js';
+import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep, withDefaults,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, isAsleep, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep, withDefaults,
 } from './rules.js';
 
-const STATE_KEY = 'trickle-tabs.state';
+const { MESSAGES, COMMANDS } = globalThis;
+const BADGE_COLOR = '#5e5e62'; // Leo --leo-color-primitive-neutral-40: a quiet gray on light and dark toolbars
 const SWEEP_ALARM = 'trickle-tabs.sweep';
 const MAX_PARALLEL = 2;
 const PREVIEW_TIMEOUT_MS = 6000;
@@ -24,7 +29,8 @@ const ICON_GRACE_MS = 2000; // the browser fetches the favicon only after the pa
 // previewing: { [tabId]: { url, startedAt, title, icon } }, tabs loading until title and icon arrive.
 // fresh: [tabId], background tabs whose URL was not known yet when they were created.
 // marked: [tabId], tabs this extension marked as not discardable because their site stays awake.
-let state = { queue: [], previewing: {}, fresh: [], marked: [] };
+// unsaved: { [tabId]: [frameId] }, frames that hold typed text not sent yet.
+let state = { queue: [], previewing: {}, fresh: [], marked: [], unsaved: {} };
 let enabled = true;
 let settings = withDefaults();
 const timers = new Map();
@@ -37,7 +43,7 @@ const ready = (async () => {
   const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   enabled = local[ENABLED_KEY] ?? true;
   settings = withDefaults(local[SETTINGS_KEY]);
-  await showEnabled();
+  await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
   await chrome.alarms.create(SWEEP_ALARM, { periodInMinutes: 1 });
   await sweep();
 })();
@@ -70,10 +76,32 @@ async function syncPreviewRules() {
   }).catch((error) => console.warn(`Trickle Tabs: could not update the preview rules: ${error.message}`));
 }
 
-async function showEnabled() {
-  await chrome.action.setBadgeText({ text: enabled ? '' : 'off' });
-  await chrome.action.setTitle({ title: `Trickle Tabs: ${enabled ? 'on' : 'off'}` });
+// The toolbar icon shows how many tabs sleep, or "off". Many tab events come in bursts, so one
+// refresh at a time is enough: a refresh requested meanwhile runs once after it.
+let badgeRefresh = null;
+let badgeAgain = false;
+
+function refreshBadge() {
+  if (badgeRefresh) {
+    badgeAgain = true;
+    return;
+  }
+  badgeRefresh = (async () => {
+    const sleeping = (await chrome.tabs.query({})).filter(isAsleep).length;
+    const text = !enabled ? 'off' : sleeping > 0 ? String(sleeping) : '';
+    await chrome.action.setBadgeText({ text });
+    await chrome.action.setTitle({ title: enabled ? `Trickle Tabs: ${sleeping} sleeping` : 'Trickle Tabs: off' });
+  })().finally(() => {
+    badgeRefresh = null;
+    if (badgeAgain) {
+      badgeAgain = false;
+      refreshBadge();
+    }
+  });
 }
+
+// A site stays awake when it is in the keep-awake list or may send notifications.
+const staysAwake = async (url) => keepsAwake(url, settings) || notifies(url);
 
 // Returns the tab's new ID, or null: the browser gives a tab a new ID when it discards it.
 async function discard(tabId) {
@@ -100,9 +128,14 @@ function setTimer(tabId, ms) {
 }
 
 // Puts a background tab in the queue: discarded, it makes no request until its turn.
+// A site allowed to notify is a chat: once the browser confirms it, the tab loads in full at once.
 async function hold(tabId, url) {
   const newId = await discard(tabId);
   if (newId === null) return;
+  if (await notifies(url)) {
+    await chrome.tabs.update(newId, { url }).catch(() => {});
+    return;
+  }
   state.queue.push({ tabId: newId, url });
   await save();
   await pump();
@@ -158,14 +191,17 @@ async function sweep() {
   await pump();
   await markAwakeSites();
   await sleepIdleTabs();
+  refreshBadge();
 }
 
 // Tells the browser, and so Brave's Memory Saver, never to discard tabs of keep-awake sites,
 // and removes that mark from tabs this extension marked when their site no longer stays awake.
 async function markAwakeSites() {
   const marked = new Set(state.marked);
-  for (const tab of await chrome.tabs.query({})) {
-    const awake = isWebUrl(tab.url) && keepsAwake(tab.url, settings);
+  const tabs = await chrome.tabs.query({});
+  const withFacts = await loadFacts(tabs);
+  for (const tab of tabs.map(withFacts)) {
+    const awake = isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || tab.notifies);
     try {
       if (awake && tab.autoDiscardable !== false) {
         await chrome.tabs.update(tab.id, { autoDiscardable: false });
@@ -192,8 +228,10 @@ async function sleepIdleTabs({ now = false } = {}) {
   if (!enabled && !now) return 0;
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
   const busy = new Set([...state.queue.map((q) => q.tabId), ...Object.keys(state.previewing).map(Number)]);
+  const all = await chrome.tabs.query({});
+  const withFacts = await loadFacts(all);
   // Tabs this extension marked stay awake because of their site, so the mark is not a separate reason.
-  const tabs = (await chrome.tabs.query({})).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
+  const tabs = all.map(withFacts).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
   const rules = now ? { ...settings, idleMinutes: 0, pressureIdleMinutes: 0 } : settings;
   const sleepers = tabsToSleep(tabs, { now: Date.now(), settings: rules, memoryLow: memoryIsLow(memory, settings), busy });
   let count = 0;
@@ -201,12 +239,27 @@ async function sleepIdleTabs({ now = false } = {}) {
   return count;
 }
 
+// Puts the tab the person is looking at to sleep and goes back to the tab used before it.
+// A tab the person is looking at cannot be discarded, so another tab becomes active first.
+async function sleepThisTab() {
+  const [current] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!current || !isWebUrl(current.url)) return false;
+  const others = (await chrome.tabs.query({ windowId: current.windowId })).filter((t) => t.id !== current.id);
+  const previous = others.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
+  if (!previous) return false;
+  await chrome.tabs.update(previous.id, { active: true });
+  const slept = (await discard(current.id)) !== null;
+  refreshBadge();
+  return slept;
+}
+
 chrome.tabs.onCreated.addListener(async (tab) => {
   await ready;
   if (!enabled || tab.active || tab.pinned) return;
   const url = tab.pendingUrl || tab.url;
-  // A keep-awake site, such as a chat, loads at once even in the background.
-  if (isWebUrl(url)) return keepsAwake(url, settings) ? undefined : hold(tab.id, url);
+  // A site that stays awake, such as a chat, loads at once even in the background. The check
+  // must not wait: the tab makes its first request as soon as it is created.
+  if (isWebUrl(url)) return keepsAwake(url, settings) || knownToNotify(url) ? undefined : hold(tab.id, url);
   if (!url) {
     state.fresh.push(tab.id);
     await save();
@@ -220,13 +273,21 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (!url) return;
     forget(tabId);
     await save();
-    if (!isWebUrl(url) || tab.active || keepsAwake(url, settings)) return;
+    if (!isWebUrl(url) || tab.active || (await staysAwake(url))) return;
     // The tab already started loading, so preview it now when there is room.
     if (Object.keys(state.previewing).length < MAX_PARALLEL) return startPreview(tabId, url, { navigate: false });
     return hold(tabId, url);
   }
 
-  if (changeInfo.url && keepsAwake(changeInfo.url, settings)) await markAwakeSites();
+  if (changeInfo.url) {
+    // A new page has no typed text yet.
+    if (state.unsaved[tabId]) {
+      delete state.unsaved[tabId];
+      await save();
+    }
+    if (await staysAwake(changeInfo.url)) await markAwakeSites();
+  }
+  if (changeInfo.discarded !== undefined || changeInfo.status) refreshBadge();
 
   const preview = state.previewing[tabId];
   if (!preview) return;
@@ -256,6 +317,10 @@ chrome.tabs.onReplaced.addListener(async (addedId, removedId) => {
   await ready;
   state.fresh = state.fresh.map((id) => (id === removedId ? addedId : id));
   for (const q of state.queue) if (q.tabId === removedId) q.tabId = addedId;
+  if (state.unsaved[removedId]) {
+    state.unsaved[addedId] = state.unsaved[removedId];
+    delete state.unsaved[removedId];
+  }
   if (state.previewing[removedId]) {
     state.previewing[addedId] = state.previewing[removedId];
     delete state.previewing[removedId];
@@ -269,8 +334,10 @@ chrome.tabs.onReplaced.addListener(async (addedId, removedId) => {
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   await ready;
   forget(tabId);
+  delete state.unsaved[tabId];
   await save();
   await pump();
+  refreshBadge();
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
@@ -284,7 +351,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   await ready;
   if (changes[ENABLED_KEY]) {
     enabled = changes[ENABLED_KEY].newValue ?? true;
-    await showEnabled();
+    refreshBadge();
   }
   if (changes[SETTINGS_KEY]) {
     settings = withDefaults(changes[SETTINGS_KEY].newValue);
@@ -292,12 +359,44 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-  if (message?.type !== 'sleep-now') return false;
-  ready.then(() => sleepIdleTabs({ now: true })).then((count) => reply({ count }));
+// A frame reports whether it holds typed text not sent yet; a tab is unsaved while any frame is.
+async function recordUnsavedText(tabId, frameId, unsaved) {
+  const frames = new Set(state.unsaved[tabId] ?? []);
+  if (unsaved) frames.add(frameId);
+  else frames.delete(frameId);
+  if (frames.size) state.unsaved[tabId] = [...frames];
+  else delete state.unsaved[tabId];
+  await save();
+}
+
+const handlers = {
+  [MESSAGES.sleepNow]: async () => {
+    const count = await sleepIdleTabs({ now: true });
+    refreshBadge();
+    return { count };
+  },
+  [MESSAGES.sleepThisTab]: async () => ({ slept: await sleepThisTab() }),
+  [MESSAGES.unsavedText]: async (message, sender) => {
+    if (sender.tab) await recordUnsavedText(sender.tab.id, sender.frameId, message.unsaved);
+    return {};
+  },
+};
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  const handle = handlers[message?.type];
+  if (!handle) return false;
+  ready.then(() => handle(message, sender)).then(reply);
   return true; // The reply is asynchronous.
 });
 
-// Lets the browser tests run the minute check at once instead of waiting for the alarm.
-globalThis.trickleTabs = { sweep: async () => { await ready; await sweep(); } };
+chrome.commands.onCommand.addListener(async (command) => {
+  await ready;
+  if (command === COMMANDS.sleepThisTab) await sleepThisTab();
+});
+
+// Lets the browser tests run the minute check, or the keyboard command, at once.
+globalThis.trickleTabs = {
+  sweep: async () => { await ready; await sweep(); },
+  sleepThisTab: async () => { await ready; return sleepThisTab(); },
+};
 

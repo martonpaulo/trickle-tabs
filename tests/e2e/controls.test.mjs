@@ -59,7 +59,7 @@ test('turning the extension off in the popup is remembered', { skip }, async () 
   assert.equal(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
   await browser.evaluate(popup, "document.getElementById('enabled').click(); true");
   await sleep(500);
-  assert.equal(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), '');
+  assert.notEqual(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
 });
 
 test('a site added on the settings page is saved in its plain form', { skip }, async () => {

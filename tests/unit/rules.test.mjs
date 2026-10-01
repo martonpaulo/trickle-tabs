@@ -44,6 +44,8 @@ test('tabs that must stay awake give their reason', () => {
   assert.equal(reasonToStayAwake(tab({ active: true }), settings), 'active');
   assert.equal(reasonToStayAwake(tab({ audible: true }), settings), 'playing sound');
   assert.equal(reasonToStayAwake(tab({ pinned: true }), settings), 'pinned');
+  assert.equal(reasonToStayAwake(tab({ unsavedText: true }), settings), 'unsaved text');
+  assert.equal(reasonToStayAwake(tab({ notifies: true }), settings), 'sends notifications');
   assert.equal(reasonToStayAwake(tab({ status: 'loading' }), settings), 'loading');
   assert.equal(reasonToStayAwake(tab({ url: 'brave://settings' }), settings), 'not a web page');
   assert.equal(reasonToStayAwake(tab({ url: 'https://discord.com/app' }), settings), 'site kept awake');

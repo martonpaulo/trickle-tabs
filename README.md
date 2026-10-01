@@ -22,9 +22,12 @@ loads for real when you open the tab, also when you open it before its turn.
 3 minutes when the computer is low on memory. It loads again when you open it. Trickle Tabs reads
 the free memory itself, so it adapts to the computer without settings.
 
-**Some tabs never sleep:** the tab you are looking at, tabs playing sound, pinned tabs, and chat and
-mail sites such as WhatsApp, Telegram, Messenger, Discord, Slack, Teams, Google Meet, Gmail,
-Google Calendar, Outlook and Zoom. Brave's Memory Saver also leaves these sites awake.
+**Some tabs never sleep:** the tab you are looking at, tabs playing sound, pinned tabs, tabs with
+text you typed and did not send, sites you allowed to send notifications, and chat and mail sites
+such as WhatsApp, Telegram, Messenger, Discord, Slack, Teams, Google Meet, Gmail, Google Calendar,
+Outlook and Zoom. Brave's Memory Saver also leaves these sites awake.
+
+The toolbar icon shows how many tabs sleep.
 
 A waiting or sleeping tab is a normal browser tab, discarded by the browser itself. If you remove
 Trickle Tabs, your tabs keep working.
@@ -50,7 +53,8 @@ From there:
 | Control | What it does |
 | :--- | :--- |
 | On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
-| Keep this site awake | Adds the current site to the keep-awake list, or removes it. |
+| Never put this site to sleep | Adds the current site to the keep-awake list, or removes it. |
+| Put this tab to sleep | Puts the current tab to sleep and goes back to the tab you used before. The shortcut is <kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>; change it in `brave://extensions/shortcuts`. |
 | Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
 | Settings | Opens the settings page. |
 
@@ -78,6 +82,15 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 
 ## Privacy
 
+Trickle Tabs needs these permissions:
+
+| Permission | Why |
+| :--- | :--- |
+| Read your browsing history | To see the address of each tab, to load a waiting tab later and to check the keep-awake sites. |
+| Read and change data on all websites | To know that a page has text you typed and did not send. It reads no text: it only learns that a field changed, and keeps the tab awake. |
+| Change the settings of websites | To read which sites you allowed to send notifications. It changes no setting. |
+| Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts from other sites. |
+
 While a waiting tab loads its title and icon, Trickle Tabs blocks that tab's video, sound, fonts,
 frames and scripts from other sites. This is why it asks for the permission to block content. It
 blocks nothing in any other tab.
@@ -91,8 +104,8 @@ tabs.
 
 - A waiting tab loads its page twice in total: once for its title and icon, and once when you open it. A single-use link, such as a password reset link, can expire in between. Open such a link in the current tab.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
-- A sleeping tab loads again when you open it. Text you typed in a form of a tab you left for
-  10 minutes can be lost. Pin such a tab to keep it awake.
+- A sleeping tab loads again when you open it. Typed text is protected only in tabs opened or
+  reloaded after Trickle Tabs was installed or updated.
 - Only Brave on macOS is supported.
 
 ## Uninstall

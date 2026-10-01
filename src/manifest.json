@@ -5,6 +5,7 @@
   "description": "Background tabs wait to load, and tabs you stop using go to sleep, so Brave stays fast.",
   "permissions": [
     "alarms",
+    "contentSettings",
     "declarativeNetRequest",
     "storage",
     "system.memory",
@@ -31,5 +32,27 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "messages.js",
+        "content/unsaved-text.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "sleep-this-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+Z"
+      },
+      "description": "Put the current tab to sleep"
+    }
   }
 }

@@ -28,9 +28,12 @@ moment the tabs open.
   free memory is below 20% (owner decision, 2026-10-01: 30 minutes was too long). The settings page
   changes both times. Brave's Memory Saver stays on as a second line of protection.
 - **Some tabs stay on.** Tabs that must stay active are never paused: the active tab, pinned tabs,
-  tabs playing audio, chat and mail sites, and every site in the keep-awake list. The same tabs are
-  also protected from Brave's Memory Saver.
-- **Clear options.** One options page holds every setting, with sensible defaults. Planned.
+  tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
+  and mail sites, and every site in the keep-awake list. The same sites are also protected from
+  Brave's Memory Saver.
+- **Visible and direct.** The toolbar icon shows how many tabs sleep. One click, or
+  Option+Shift+Z, puts the current tab to sleep.
+- **Clear options.** The popup and one settings page hold every setting, with sensible defaults.
 
 ## What it will never do
 

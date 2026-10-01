@@ -1,5 +1,7 @@
+import './messages.js';
 import { copy } from './copy.js';
 import { $ } from './dom.js';
+import { loadFacts } from './facts.js';
 import {
   ENABLED_KEY, SETTINGS_KEY, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
@@ -43,10 +45,16 @@ async function render() {
   $('keep').setAttribute('aria-label', copy.neverSleep);
   $('keep-text').textContent = web ? copy.neverSleep : '';
   $('keep').checked = Boolean(web && keepsAwake(current.url, settings));
-  const reason = web ? reasonToStayAwake({ ...current, active: false, status: 'complete' }, settings) : null;
+  const withFacts = await loadFacts([current]);
+  const reason = web ? reasonToStayAwake({ ...withFacts(current), active: false, status: 'complete' }, settings) : null;
   $('kept').textContent = copy.keptBecause[reason] ?? '';
   $('kept').hidden = !copy.keptBecause[reason];
 
+  $('sleep-this').textContent = copy.sleepThisTab;
+  $('sleep-this').hidden = !web;
+  const command = (await chrome.commands.getAll()).find((c) => c.name === globalThis.COMMANDS.sleepThisTab);
+  $('shortcut').textContent = web && command?.shortcut ? copy.shortcut(command.shortcut) : '';
+  $('shortcut').hidden = !$('shortcut').textContent;
   $('sleep-now').textContent = copy.sleepNow;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;
@@ -71,9 +79,14 @@ $('keep').addEventListener('change', async (event) => {
 
 $('sleep-now').addEventListener('click', async () => {
   $('sleep-now').disabled = true;
-  const { count } = await chrome.runtime.sendMessage({ type: 'sleep-now' });
+  const { count } = await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepNow });
   await render();
   $('result').textContent = copy.sleptNow(count);
+});
+
+$('sleep-this').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepThisTab });
+  window.close();
 });
 
 $('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());

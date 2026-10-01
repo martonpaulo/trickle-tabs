@@ -15,6 +15,14 @@ export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
       res.end(req.url.startsWith('/frame') ? '<p>frame</p>' : 'x'.repeat(2048));
       return;
     }
+    // A page with a form, and the page the form sends to.
+    if (req.url.startsWith('/form') || req.url.startsWith('/sent')) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(req.url.startsWith('/form')
+        ? '<html><head><title>Form</title></head><body><form id="form" action="/sent"><textarea id="text" name="text"></textarea><button id="send">Send</button></form></body></html>'
+        : '<html><head><title>Sent</title></head><body>Sent</body></html>');
+      return;
+    }
     if (req.url.startsWith('/icon/') || req.url.startsWith('/img/')) {
       if (req.url.startsWith('/img/')) await new Promise((r) => setTimeout(r, 1000));
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
