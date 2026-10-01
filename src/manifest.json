@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Trickle Tabs",
+  "version": "0.1.0",
+  "description": "Background tabs show their title and icon, but load only when you open them.",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Trickle Tabs: on"
+  }
+}
