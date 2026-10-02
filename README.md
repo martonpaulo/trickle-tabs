@@ -55,7 +55,7 @@ From there:
 | :--- | :--- |
 | On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
 | Never put this site to sleep | Adds the current site to the keep-awake list, or removes it. |
-| Put this tab to sleep | Puts the current tab to sleep and goes back to the tab you used before. |
+| Put this tab to sleep | Asks for a second click, then puts the current tab to sleep and goes back to the tab you used before. |
 | Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
 | Settings | Opens the settings page. |
 

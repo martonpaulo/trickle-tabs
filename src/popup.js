@@ -10,7 +10,12 @@ import {
 // Free memory changes while the popup stays open, so its row refreshes on its own.
 const MEMORY_REFRESH_MS = 2000;
 
+// Putting the tab you are reading to sleep is easy to click by mistake, so the first click only
+// asks; a second click within this time confirms.
+const CONFIRM_WINDOW_MS = 4000;
+
 let view;
+let confirmTimer;
 
 async function renderMemory(settings, enabled) {
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
@@ -59,7 +64,7 @@ async function render() {
   $('kept').textContent = copy.keptBecause[reason] ?? '';
   $('kept').hidden = !copy.keptBecause[reason];
 
-  $('sleep-this').textContent = copy.sleepThisTab;
+  $('sleep-this').textContent = confirmTimer ? copy.sleepThisTabConfirm : copy.sleepThisTab;
   $('sleep-this').hidden = !web;
   $('sleep-now').textContent = copy.sleepNow;
   $('sleep-now').disabled = false;
@@ -92,6 +97,15 @@ $('sleep-now').addEventListener('click', async () => {
 });
 
 $('sleep-this').addEventListener('click', async () => {
+  if (!confirmTimer) {
+    $('sleep-this').textContent = copy.sleepThisTabConfirm;
+    confirmTimer = setTimeout(() => {
+      confirmTimer = undefined;
+      $('sleep-this').textContent = copy.sleepThisTab;
+    }, CONFIRM_WINDOW_MS);
+    return;
+  }
+  clearTimeout(confirmTimer);
   await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepThisTab });
   window.close();
 });

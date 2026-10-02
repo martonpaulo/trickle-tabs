@@ -25,6 +25,7 @@ export const copy = {
   },
   notWebPage: 'This is a Brave page. Trickle Tabs leaves it alone.',
   sleepThisTab: 'Put this tab to sleep',
+  sleepThisTabConfirm: 'Click again to put this tab to sleep',
   sleepNow: 'Put other tabs to sleep now',
   sleptNow: (n) => (n === 0 ? 'No other tab can sleep now.' : n === 1 ? '1 tab is now sleeping.' : `${n} tabs are now sleeping.`),
   settings: 'Settings…',
