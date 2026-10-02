@@ -27,8 +27,12 @@ export const DEFAULT_SETTINGS = {
   idleMinutes: 10,
   // The same, when free memory is low.
   pressureIdleMinutes: 3,
-  // Free memory below this share of the total counts as low.
-  pressureRatio: 0.2,
+  // Free memory below this share of the total counts as low. Brave reports free memory as truly free
+  // pages plus the file cache, which macOS evicts first under pressure; on an 8 GB Mac in normal use
+  // that alone keeps the figure near 15-25%, so 20% read as low all day while macOS reported no
+  // pressure (2026-10-02). Below 10% the cache is being squeezed out.
+  // https://source.chromium.org/chromium/chromium/src/+/main:base/process/process_metrics_apple.mm
+  pressureRatio: 0.1,
   // At most this many tabs that may sleep stay awake; the least recently used ones sleep at once.
   // null means no limit.
   maxAwakeTabs: 8,
@@ -45,8 +49,10 @@ export const isAsleep = (tab) => tab.discarded || tab.status === 'unloaded';
 export const freePercent = (info) => Math.round((info.availableCapacity / info.capacity) * 100);
 export const ratioToPercent = (ratio) => Math.round(ratio * 100);
 
+// The low-memory line is not a setting: the settings page saves every field, so a stored copy of
+// an older default would otherwise outlive a correction to it.
 export function withDefaults(stored) {
-  return { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  return { ...DEFAULT_SETTINGS, ...(stored ?? {}), pressureRatio: DEFAULT_SETTINGS.pressureRatio };
 }
 
 // "slack.com" matches "slack.com" and "app.slack.com", never "notslack.com".

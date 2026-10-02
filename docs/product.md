@@ -27,8 +27,10 @@ moment the tabs open.
 - **A limit of awake tabs.** At most 8 tabs that may sleep stay awake; opening one more puts the
   least recently used one to sleep at once.
 - **Idle tabs pause.** A tab nobody looked at for 10 minutes is discarded, and for 3 minutes when
-  free memory is below 20% (owner decision, 2026-10-01: 30 minutes was too long). The settings page
-  changes both times. Brave's Memory Saver stays on as a second line of protection.
+  free memory is below 10% (owner decision, 2026-10-01: 30 minutes was too long). The settings page
+  changes both times. The line was 20% until 2026-10-02, when the owner had it corrected: Brave counts
+  free memory as free pages plus the file cache, which sat near 19% on an 8 GB Mac with no memory
+  pressure, so the popup read "Low" all day. Brave's Memory Saver stays on as a second line of protection.
 - **Some tabs stay on.** Tabs that must stay active are never paused: the active tab, pinned tabs,
   tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
   and mail sites, and every site in the keep-awake list. The same sites are also protected from

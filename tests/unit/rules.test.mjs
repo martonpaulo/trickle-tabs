@@ -35,9 +35,19 @@ test('what a person types becomes a plain site name', () => {
 });
 
 test('memory is low below the configured share of the total', () => {
-  assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 1e9 }, settings), true);
+  assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 0.5e9 }, settings), true);
   assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 3e9 }, settings), false);
   assert.equal(memoryIsLow(undefined, settings), false);
+});
+
+test('a Mac in normal use, with its file cache intact, is not low on memory', () => {
+  // 19% is what Brave reported on an 8 GB Mac while macOS showed no memory pressure.
+  assert.equal(memoryIsLow({ capacity: 8e9, availableCapacity: 0.19 * 8e9 }, settings), false);
+});
+
+test('a low-memory line saved by an older version is replaced by the current one', () => {
+  assert.equal(withDefaults({ pressureRatio: 0.2, idleMinutes: 5 }).pressureRatio, DEFAULT_SETTINGS.pressureRatio);
+  assert.equal(withDefaults({ pressureRatio: 0.2, idleMinutes: 5 }).idleMinutes, 5);
 });
 
 test('tabs that must stay awake give their reason', () => {

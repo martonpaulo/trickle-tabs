@@ -64,7 +64,7 @@ From there:
 | Setting | Default |
 | :--- | :--- |
 | Put a tab to sleep after | 10 minutes |
-| When memory is low, after | 3 minutes; memory is low below 20% free |
+| When memory is low, after | 3 minutes; memory is low below 10% free |
 | Keep at most this many unused tabs awake | 8 tabs |
 | Sites that stay awake | chat and mail sites; add or remove any site |
 
