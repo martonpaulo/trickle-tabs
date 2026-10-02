@@ -7,15 +7,31 @@ import {
   ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
+// Free memory changes while the popup stays open, so its row refreshes on its own.
+const MEMORY_REFRESH_MS = 2000;
+
 let view;
+
+async function renderMemory(settings, enabled) {
+  const memory = await chrome.system.memory.getInfo().catch(() => undefined);
+  const low = memoryIsLow(memory, settings);
+  $('memory-label').textContent = copy.memoryLabel;
+  if (memory) {
+    const percent = freePercent(memory);
+    $('memory').value = percent;
+    $('memory').setAttribute('aria-label', copy.memoryFree(percent));
+    $('memory-value').textContent = low ? copy.memoryLow(percent) : copy.memoryFree(percent);
+    $('memory-value').className = low ? 'warn' : 'muted';
+    $('memory').low = ratioToPercent(settings.pressureRatio);
+  }
+  $('rule').textContent = enabled ? copy.rule(idleMinutesNow(settings, low)) : copy.ruleOff;
+}
 
 async function render() {
   const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY, STATS_KEY]);
   const enabled = local[ENABLED_KEY] ?? true;
   const settings = withDefaults(local[SETTINGS_KEY]);
   const tabs = (await chrome.tabs.query({})).filter((t) => isAsleep(t) || isWebUrl(t.url || t.pendingUrl));
-  const memory = await chrome.system.memory.getInfo().catch(() => undefined);
-  const low = memoryIsLow(memory, settings);
   const [current] = await chrome.tabs.query({ active: true, currentWindow: true });
 
   $('name').textContent = copy.name;
@@ -29,16 +45,7 @@ async function render() {
   $('open-label').textContent = copy.open;
   const stats = local[STATS_KEY];
   $('today').textContent = copy.sleptToday(stats?.day === dayOf(new Date()) ? stats.slept : 0);
-  $('memory-label').textContent = copy.memoryLabel;
-  if (memory) {
-    const percent = freePercent(memory);
-    $('memory').value = percent;
-    $('memory').setAttribute('aria-label', copy.memoryFree(percent));
-    $('memory-value').textContent = low ? copy.memoryLow(percent) : copy.memoryFree(percent);
-    $('memory-value').className = low ? 'warn' : 'muted';
-    $('memory').low = ratioToPercent(settings.pressureRatio);
-  }
-  $('rule').textContent = enabled ? copy.rule(idleMinutesNow(settings, low)) : copy.ruleOff;
+  await renderMemory(settings, enabled);
 
   const web = current && isWebUrl(current.url);
   $('site').textContent = web ? normalizeSite(current.url) : copy.notWebPage;
@@ -57,10 +64,11 @@ async function render() {
   $('sleep-now').textContent = copy.sleepNow;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;
-  view = { settings, current };
+  view = { settings, current, enabled };
 }
 
 await render();
+setInterval(() => renderMemory(view.settings, view.enabled), MEMORY_REFRESH_MS);
 
 $('enabled').addEventListener('change', async (event) => {
   await chrome.storage.local.set({ [ENABLED_KEY]: event.target.checked });
