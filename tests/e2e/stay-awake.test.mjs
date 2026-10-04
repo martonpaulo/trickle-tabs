@@ -7,6 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { tabQuery } from '../support/actions.mjs';
+import { copy } from '../../src/copy.js';
 
 const extensionDir = process.env.EXTENSION_DIR ?? fileURLToPath(new URL('../../src/', import.meta.url));
 const skip = browserPath ? false : 'no Chromium browser found; set BROWSER_PATH';
@@ -86,4 +87,12 @@ test('"Put this tab to sleep" puts the current tab to sleep and goes back to the
   assert.equal(after.active, false);
   assert.equal(after.discarded, true);
   assert.notEqual(before.id, undefined);
+  assert.equal(after.title, `${copy.sleepMark}Page 1`, 'the tab strip shows that Trickle Tabs put the tab to sleep');
+});
+
+test('a sleeping tab gets its own title back when it loads again', { skip }, async () => {
+  const asleep = await byPath('/page/1?current');
+  await run(`await chrome.tabs.update(${asleep.id}, { active: true })`);
+  await sleep(2500);
+  assert.equal((await byPath('/page/1?current')).title, 'Page 1');
 });

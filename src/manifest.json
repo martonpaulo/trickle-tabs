@@ -53,7 +53,8 @@
       ],
       "js": [
         "messages.js",
-        "content/one-player.js"
+        "content/one-player.js",
+        "content/sleep-mark.js"
       ],
       "run_at": "document_start",
       "all_frames": true

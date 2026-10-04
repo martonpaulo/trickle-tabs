@@ -14,6 +14,7 @@
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
 
 import './messages.js';
+import { copy } from './copy.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
   ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, keepsAwake, memoryIsLow, sameSite,
@@ -134,13 +135,25 @@ async function countSlept(count) {
 // A site stays awake when it is in the keep-awake list or may send notifications.
 const staysAwake = async (url) => keepsAwake(url, settings) || notifies(url);
 
+// Brave marks only the tabs its Memory Saver discards, so the page marks its own title before it
+// sleeps; a sleeping tab keeps its last title. null gives the page its own title back. A page with
+// no content script, such as a tab that never loaded, gets no mark.
+const MARK_TIMEOUT_MS = 500;
+async function markTitle(tabId, mark) {
+  const sent = chrome.tabs.sendMessage(tabId, { type: MESSAGES.sleepMark, mark }, { frameId: 0 }).catch(() => {});
+  await Promise.race([sent, new Promise((resolve) => { setTimeout(resolve, MARK_TIMEOUT_MS); })]);
+}
+
 // Returns the tab's new ID, or null: the browser gives a tab a new ID when it discards it.
-async function discard(tabId) {
+// A new tab that has not loaded yet is held at once, unmarked: waiting would let its first request out.
+async function discard(tabId, { mark = true } = {}) {
+  if (mark) await markTitle(tabId, copy.sleepMark);
   try {
     const tab = await chrome.tabs.discard(tabId);
     return tab?.id ?? null;
   } catch (error) {
     console.warn(`Trickle Tabs: could not discard tab ${tabId}: ${error.message}`);
+    if (mark) await markTitle(tabId, null);
     return null;
   }
 }
@@ -161,7 +174,7 @@ function setTimer(tabId, ms) {
 // Puts a background tab in the queue: discarded, it makes no request until its turn.
 // A site allowed to notify is a chat: once the browser confirms it, the tab loads in full at once.
 async function hold(tabId, url) {
-  const newId = await discard(tabId);
+  const newId = await discard(tabId, { mark: false });
   if (newId === null) return;
   if (await notifies(url)) {
     await chrome.tabs.update(newId, { url }).catch(() => {});

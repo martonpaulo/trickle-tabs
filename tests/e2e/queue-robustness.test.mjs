@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
+import { copy } from '../../src/copy.js';
 import { cmdClick, tabQuery } from '../support/actions.mjs';
 
 const PAGES = 8;
@@ -52,12 +53,12 @@ test('the worker can stop in the middle of the queue: every tab still ends disca
   for (let i = 0; i < 120; i++) {
     worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://')).catch(() => worker);
     background = (await tabs().catch(() => [])).filter((t) => t.index > 0 && t.index < PAGES);
-    if (background.length === PAGES - 1 && background.every((t) => t.discarded && t.title.startsWith('Page'))) break;
+    if (background.length === PAGES - 1 && background.every((t) => t.discarded && t.title.startsWith(`${copy.sleepMark}Page`))) break;
     await sleep(1000);
   }
   for (const tab of background) {
     assert.equal(tab.discarded, true, `${tab.url} is discarded`);
-    assert.match(tab.title, /^Page \d$/, `${tab.url} has its title`);
+    assert.match(tab.title, new RegExp(`^${copy.sleepMark}Page \\d$`), `${tab.url} has its title`);
   }
 });
 

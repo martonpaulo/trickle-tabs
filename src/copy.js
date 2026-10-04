@@ -1,6 +1,8 @@
 // Every text the popup and the settings page show, in one place.
 export const copy = {
   name: 'Trickle Tabs',
+  // Put before the title of a tab Trickle Tabs puts to sleep: the crescent moon of its icon.
+  sleepMark: '⏾ ',
   switchLabel: 'Trickle Tabs on or off',
   statusOn: 'Saving memory',
   statusOff: 'Paused: tabs load and stay open as usual',

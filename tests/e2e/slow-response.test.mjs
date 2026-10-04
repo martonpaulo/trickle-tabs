@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
+import { copy } from '../../src/copy.js';
 
 const PAGES = 3;
 const extensionDir = fileURLToPath(new URL('../../src/', import.meta.url));
@@ -41,7 +42,7 @@ before(async () => {
   })()`);
   for (let i = 0; i < 60; i++) {
     const background = (await tabs()).filter((t) => !t.active);
-    if (background.length === PAGES * 2 && background.every((t) => t.discarded && t.title.startsWith('Page'))) break;
+    if (background.length === PAGES * 2 && background.every((t) => t.discarded && t.title.startsWith(`${copy.sleepMark}Page`))) break;
     await sleep(500);
   }
 });
@@ -57,7 +58,7 @@ test('slow background tabs keep their URL and title', { skip }, async () => {
   const urls = background.map((t) => t.url || t.pendingUrl).sort();
   assert.deepEqual(urls, Array.from({ length: PAGES * 2 }, (_, i) => `${site.origin}/page/${i + 1}`));
   for (const tab of background) {
-    assert.match(tab.title, /^Page \d$/, `title of ${tab.url || tab.pendingUrl || 'a blank tab'}`);
+    assert.match(tab.title, new RegExp(`^${copy.sleepMark}Page \\d$`), `title of ${tab.url || tab.pendingUrl || 'a blank tab'}`);
     assert.equal(tab.discarded, true);
   }
 });

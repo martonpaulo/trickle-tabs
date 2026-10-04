@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
+import { copy } from '../../src/copy.js';
 
 const PAGES = 8;
 const extensionDir = fileURLToPath(new URL('../../src/', import.meta.url));
@@ -54,7 +55,7 @@ test('every background tab ends discarded, with its title and icon', { skip }, a
   for (const tab of background) {
     const n = tab.url.match(/\/page\/(\d+)$/)[1];
     assert.equal(tab.discarded, true, `tab ${n} is discarded`);
-    assert.equal(tab.title, `Page ${n}`, `tab ${n} has its title`);
+    assert.equal(tab.title, `${copy.sleepMark}Page ${n}`, `tab ${n} has its title, marked as sleeping`);
     assert.match(tab.icon, new RegExp(`/icon/${n}\\.svg$`), `tab ${n} has its icon`);
   }
 });

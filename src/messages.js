@@ -4,6 +4,7 @@ globalThis.MESSAGES = Object.freeze({
   keepPlaying: 'keep-playing',
   pauseMedia: 'pause-media',
   playerStarted: 'player-started',
+  sleepMark: 'sleep-mark',
   sleepNow: 'sleep-now',
   sleepThisTab: 'sleep-this-tab',
   unsavedText: 'unsaved-text',

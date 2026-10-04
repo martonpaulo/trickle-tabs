@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
+import { copy } from '../../src/copy.js';
 import { cmdClick, tabQuery } from '../support/actions.mjs';
 
 const PAGES = 4;
@@ -47,11 +48,11 @@ test('a page whose title a script sets gets its title from a second preview with
   await browser.evaluate(worker, `chrome.tabs.create({ url: '${site.origin}/scripted/7', active: false }).then(() => true)`);
   for (let i = 0; i < 40; i++) {
     const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
-    if (tab?.discarded && tab.title === 'Scripted 7') break;
+    if (tab?.discarded && tab.title === `${copy.sleepMark}Scripted 7`) break;
     await sleep(500);
   }
   const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
-  assert.equal(tab.title, 'Scripted 7');
+  assert.equal(tab.title, `${copy.sleepMark}Scripted 7`);
   assert.equal(tab.discarded, true);
   assert.equal(hits('/title.js'), 1, 'the script loads only in the second preview');
 });

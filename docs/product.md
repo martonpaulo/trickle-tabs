@@ -42,7 +42,9 @@ moment the tabs open.
   pauses nothing (owner decision, 2026-10-04). Brave has no setting for this: its internal
   `AudioFocusEnforcement` feature pauses every other site too, and only from the command line.
 - **Visible and direct.** The toolbar icon shows how many tabs sleep, and the popup how many went
-  to sleep today. One click puts the current tab to sleep (no keyboard shortcut: owner decision,
+  to sleep today. A tab Trickle Tabs puts to sleep shows "⏾ " before its title, like the crescent moon of its icon,
+  because Brave's dotted circle marks only the tabs its own Memory Saver discards (owner decision,
+  2026-10-04). A tab that never loaded, or a Brave page, gets no mark. One click puts the current tab to sleep (no keyboard shortcut: owner decision,
   2026-10-01).
 - **Clear options.** The popup and one settings page hold every setting, with sensible defaults.
 
