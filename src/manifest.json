@@ -41,7 +41,8 @@
       ],
       "js": [
         "messages.js",
-        "content/unsaved-text.js"
+        "content/unsaved-text.js",
+        "content/one-player.js"
       ],
       "run_at": "document_idle",
       "all_frames": true

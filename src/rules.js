@@ -37,6 +37,8 @@ export const DEFAULT_SETTINGS = {
   // null means no limit.
   maxAwakeTabs: 8,
   keepAwake: DEFAULT_KEEP_AWAKE,
+  // When a player starts with sound, the other players of the same site pause.
+  onePlayerPerSite: true,
 };
 
 export const isWebUrl = (url) => /^https?:/.test(url ?? '');
@@ -68,6 +70,14 @@ export function hostOf(url) {
   } catch {
     return '';
   }
+}
+
+// Two pages are of the same site when one host is the other or a subdomain of it, so
+// "m.youtube.com" and "www.youtube.com" are the same site, and "youtube.com" and "notyoutube.com" are not.
+export function sameSite(a, b) {
+  const hostA = hostOf(a);
+  const hostB = hostOf(b);
+  return isWebUrl(a) && isWebUrl(b) && (hostMatches(hostA, hostB) || hostMatches(hostB, hostA));
 }
 
 export function keepsAwake(url, settings) {

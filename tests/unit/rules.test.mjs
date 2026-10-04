@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, tabsToSleep, withDefaults,
+  DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
 const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5, maxAwakeTabs: null };
@@ -19,6 +19,15 @@ test('a site matches itself and its subdomains, never a look-alike', () => {
   assert.equal(hostMatches('notslack.com', 'slack.com'), false);
   assert.equal(hostMatches('slack.com.evil.io', 'slack.com'), false);
   assert.equal(hostMatches('slack.com', ''), false);
+});
+
+test('two pages are of the same site when one host is the other or a subdomain of it', () => {
+  assert.equal(sameSite('https://www.youtube.com/watch?v=a', 'https://youtube.com/watch?v=b'), true);
+  assert.equal(sameSite('https://m.youtube.com/', 'https://www.youtube.com/'), true);
+  assert.equal(sameSite('https://youtube.com/', 'https://notyoutube.com/'), false);
+  assert.equal(sameSite('https://youtube.com/', 'https://vimeo.com/'), false);
+  assert.equal(sameSite('http://127.0.0.1:8000/', 'http://localhost:8000/'), false);
+  assert.equal(sameSite('brave://settings/', 'brave://settings/'), false);
 });
 
 test('chat sites stay awake by default', () => {

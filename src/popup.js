@@ -3,7 +3,7 @@ import { copy } from './copy.js';
 import { $ } from './dom.js';
 import { loadFacts } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
@@ -64,6 +64,12 @@ async function render() {
   $('kept').textContent = copy.keptBecause[reason] ?? '';
   $('kept').hidden = !copy.keptBecause[reason];
 
+  const { [STATE_KEY]: state } = await chrome.storage.session.get(STATE_KEY);
+  $('playing-row').hidden = !(web && enabled && settings.onePlayerPerSite);
+  $('playing-label').textContent = copy.keepPlaying;
+  $('playing-help').textContent = copy.keepPlayingHelp;
+  $('playing').checked = Boolean(current && state?.keepPlaying?.includes(current.id));
+
   $('sleep-this').textContent = confirmTimer ? copy.sleepThisTabConfirm : copy.sleepThisTab;
   $('sleep-this').hidden = !web;
   $('sleep-now').textContent = copy.sleepNow;
@@ -86,6 +92,11 @@ $('keep').addEventListener('change', async (event) => {
   const list = settings.keepAwake.filter((site) => !keepsAwake(current.url, { keepAwake: [site] }));
   if (event.target.checked) list.push(normalizeSite(current.url));
   await chrome.storage.local.set({ [SETTINGS_KEY]: { ...settings, keepAwake: list } });
+  await render();
+});
+
+$('playing').addEventListener('change', async (event) => {
+  await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.keepPlaying, tabId: view.current.id, keep: event.target.checked });
   await render();
 });
 

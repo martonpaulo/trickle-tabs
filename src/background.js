@@ -8,6 +8,7 @@
 // memory is free. Some tabs never sleep: sites in the keep-awake list, sites allowed to send
 // notifications, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
 // The toolbar icon shows how many tabs sleep.
+// When a player starts with sound, the other players of the same site pause, in every tab.
 //
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
@@ -15,8 +16,8 @@
 import './messages.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, keepsAwake, memoryIsLow, tabsToSleep,
-  withDefaults,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, keepsAwake, memoryIsLow, sameSite,
+  tabsToSleep, withDefaults,
 } from './rules.js';
 
 const { MESSAGES } = globalThis;
@@ -31,7 +32,8 @@ const ICON_GRACE_MS = 2000; // the browser fetches the favicon only after the pa
 // fresh: [tabId], background tabs whose URL was not known yet when they were created.
 // marked: [tabId], tabs this extension marked as not discardable because their site stays awake.
 // unsaved: { [tabId]: [frameId] }, frames that hold typed text not sent yet.
-let state = { queue: [], previewing: {}, fresh: [], marked: [], unsaved: {} };
+// keepPlaying: [tabId], tabs whose players other players of the same site never pause, until closed.
+let state = { queue: [], previewing: {}, fresh: [], marked: [], unsaved: {}, keepPlaying: [] };
 let enabled = true;
 let settings = withDefaults();
 const timers = new Map();
@@ -358,6 +360,7 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 chrome.tabs.onReplaced.addListener(async (addedId, removedId) => {
   await ready;
   state.fresh = state.fresh.map((id) => (id === removedId ? addedId : id));
+  state.keepPlaying = state.keepPlaying.map((id) => (id === removedId ? addedId : id));
   for (const q of state.queue) if (q.tabId === removedId) q.tabId = addedId;
   if (state.unsaved[removedId]) {
     state.unsaved[addedId] = state.unsaved[removedId];
@@ -377,6 +380,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   await ready;
   forget(tabId);
   delete state.unsaved[tabId];
+  state.keepPlaying = state.keepPlaying.filter((id) => id !== tabId);
   await save();
   await pump();
   refreshBadge();
@@ -411,6 +415,18 @@ async function recordUnsavedText(tabId, frameId, unsaved) {
   await save();
 }
 
+// A player started with sound: every page of the same site pauses its other players. The frame
+// where it started keeps it playing. A sleeping tab plays nothing, so it gets no message.
+// A tab the person chose to keep playing neither pauses nor is paused.
+async function pauseOtherPlayers(sender, frame) {
+  if (!enabled || !settings.onePlayerPerSite || !sender.tab) return;
+  if (state.keepPlaying.includes(sender.tab.id)) return;
+  const tabs = await chrome.tabs.query({ discarded: false });
+  await Promise.all(tabs
+    .filter((tab) => sameSite(tab.url, sender.tab.url) && !state.keepPlaying.includes(tab.id))
+    .map((tab) => chrome.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
+}
+
 const handlers = {
   [MESSAGES.sleepNow]: async () => {
     const count = await sleepIdleTabs({ now: true });
@@ -418,6 +434,16 @@ const handlers = {
     return { count };
   },
   [MESSAGES.sleepThisTab]: async () => ({ slept: await sleepThisTab() }),
+  [MESSAGES.keepPlaying]: async (message) => {
+    state.keepPlaying = state.keepPlaying.filter((id) => id !== message.tabId);
+    if (message.keep) state.keepPlaying.push(message.tabId);
+    await save();
+    return {};
+  },
+  [MESSAGES.playerStarted]: async (message, sender) => {
+    await pauseOtherPlayers(sender, message.frame);
+    return {};
+  },
   [MESSAGES.unsavedText]: async (message, sender) => {
     if (sender.tab) await recordUnsavedText(sender.tab.id, sender.frameId, message.unsaved);
     return {};
@@ -431,9 +457,11 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   return true; // The reply is asynchronous.
 });
 
-// Lets the browser tests run the minute check at once, and put the current tab to sleep.
+// Lets the browser tests run the minute check at once, put the current tab to sleep, and keep a
+// tab playing as the popup does.
 globalThis.trickleTabs = {
   sweep: async () => { await ready; await sweep(); },
   sleepThisTab: async () => { await ready; return sleepThisTab(); },
+  keepPlaying: async (tabId, keep) => { await ready; return handlers[MESSAGES.keepPlaying]({ tabId, keep }); },
 };
 

@@ -1,6 +1,18 @@
 // A local site with slow pages, so a test can observe how many tabs load at the same time.
 import { createServer } from 'node:http';
 
+function tone() {
+  const rate = 8000;
+  const samples = Buffer.alloc(rate * 2);
+  for (let i = 0; i < rate; i++) samples.writeInt16LE(Math.round(Math.sin(i / 4) * 1000), i * 2);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0); header.writeUInt32LE(36 + samples.length, 4); header.write('WAVE', 8);
+  header.write('fmt ', 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
+  header.write('data', 36); header.writeUInt32LE(samples.length, 40);
+  return Buffer.concat([header, samples]);
+}
+
 export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
   const requests = [];
   const server = createServer(async (req, res) => {
@@ -33,6 +45,17 @@ export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
       res.end(req.url.startsWith('/form')
         ? '<html><head><title>Form</title></head><body><form id="form" action="/sent"><textarea id="text" name="text"></textarea><button id="send">Send</button></form></body></html>'
         : '<html><head><title>Sent</title></head><body>Sent</body></html>');
+      return;
+    }
+    // A page with two players, and the sound they play: one second of a quiet tone, as WAV.
+    if (req.url.startsWith('/player')) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end('<html><head><title>Player</title></head><body><audio id="a" src="/tone.wav" loop></audio><audio id="b" src="/tone.wav" loop></audio></body></html>');
+      return;
+    }
+    if (req.url.startsWith('/tone.wav')) {
+      res.writeHead(200, { 'Content-Type': 'audio/wav' });
+      res.end(tone());
       return;
     }
     if (req.url.startsWith('/icon/') || req.url.startsWith('/img/')) {

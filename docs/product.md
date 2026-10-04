@@ -35,6 +35,12 @@ moment the tabs open.
   tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
   and mail sites, and every site in the keep-awake list. The same sites are also protected from
   Brave's Memory Saver.
+- **One player at a time on each site.** When a player starts with sound, the other players of the
+  same site pause, in the same page and in every other tab; one host and its subdomains are one site.
+  A muted player, such as a preview, pauses nothing. A setting turns this off (on by default), and
+  "Keep this tab playing" in the popup exempts one tab until it closes: it is never paused and
+  pauses nothing (owner decision, 2026-10-04). Brave has no setting for this: its internal
+  `AudioFocusEnforcement` feature pauses every other site too, and only from the command line.
 - **Visible and direct.** The toolbar icon shows how many tabs sleep, and the popup how many went
   to sleep today. One click puts the current tab to sleep (no keyboard shortcut: owner decision,
   2026-10-01).
@@ -75,4 +81,5 @@ title and icon, and each tab loads when you open it. The browser test in
 | Name Trickle Tabs, chosen from names checked as unused on GitHub and the web | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
 | Trickle Tabs pauses idle tabs; Brave's Memory Saver stays on as a backup | [What it does](#what-it-does) (owner decision, 2026-10-01) |
 | Discard and reload, never a placeholder page | [What it will never do](#what-it-will-never-do) (owner decision, 2026-10-01) |
+| One player at a time on each site, on by default, with a per-tab exception | [What it does](#what-it-does) (owner decision, 2026-10-04) |
 | Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
