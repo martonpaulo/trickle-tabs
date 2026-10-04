@@ -79,6 +79,9 @@ title and icon, and each tab loads when you open it. The browser test in
 - Uses native Brave features first, as the owner asked. What Brave 1.96.60 offers natively is in
   [`docs/research/2026-10-brave-tab-loading.md`](research/2026-10-brave-tab-loading.md).
 - No dependencies to install, so the extension folder loads as it is.
+- **Light on the computer.** The extension exists to keep the computer responsive, so it must never
+  slow it down: scripts in pages only react to browser events (no timers, polling or DOM observers),
+  and no heavy computation runs in pages or in the service worker (owner decision, 2026-10-04).
 
 ## Decision index
 
@@ -88,4 +91,5 @@ title and icon, and each tab loads when you open it. The browser test in
 | Trickle Tabs pauses idle tabs; Brave's Memory Saver stays on as a backup | [What it does](#what-it-does) (owner decision, 2026-10-01) |
 | Discard and reload, never a placeholder page | [What it will never do](#what-it-will-never-do) (owner decision, 2026-10-01) |
 | One player at a time on each site, on by default, with a per-tab exception | [What it does](#what-it-does) (owner decision, 2026-10-04) |
+| Light on the computer: event-driven page scripts, no polling or heavy work | [Constraints](#constraints) (owner decision, 2026-10-04) |
 | Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
