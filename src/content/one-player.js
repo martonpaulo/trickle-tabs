@@ -26,14 +26,34 @@
     // next video and after an ad, and changing its source stops it without a "pause" event.
     if (event.type === 'volumechange' && wasHeard) return;
     playing = media;
-    chrome.runtime.sendMessage({ type: globalThis.MESSAGES.playerStarted, frame }).catch(() => {});
+    report();
   }
 
-  // Media events do not bubble, so they are caught on their way down.
+  function report() {
+    // After the extension is reloaded, this script stays in pages opened before, cut off from it.
+    if (!chrome.runtime?.id) return;
+    try {
+      chrome.runtime.sendMessage({ type: globalThis.MESSAGES.playerStarted, frame }).catch(() => {});
+    } catch {
+      // The extension was reloaded while the message was being sent.
+    }
+  }
+
+  // This script starts before the page, so it hears a video that starts on its own. Media events
+  // do not bubble, so they are caught on their way down.
   addEventListener('playing', changed, true);
   // A player that played muted and is turned up counts as starting now.
   addEventListener('volumechange', changed, true);
   addEventListener('pause', changed, true);
+
+  // A player already playing when the script arrives, as in a page open before the extension loaded.
+  addEventListener('DOMContentLoaded', () => {
+    const audibleNow = [...document.querySelectorAll('audio, video')].find(audible);
+    if (!audibleNow || playing) return;
+    heard.add(audibleNow);
+    playing = audibleNow;
+    report();
+  });
 
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type !== globalThis.MESSAGES.pauseMedia) return;

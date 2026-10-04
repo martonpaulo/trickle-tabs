@@ -75,6 +75,35 @@ test('a player that moves to the next video, as YouTube does, still pauses the o
   assert.equal(await isPlaying('second'), false, 'the next video pauses the other tab');
 });
 
+test('a tab loading in the background for its title and icon pauses nothing', { skip }, async () => {
+  // A link opened in the background loads only until its title and icon arrive; a player that
+  // starts there on its own, as YouTube's does, must not pause the video the person is watching.
+  assert.equal(await isPlaying('first'), true);
+  await run(`await chrome.tabs.create({ url: '${site.origin}/player?autoplay', active: false })`);
+  await sleep(4000);
+  assert.equal(await isPlaying('first'), true, 'the video being watched keeps playing');
+});
+
+test('a player the page script cannot see still pauses the other tab, through the sound icon', { skip }, async () => {
+  // A player inside a blank frame gets no content script, so only the browser's "playing sound"
+  // state of the tab shows it started.
+  assert.equal(await isPlaying('first'), true);
+  await browser.evaluate(players.second, `(async () => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const media = frame.contentDocument.createElement('audio');
+    media.src = '/tone.wav'; media.loop = true;
+    frame.contentDocument.body.append(media);
+    await media.play();
+    window.hidden = media;
+    return true;
+  })()`);
+  await sleep(3000);
+  assert.equal(await isPlaying('first'), false, 'the tab that plays sound pauses the other tab');
+  await browser.evaluate(players.second, 'window.hidden.pause(), true');
+  await play('first');
+});
+
 test('a player of another site does not pause, and does not pause others', { skip }, async () => {
   await play('elsewhere');
   assert.equal(await isPlaying('elsewhere'), true);

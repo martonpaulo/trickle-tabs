@@ -48,9 +48,14 @@ export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
       return;
     }
     // A page with two players, and the sound they play: one second of a quiet tone, as WAV.
+    // "?autoplay" is a player like YouTube's: its own script sets the title and starts the sound,
+    // which is inside the page, so it plays even in a preview, which blocks media requests.
     if (req.url.startsWith('/player')) {
       res.writeHead(200, { 'Content-Type': 'text/html' });
-      res.end('<html><head><title>Player</title></head><body><audio id="a" src="/tone.wav" loop></audio><audio id="b" src="/tone.wav" loop></audio></body></html>');
+      const autoplay = req.url.includes('autoplay');
+      const first = autoplay ? `src="data:audio/wav;base64,${tone().toString('base64')}"` : 'src="/tone.wav"';
+      const start = autoplay ? '<script>document.title = "Autoplay"; document.getElementById("a").play();</script>' : '';
+      res.end(`<html><head><title>${autoplay ? '' : 'Player'}</title><link rel="icon" href="/icon/p.svg"></head><body><audio id="a" ${first} loop></audio><audio id="b" src="/tone.wav" loop></audio>${start}</body></html>`);
       return;
     }
     if (req.url.startsWith('/tone.wav')) {

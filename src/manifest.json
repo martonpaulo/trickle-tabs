@@ -41,10 +41,21 @@
       ],
       "js": [
         "messages.js",
-        "content/unsaved-text.js",
-        "content/one-player.js"
+        "content/unsaved-text.js"
       ],
       "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "messages.js",
+        "content/one-player.js"
+      ],
+      "run_at": "document_start",
       "all_frames": true
     }
   ]

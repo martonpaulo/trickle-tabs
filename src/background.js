@@ -301,6 +301,9 @@ chrome.tabs.onCreated.addListener(async (tab) => {
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   await ready;
+  // The page script reports most players, but it cannot see every one, such as a player in a blank
+  // frame or one that started before the script ran. The browser's sound icon catches the rest.
+  if (changeInfo.audible === true) await pauseOtherPlayers(tab, null);
   if (state.fresh.includes(tabId)) {
     const url = tab.pendingUrl || tab.url;
     if (!url) return;
@@ -416,14 +419,17 @@ async function recordUnsavedText(tabId, frameId, unsaved) {
 }
 
 // A player started with sound: every page of the same site pauses its other players. The frame
-// where it started keeps it playing. A sleeping tab plays nothing, so it gets no message.
-// A tab the person chose to keep playing neither pauses nor is paused.
-async function pauseOtherPlayers(sender, frame) {
-  if (!enabled || !settings.onePlayerPerSite || !sender.tab) return;
-  if (state.keepPlaying.includes(sender.tab.id)) return;
+// where it started keeps it playing; when the frame is not known (null), the whole tab does.
+// A sleeping tab plays nothing, so it gets no message.
+// A tab the person chose to keep playing neither pauses nor is paused. A tab loading only for its
+// title and icon pauses nothing: nobody is watching it, and YouTube starts its player there.
+async function pauseOtherPlayers(source, frame) {
+  if (!enabled || !settings.onePlayerPerSite || !source) return;
+  if (state.keepPlaying.includes(source.id) || state.previewing[source.id]) return;
   const tabs = await chrome.tabs.query({ discarded: false });
   await Promise.all(tabs
-    .filter((tab) => sameSite(tab.url, sender.tab.url) && !state.keepPlaying.includes(tab.id))
+    .filter((tab) => sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id))
+    .filter((tab) => frame !== null || tab.id !== source.id)
     .map((tab) => chrome.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
 }
 
@@ -441,7 +447,7 @@ const handlers = {
     return {};
   },
   [MESSAGES.playerStarted]: async (message, sender) => {
-    await pauseOtherPlayers(sender, message.frame);
+    await pauseOtherPlayers(sender.tab, message.frame);
     return {};
   },
   [MESSAGES.unsavedText]: async (message, sender) => {
