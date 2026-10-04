@@ -47,7 +47,7 @@ export const copy = {
   minutes: (m) => (m === 1 ? '1 minute' : m === 60 ? '1 hour' : m === 120 ? '2 hours' : `${m} minutes`),
   playerSection: 'Sound and video',
   onePlayer: 'Play one player at a time on each site',
-  onePlayerHelp: 'When a video or song starts with sound, the other players of the same site pause, in every tab. To keep one playing, open Trickle Tabs in its tab and turn on "Keep this tab playing".',
+  onePlayerHelp: 'When you start a video or song, the other players of the same site pause, in every tab. A video that starts on its own while another one plays pauses itself. To keep one playing, open Trickle Tabs in its tab and turn on "Keep this tab playing".',
   awakeSection: 'Always awake',
   awakeHelp: 'Tabs from these sites never sleep, and Brave Memory Saver leaves them awake too. A site includes its subdomains. Pinned tabs and tabs playing sound also stay awake.',
   addSite: 'Add',

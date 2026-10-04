@@ -8,7 +8,8 @@
 // memory is free. Some tabs never sleep: sites in the keep-awake list, sites allowed to send
 // notifications, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
 // The toolbar icon shows how many tabs sleep.
-// When a player starts with sound, the other players of the same site pause, in every tab.
+// When the person starts a player with sound, the other players of the same site pause, in every
+// tab; a player that starts on its own while another one of the site plays pauses itself.
 //
 // The browser stops this service worker when it is idle, so the queue is kept in
 // chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
@@ -314,9 +315,6 @@ chrome.tabs.onCreated.addListener(async (tab) => {
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   await ready;
-  // The page script reports most players, but it cannot see every one, such as a player in a blank
-  // frame or one that started before the script ran. The browser's sound icon catches the rest.
-  if (changeInfo.audible === true) await pauseOtherPlayers(tab, null);
   if (state.fresh.includes(tabId)) {
     const url = tab.pendingUrl || tab.url;
     if (!url) return;
@@ -431,19 +429,34 @@ async function recordUnsavedText(tabId, frameId, unsaved) {
   await save();
 }
 
-// A player started with sound: every page of the same site pauses its other players. The frame
-// where it started keeps it playing; when the frame is not known (null), the whole tab does.
-// A sleeping tab plays nothing, so it gets no message.
+// The last player the person started: { tabId, url, at }. The browser shows a tab's sound icon a
+// moment after the sound starts, so a player started just now counts as playing too.
+const SOUND_ICON_DELAY_MS = 3000;
+let lastStart = null;
+
+// Whether a player of the same site in another tab plays now. A kept tab does not count.
+async function anotherPlays(source) {
+  const other = (tab) => tab.id !== source.id && sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id);
+  if (lastStart && other({ id: lastStart.tabId, url: lastStart.url }) && Date.now() - lastStart.at < SOUND_ICON_DELAY_MS) return true;
+  return (await chrome.tabs.query({ audible: true })).some(other);
+}
+
+// A player started with sound. When the person started it, every page of the same site pauses its
+// other players; the frame where it started keeps it. When it started on its own and another player
+// of the site plays, it pauses itself instead. A sleeping tab plays nothing, so it gets no message.
 // A tab the person chose to keep playing neither pauses nor is paused. A tab loading only for its
 // title and icon pauses nothing: nobody is watching it, and YouTube starts its player there.
-async function pauseOtherPlayers(source, frame) {
-  if (!enabled || !settings.onePlayerPerSite || !source) return;
-  if (state.keepPlaying.includes(source.id) || state.previewing[source.id]) return;
+// Answers { pauseSelf } to the page.
+async function playerStarted(source, frame, byUser) {
+  if (!enabled || !settings.onePlayerPerSite || !source) return {};
+  if (state.keepPlaying.includes(source.id) || state.previewing[source.id]) return {};
+  if (!byUser) return { pauseSelf: await anotherPlays(source) };
+  lastStart = { tabId: source.id, url: source.url, at: Date.now() };
   const tabs = await chrome.tabs.query({ discarded: false });
   await Promise.all(tabs
     .filter((tab) => sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id))
-    .filter((tab) => frame !== null || tab.id !== source.id)
     .map((tab) => chrome.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
+  return {};
 }
 
 const handlers = {
@@ -460,8 +473,7 @@ const handlers = {
     return {};
   },
   [MESSAGES.playerStarted]: async (message, sender) => {
-    await pauseOtherPlayers(sender.tab, message.frame);
-    return {};
+    return playerStarted(sender.tab, message.frame, message.byUser !== false);
   },
   [MESSAGES.unsavedText]: async (message, sender) => {
     if (sender.tab) await recordUnsavedText(sender.tab.id, sender.frameId, message.unsaved);

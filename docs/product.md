@@ -35,9 +35,13 @@ moment the tabs open.
   tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
   and mail sites, and every site in the keep-awake list. The same sites are also protected from
   Brave's Memory Saver.
-- **One player at a time on each site.** When a player starts with sound, the other players of the
-  same site pause, in the same page and in every other tab; one host and its subdomains are one site.
-  A muted player, such as a preview, pauses nothing. A setting turns this off (on by default), and
+- **One player at a time on each site.** When the person starts a player with sound (a click or a
+  key press in the last seconds), the other players of the same site pause, in the same page and in
+  every other tab; one host and its subdomains are one site. A player that starts on its own, such as
+  a video that plays when its page opens or the next video in a list, pauses itself when another
+  player of the site already plays, and keeps playing when none does (owner decision, 2026-10-04).
+  A muted player, such as a preview, pauses nothing, and neither does a tab loading in the background
+  for its title and icon. A setting turns this off (on by default), and
   "Keep this tab playing" in the popup exempts one tab until it closes: it is never paused and
   pauses nothing (owner decision, 2026-10-04). Brave has no setting for this: its internal
   `AudioFocusEnforcement` feature pauses every other site too, and only from the command line.

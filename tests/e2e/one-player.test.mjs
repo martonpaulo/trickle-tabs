@@ -1,5 +1,6 @@
-// When a player starts with sound, the other players of the same site pause, in every tab,
-// unless the person chose to keep a tab playing or turned the setting off.
+// When the person starts a player with sound, the other players of the same site pause, in every
+// tab. A player that starts on its own while another one of the site plays pauses itself instead.
+// A tab the person chose to keep playing is left alone, and the setting turns all of this off.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +27,9 @@ async function openPlayer(name, origin) {
   players[name] = await browser.attach((t) => t.type === 'page' && t.url.endsWith(`/player?${name}`));
 }
 
-const play = async (name, id = 'a', { muted = false } = {}) => {
-  await browser.evaluate(players[name], `(async () => { const m = document.getElementById('${id}'); m.muted = ${muted}; await m.play(); return true; })()`);
+// A play the person starts, as a click on the play button does; byUser false is a video that starts on its own.
+const play = async (name, id = 'a', { muted = false, byUser = true } = {}) => {
+  await browser.evaluate(players[name], `(async () => { const m = document.getElementById('${id}'); m.muted = ${muted}; await m.play(); return true; })()`, { userGesture: byUser });
   await sleep(1000);
 };
 const isPlaying = (name, id = 'a') => browser.evaluate(players[name], `!document.getElementById('${id}').paused`);
@@ -84,23 +86,19 @@ test('a tab loading in the background for its title and icon pauses nothing', { 
   assert.equal(await isPlaying('first'), true, 'the video being watched keeps playing');
 });
 
-test('a player the page script cannot see still pauses the other tab, through the sound icon', { skip }, async () => {
-  // A player inside a blank frame gets no content script, so only the browser's "playing sound"
-  // state of the tab shows it started.
+test('a video that starts on its own while another plays pauses itself, not the other', { skip }, async () => {
   assert.equal(await isPlaying('first'), true);
-  await browser.evaluate(players.second, `(async () => {
-    const frame = document.createElement('iframe');
-    document.body.append(frame);
-    const media = frame.contentDocument.createElement('audio');
-    media.src = '/tone.wav'; media.loop = true;
-    frame.contentDocument.body.append(media);
-    await media.play();
-    window.hidden = media;
-    return true;
-  })()`);
-  await sleep(3000);
-  assert.equal(await isPlaying('first'), false, 'the tab that plays sound pauses the other tab');
-  await browser.evaluate(players.second, 'window.hidden.pause(), true');
+  await play('second', 'a', { byUser: false });
+  assert.equal(await isPlaying('first'), true, 'the video being watched keeps playing');
+  assert.equal(await isPlaying('second'), false, 'the video that started on its own pauses');
+});
+
+test('a video that starts on its own while nothing plays keeps playing', { skip }, async () => {
+  await browser.evaluate(players.first, "document.querySelectorAll('audio').forEach((m) => m.pause()); true");
+  await sleep(3000); // the browser keeps the sound icon on for a moment after the sound stops
+  await play('second', 'a', { byUser: false });
+  assert.equal(await isPlaying('second'), true);
+  await browser.evaluate(players.second, "document.querySelectorAll('audio').forEach((m) => m.pause()); true");
   await play('first');
 });
 

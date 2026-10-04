@@ -68,8 +68,9 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
     throw new Error('Target not found.');
   }
 
-  async function evaluate(sessionId, expression) {
-    const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+  // userGesture runs the code as if the person had just clicked, as a real play button press does.
+  async function evaluate(sessionId, expression, { userGesture = false } = {}) {
+    const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'evaluation failed');
     return result.result.value;
   }

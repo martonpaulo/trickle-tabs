@@ -1,5 +1,6 @@
 // Tells Trickle Tabs when a player in this page starts to play with sound, and pauses the players
-// here when a player of the same site starts somewhere else. Trickle Tabs decides whether the
+// here when the person starts a player of the same site somewhere else. A player that starts on its
+// own pauses itself when another player of the site already plays. Trickle Tabs decides whether the
 // setting is on and which pages are of the same site.
 (() => {
   // A random name for this frame, so the frame where the new player plays keeps that player.
@@ -25,15 +26,27 @@
     // Every "playing" event counts, even for the same player: YouTube keeps one player for the
     // next video and after an ad, and changing its source stops it without a "pause" event.
     if (event.type === 'volumechange' && wasHeard) return;
-    playing = media;
-    report();
+    started(media);
   }
 
-  function report() {
+  // A click or a key press in the last seconds means the person started the player; otherwise it
+  // started on its own, as a video that plays when the page opens or the next video in a list.
+  function started(media) {
+    const byUser = navigator.userActivation?.isActive ?? true;
+    if (!byUser && [...document.querySelectorAll('audio, video')].some((other) => other !== media && audible(other))) {
+      media.pause();
+      return;
+    }
+    playing = media;
+    report(media, byUser);
+  }
+
+  async function report(media, byUser) {
     // After the extension is reloaded, this script stays in pages opened before, cut off from it.
     if (!chrome.runtime?.id) return;
     try {
-      chrome.runtime.sendMessage({ type: globalThis.MESSAGES.playerStarted, frame }).catch(() => {});
+      const answer = await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.playerStarted, frame, byUser });
+      if (answer?.pauseSelf && audible(media)) media.pause();
     } catch {
       // The extension was reloaded while the message was being sent.
     }
@@ -51,8 +64,7 @@
     const audibleNow = [...document.querySelectorAll('audio, video')].find(audible);
     if (!audibleNow || playing) return;
     heard.add(audibleNow);
-    playing = audibleNow;
-    report();
+    started(audibleNow);
   });
 
   chrome.runtime.onMessage.addListener((message) => {

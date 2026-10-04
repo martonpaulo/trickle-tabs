@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS = {
   // null means no limit.
   maxAwakeTabs: 8,
   keepAwake: DEFAULT_KEEP_AWAKE,
-  // When a player starts with sound, the other players of the same site pause.
+  // When the person starts a player with sound, the other players of the same site pause.
   onePlayerPerSite: true,
 };
 
