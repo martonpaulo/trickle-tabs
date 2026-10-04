@@ -63,6 +63,18 @@ test('a player that starts pauses the player of the same site in another tab, an
   assert.equal(await isPlaying('second'), false, 'starting the first again pauses the second');
 });
 
+test('a player that moves to the next video, as YouTube does, still pauses the other tab', { skip }, async () => {
+  // YouTube keeps one player element and changes its source for the next video or after an ad.
+  // Changing the source stops the player without a "pause" event.
+  await browser.evaluate(players.first, "(async () => { const m = document.getElementById('a'); m.src = '/tone.wav?next'; return true; })()");
+  await sleep(500);
+  await play('second');
+  assert.equal(await isPlaying('second'), true);
+  await play('first');
+  assert.equal(await isPlaying('first'), true);
+  assert.equal(await isPlaying('second'), false, 'the next video pauses the other tab');
+});
+
 test('a player of another site does not pause, and does not pause others', { skip }, async () => {
   await play('elsewhere');
   assert.equal(await isPlaying('elsewhere'), true);

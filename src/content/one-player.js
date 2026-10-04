@@ -5,25 +5,35 @@
   // A random name for this frame, so the frame where the new player plays keeps that player.
   const frame = crypto.randomUUID();
   let playing = null;
+  // Players heard last time one of their events arrived, so a volume change reports only a player
+  // that just became audible, not every step of the volume slider.
+  const heard = new WeakSet();
 
   const isMedia = (element) => element instanceof HTMLMediaElement;
   // A muted player, such as a preview that starts when the pointer is over a thumbnail, pauses nothing.
   const audible = (media) => !media.paused && !media.muted && media.volume > 0;
 
-  function started(event) {
+  function changed(event) {
     const media = event.target;
-    if (!isMedia(media) || !audible(media) || media === playing) return;
+    if (!isMedia(media)) return;
+    const wasHeard = heard.has(media);
+    if (!audible(media)) {
+      heard.delete(media);
+      return;
+    }
+    heard.add(media);
+    // Every "playing" event counts, even for the same player: YouTube keeps one player for the
+    // next video and after an ad, and changing its source stops it without a "pause" event.
+    if (event.type === 'volumechange' && wasHeard) return;
     playing = media;
     chrome.runtime.sendMessage({ type: globalThis.MESSAGES.playerStarted, frame }).catch(() => {});
   }
 
   // Media events do not bubble, so they are caught on their way down.
-  addEventListener('playing', started, true);
+  addEventListener('playing', changed, true);
   // A player that played muted and is turned up counts as starting now.
-  addEventListener('volumechange', started, true);
-  addEventListener('pause', (event) => {
-    if (event.target === playing) playing = null;
-  }, true);
+  addEventListener('volumechange', changed, true);
+  addEventListener('pause', changed, true);
 
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type !== globalThis.MESSAGES.pauseMedia) return;
