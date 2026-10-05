@@ -145,6 +145,15 @@ async function markTitle(tabId, mark) {
   await Promise.race([sent, new Promise((resolve) => { setTimeout(resolve, MARK_TIMEOUT_MS); })]);
 }
 
+// Whether a player in the tab, in the page or in a frame, plays with its sound on. The browser's
+// "audible" flag turns false a moment after it hears nothing, as in a quiet passage or at a low
+// volume, while the player still plays. A page that does not answer in time counts as silent.
+async function playsSound(tabId) {
+  const asked = chrome.tabs.sendMessage(tabId, { type: MESSAGES.playsSound }).catch(() => undefined);
+  const answer = await Promise.race([asked, new Promise((resolve) => { setTimeout(resolve, MARK_TIMEOUT_MS); })]);
+  return answer?.playing === true;
+}
+
 // Returns the tab's new ID, or null: the browser gives a tab a new ID when it discards it.
 // A new tab that has not loaded yet is held at once, unmarked: waiting would let its first request out.
 async function discard(tabId, { mark = true } = {}) {
@@ -280,7 +289,10 @@ async function sleepIdleTabs({ now = false } = {}) {
   const rules = now ? { ...settings, idleMinutes: 0, pressureIdleMinutes: 0 } : settings;
   const sleepers = tabsToSleep(tabs, { now: Date.now(), settings: rules, memoryLow: memoryIsLow(memory, settings), busy });
   let count = 0;
-  for (const tab of sleepers) if ((await discard(tab.id)) !== null) count += 1;
+  for (const tab of sleepers) {
+    if (await playsSound(tab.id)) continue;
+    if ((await discard(tab.id)) !== null) count += 1;
+  }
   await countSlept(count);
   return count;
 }

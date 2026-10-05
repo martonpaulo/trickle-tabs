@@ -58,6 +58,12 @@ export function startServer({ pages, headerDelayMs = 0, heavy = false }) {
       res.end(`<html><head><title>${autoplay ? '' : 'Player'}</title><link rel="icon" href="/icon/p.svg"></head><body><audio id="a" ${first} loop></audio><audio id="b" src="/tone.wav" loop></audio>${start}</body></html>`);
       return;
     }
+    // A page whose player is inside a frame of the same site, as an embedded video.
+    if (req.url.startsWith('/embed')) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end('<html><head><title>Embed</title></head><body><iframe src="/player?inner"></iframe></body></html>');
+      return;
+    }
     if (req.url.startsWith('/tone.wav')) {
       res.writeHead(200, { 'Content-Type': 'audio/wav' });
       res.end(tone());

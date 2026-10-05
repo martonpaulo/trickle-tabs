@@ -67,6 +67,15 @@
     started(audibleNow);
   });
 
+  // Trickle Tabs asks before a tab sleeps, because the browser hears nothing during a quiet passage.
+  // Only a frame with a player playing with sound answers, so a playing frame answers for its tab.
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (message?.type !== globalThis.MESSAGES.playsSound) return;
+    const media = [...document.querySelectorAll('audio, video')];
+    if (playing) media.push(playing);
+    if (media.some(audible)) reply({ playing: true });
+  });
+
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type !== globalThis.MESSAGES.pauseMedia) return;
     for (const media of document.querySelectorAll('audio, video')) {

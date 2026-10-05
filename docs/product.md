@@ -32,9 +32,9 @@ moment the tabs open.
   free memory as free pages plus the file cache, which sat near 19% on an 8 GB Mac with no memory
   pressure, so the popup read "Low" all day. Brave's Memory Saver stays on as a second line of protection.
 - **Some tabs stay on.** Tabs that must stay active are never paused: the active tab, pinned tabs,
-  tabs playing audio, tabs with typed text not sent yet, sites allowed to send notifications, chat
-  and mail sites, and every site in the keep-awake list. The same sites are also protected from
-  Brave's Memory Saver.
+  tabs playing audio (even through a quiet passage, when Brave hears nothing for a moment), tabs
+  with typed text not sent yet, sites allowed to send notifications, chat and mail sites, and every
+  site in the keep-awake list. The same sites are also protected from Brave's Memory Saver.
 - **One player at a time on each site.** When the person starts a player with sound (a click or a
   key press in the last seconds), the other players of the same site pause, in the same page and in
   every other tab; one host and its subdomains are one site. A player that starts on its own, such as
