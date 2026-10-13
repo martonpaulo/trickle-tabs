@@ -2,7 +2,7 @@ import './messages.js';
 import { copy } from './copy.js';
 import { $, notify } from './dom.js';
 import { loadFacts } from './facts.js';
-import { bookmarkFolders, bookmarkFor, cleanTitle, findDuplicates, toMarkdown, webTabs } from './tab-tools.js';
+import { bookmarkFolders, bookmarkFor, cleanTitle, findDuplicates, toMarkdown, webTabs, withQueuedUrls } from './tab-tools.js';
 import {
   ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
@@ -143,7 +143,10 @@ $('actions').setAttribute('aria-label', copy.actions);
 
 // The tools for the tabs of this window open a view of their own, as a submenu does, and come
 // back to the main view with their result. Reading a tab's title and URL never wakes a sleeping tab.
-const windowTabs = () => chrome.tabs.query({ currentWindow: true });
+const windowTabs = async () => {
+  const { [STATE_KEY]: state } = await chrome.storage.session.get(STATE_KEY);
+  return withQueuedUrls(await chrome.tabs.query({ currentWindow: true }), state);
+};
 
 // Focus moves to the back button of a tool view, and back to the row that opened it.
 // The focus ring shows only when the person uses the keyboard, as everywhere else.

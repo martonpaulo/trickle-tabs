@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bookmarkFolders, bookmarkFor, canonicalUrl, cleanTitle, findDuplicates, toMarkdown, webTabs } from '../../src/tab-tools.js';
+import { bookmarkFolders, bookmarkFor, canonicalUrl, cleanTitle, findDuplicates, toMarkdown, webTabs, withQueuedUrls } from '../../src/tab-tools.js';
 
 const tab = (fields) => ({ id: 1, index: 0, active: false, audible: false, title: 'Page', url: 'https://example.com/', ...fields });
 
@@ -60,4 +60,11 @@ test('bookmark folders are listed with their parents, and bookmarks keep the cle
     { id: '1', name: 'Bookmarks bar' }, { id: '11', name: 'Bookmarks bar / Research' }, { id: '2', name: 'Other bookmarks' },
   ]);
   assert.deepEqual(bookmarkFor(tab({ title: '⏾ Notes', url: 'https://a.org/n' }), '11'), { parentId: '11', title: 'Notes', url: 'https://a.org/n' });
+});
+
+test('a tab waiting in the queue, or loading its preview, takes its address from the queue', () => {
+  const state = { queue: [{ tabId: 2, url: 'https://a.org/waiting' }], previewing: { 3: { url: 'https://a.org/preview' } } };
+  const tabs = withQueuedUrls([tab({ id: 1 }), tab({ id: 2, url: '' }), tab({ id: 3, url: '' }), tab({ id: 4, url: '' })], state);
+  assert.deepEqual(tabs.map((t) => t.url), ['https://example.com/', 'https://a.org/waiting', 'https://a.org/preview', '']);
+  assert.deepEqual(withQueuedUrls([tab({ id: 2, url: '' })], undefined).map((t) => t.url), ['']);
 });

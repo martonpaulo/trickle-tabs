@@ -126,3 +126,24 @@ test('checked tabs are saved as bookmarks in the chosen folder, with their clean
   assert.equal(folder.title, folders[1].split(' / ').at(-1));
   assert.match(await text(popup, 'result'), /Saved 1 bookmark in /);
 });
+
+test('a tab waiting in the queue to load is copied and saved with its address', { skip }, async () => {
+  // A background tab is held at creation: its tab object has no address yet, only the queue has it.
+  // At most two load at a time, so of five tabs opened at once the last ones wait.
+  await browser.evaluate(worker, `Promise.all([1, 2, 3, 4, 5].map((n) => chrome.tabs.create({ url: '${site.origin}/page/3?waiting=' + n, active: false }))).then(() => true)`);
+  await sleep(500);
+  const waiting = (await tabs()).find((t) => t.url === '' && t.discarded);
+  assert.ok(waiting, 'no tab is waiting in the queue');
+  const popup = await openPopup();
+  await click(popup, 'copy-tabs');
+  await sleep(500);
+  const clipboard = await browser.evaluate(popup, 'navigator.clipboard.readText()');
+  await click(popup, 'bookmark-tabs');
+  await sleep(500);
+  const list = await text(popup, 'bookmarks-list');
+  for (const n of [1, 2, 3, 4, 5]) {
+    assert.ok(clipboard.includes(`(${site.origin}/page/3?waiting=${n})`), `waiting=${n} not copied`);
+    assert.ok(list.includes(`/page/3?waiting=${n}`), `waiting=${n} not listed`);
+  }
+});
+

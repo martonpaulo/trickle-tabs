@@ -9,6 +9,16 @@ export const cleanTitle = (tab) => {
   return title.startsWith(copy.sleepMark) ? title.slice(copy.sleepMark.length) : title;
 };
 
+// A tab waiting in the queue was discarded before it loaded, so its tab object has no address yet:
+// the queue keeps it. Every tool reads the address from there, so waiting tabs are never left out.
+export function withQueuedUrls(tabs, state) {
+  const queued = new Map([
+    ...(state?.queue ?? []).map((entry) => [entry.tabId, entry.url]),
+    ...Object.entries(state?.previewing ?? {}).map(([tabId, entry]) => [Number(tabId), entry.url]),
+  ]);
+  return tabs.map((tab) => (tab.url || tab.pendingUrl || !queued.has(tab.id) ? tab : { ...tab, url: queued.get(tab.id) }));
+}
+
 // Web tabs only: Brave and extension pages are never copied, closed or bookmarked.
 export const webTabs = (tabs) => tabs.filter((tab) => isWebUrl(tab.url || tab.pendingUrl));
 const urlOf = (tab) => tab.url || tab.pendingUrl;
