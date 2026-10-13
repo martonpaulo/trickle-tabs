@@ -75,6 +75,8 @@ async function render() {
   $('sleep-this').hidden = !web;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;
+  $('settings').title = copy.opensInNewTab;
+  $('settings').setAttribute('aria-description', copy.opensInNewTab);
   view = { settings, current, enabled };
 }
 

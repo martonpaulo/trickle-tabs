@@ -104,7 +104,7 @@ button, select, input { font: inherit; color: inherit; }
 .row-text { display: grid; gap: var(--leo-spacing-xs); min-width: 0; }
 .help { padding: 0 var(--leo-spacing-xs); }
 
-/* A row that is itself an action. A row that opens a view or a page ends in a chevron. */
+/* A row that is itself an action. A row that opens a view inside the popup ends in a chevron. */
 .action {
   width: 100%; border-inline: none; border-bottom: none; background: none;
   text-align: start; color: var(--text);
@@ -112,7 +112,10 @@ button, select, input { font: inherit; color: inherit; }
 .card > .action:first-child { border-top: none; }
 .action:hover { background: var(--fill); }
 .action:disabled { color: var(--text-disabled); background: none; cursor: default; }
-.opens::after { content: "›"; color: var(--text-muted); font: var(--font-heading); line-height: 1; }
+.opens::after, .external::after { color: var(--text-muted); font: var(--font-heading); line-height: 1; }
+.opens::after { content: "›"; }
+/* A row that opens a new tab ends in an arrow that points out of the popup. */
+.external::after { content: "↗"; font: var(--font); }
 
 /* The switch, as on macOS: the accent color when on. */
 .toggle {

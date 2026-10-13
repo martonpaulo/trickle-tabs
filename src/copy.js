@@ -33,6 +33,7 @@ export const copy = {
   sleepNow: 'Put other tabs to sleep',
   sleptNow: (n) => (n === 0 ? 'No other tab can sleep now.' : n === 1 ? '1 tab is now sleeping.' : `${n} tabs are now sleeping.`),
   settings: 'Settings',
+  opensInNewTab: 'Opens in a new tab',
   // Groups and actions of the popup
   actions: 'Actions',
   copyTabs: 'Copy tabs as Markdown',
