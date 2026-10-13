@@ -6,43 +6,79 @@
   <link rel="stylesheet" href="ui.css">
 </head>
 <body class="popup">
-  <header>
-    <img src="icons/icon-32.png" alt="">
-    <div class="row-text"><h1 id="name"></h1><p id="status" class="muted small"></p></div>
-    <input id="enabled" class="toggle" type="checkbox">
-  </header>
+  <div id="main-view" class="view">
+    <header class="popup-header">
+      <img src="icons/icon-32.png" alt="">
+      <div class="row-text"><h1 id="name"></h1><p id="status" class="muted small"></p></div>
+      <input id="enabled" class="toggle" type="checkbox">
+    </header>
 
-  <div class="card">
-    <div class="stats">
-      <p class="stat"><b id="sleeping-count"></b><span id="sleeping-label" class="muted"></span></p>
-      <p class="stat"><b id="open-count"></b><span id="open-label" class="muted"></span></p>
-    </div>
-    <p id="today" class="today muted small"></p>
-    <div class="memory">
-      <div class="row"><span id="memory-label"></span><span id="memory-value"></span></div>
+    <div class="card summary">
+      <div class="stats">
+        <p class="stat"><b id="sleeping-count"></b><span id="sleeping-label" class="muted small"></span></p>
+        <p class="stat"><b id="open-count"></b><span id="open-label" class="muted small"></span></p>
+        <p class="stat"><b id="memory-value"></b><span id="memory-label" class="muted small"></span></p>
+      </div>
       <meter id="memory" min="0" max="100" optimum="100"></meter>
-      <p id="rule" class="muted small"></p>
+      <p class="muted small"><span id="rule"></span> <span id="today"></span></p>
     </div>
+
+    <div class="card">
+      <div class="row compact">
+        <label for="keep" id="site" class="site"></label>
+        <input id="keep" class="toggle" type="checkbox">
+      </div>
+      <p id="kept" class="row compact muted small"></p>
+      <div id="playing-row" class="row compact">
+        <div class="row-text"><label for="playing" id="playing-label"></label><span id="playing-help" class="muted small"></span></div>
+        <input id="playing" class="toggle" type="checkbox">
+      </div>
+      <button id="sleep-this" class="row compact action" type="button"></button>
+    </div>
+
+    <nav id="actions" class="card menu">
+      <button id="sleep-now" class="row compact action" type="button"></button>
+      <button id="copy-tabs" class="row compact action" type="button"></button>
+      <button id="find-duplicates" class="row compact action opens" type="button" aria-controls="duplicates-view"></button>
+      <button id="bookmark-tabs" class="row compact action opens" type="button" aria-controls="bookmarks-view"></button>
+      <button id="settings" class="row compact action opens" type="button"></button>
+    </nav>
+    <p id="result" class="toast" role="status" aria-live="polite"></p>
   </div>
 
-  <div class="card">
-    <div class="row">
-      <div class="row-text"><span id="site" class="site"></span><span id="keep-text" class="muted small"></span></div>
-      <input id="keep" class="toggle" type="checkbox">
+  <form id="duplicates-view" class="view" hidden aria-labelledby="duplicates-title">
+    <header class="view-header">
+      <button id="duplicates-back" class="back" type="button"></button>
+      <h1 id="duplicates-title"></h1>
+    </header>
+    <p id="duplicates-intro" class="muted small help"></p>
+    <div id="duplicates-groups" class="groups"></div>
+    <div class="view-actions">
+      <button id="duplicates-cancel" class="button" type="button"></button>
+      <button id="duplicates-close" class="button danger" type="submit"></button>
     </div>
-    <p id="kept" class="row muted small"></p>
-    <div id="playing-row" class="row">
-      <div class="row-text"><label for="playing" id="playing-label"></label><span id="playing-help" class="muted small"></span></div>
-      <input id="playing" class="toggle" type="checkbox">
-    </div>
-  </div>
+  </form>
 
-  <div class="actions">
-    <button id="sleep-this" class="button" type="button"></button>
-    <button id="sleep-now" class="button primary" type="button"></button>
-    <p id="result" role="status" aria-live="polite" class="muted small"></p>
-  </div>
-  <div class="footer"><button id="settings" class="link" type="button"></button></div>
+  <form id="bookmarks-view" class="view" hidden aria-labelledby="bookmarks-title">
+    <header class="view-header">
+      <button id="bookmarks-back" class="back" type="button"></button>
+      <h1 id="bookmarks-title"></h1>
+    </header>
+    <div class="card">
+      <div class="row"><label for="folder" id="folder-label"></label><select id="folder"></select></div>
+    </div>
+    <div class="card">
+      <div class="row choice all">
+        <input id="bookmarks-all" type="checkbox">
+        <label for="bookmarks-all" id="bookmarks-all-label"></label>
+      </div>
+      <ul id="bookmarks-list" class="rows picker"></ul>
+    </div>
+    <div class="view-actions">
+      <button id="bookmarks-cancel" class="button" type="button"></button>
+      <button id="bookmarks-save" class="button primary" type="submit"></button>
+    </div>
+  </form>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 import './messages.js';
 import { copy } from './copy.js';
-import { $ } from './dom.js';
+import { $, notify } from './dom.js';
 import { loadFacts } from './facts.js';
+import { bookmarkFolders, bookmarkFor, cleanTitle, findDuplicates, toMarkdown, webTabs } from './tab-tools.js';
 import {
   ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
@@ -20,13 +21,14 @@ let confirmTimer;
 async function renderMemory(settings, enabled) {
   const memory = await chrome.system.memory.getInfo().catch(() => undefined);
   const low = memoryIsLow(memory, settings);
-  $('memory-label').textContent = copy.memoryLabel;
+  // Low memory is said in words as well as in color.
+  $('memory-label').textContent = low ? copy.memoryLow : copy.memoryLabel;
+  $('memory-label').className = low ? 'warn small' : 'muted small';
   if (memory) {
     const percent = freePercent(memory);
     $('memory').value = percent;
     $('memory').setAttribute('aria-label', copy.memoryFree(percent));
-    $('memory-value').textContent = low ? copy.memoryLow(percent) : copy.memoryFree(percent);
-    $('memory-value').className = low ? 'warn' : 'muted';
+    $('memory-value').textContent = `${percent}%`;
     $('memory').low = ratioToPercent(settings.pressureRatio);
   }
   $('rule').textContent = enabled ? copy.rule(idleMinutesNow(settings, low)) : copy.ruleOff;
@@ -53,11 +55,10 @@ async function render() {
   await renderMemory(settings, enabled);
 
   const web = current && isWebUrl(current.url);
-  $('site').textContent = web ? normalizeSite(current.url) : copy.notWebPage;
+  // The switch's visible label names the site, so it also names the switch for a screen reader.
+  $('site').textContent = web ? copy.keepSiteAwake(normalizeSite(current.url)) : copy.notWebPage;
   $('site').className = web ? 'site' : 'muted';
   $('keep').hidden = !web;
-  $('keep').setAttribute('aria-label', copy.neverSleep);
-  $('keep-text').textContent = web ? copy.neverSleep : '';
   $('keep').checked = Boolean(web && keepsAwake(current.url, settings));
   const withFacts = await loadFacts([current]);
   const reason = web ? reasonToStayAwake({ ...withFacts(current), active: false, status: 'complete' }, settings) : null;
@@ -72,7 +73,6 @@ async function render() {
 
   $('sleep-this').textContent = confirmTimer ? copy.sleepThisTabConfirm : copy.sleepThisTab;
   $('sleep-this').hidden = !web;
-  $('sleep-now').textContent = copy.sleepNow;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;
   view = { settings, current, enabled };
@@ -104,7 +104,7 @@ $('sleep-now').addEventListener('click', async () => {
   $('sleep-now').disabled = true;
   const { count } = await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepNow });
   await render();
-  $('result').textContent = copy.sleptNow(count);
+  notify($('result'), copy.sleptNow(count));
 });
 
 $('sleep-this').addEventListener('click', async () => {
@@ -122,3 +122,171 @@ $('sleep-this').addEventListener('click', async () => {
 });
 
 $('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+// Text that does not change while the popup is open.
+for (const [id, text] of Object.entries({
+  'sleep-now': copy.sleepNow,
+  'copy-tabs': copy.copyTabs,
+  'find-duplicates': copy.findDuplicates,
+  'bookmark-tabs': copy.bookmarkTabs,
+  'duplicates-title': copy.findDuplicates,
+  'bookmarks-title': copy.bookmarkTabs,
+  'folder-label': copy.folderLabel,
+  'bookmarks-all-label': copy.selectAll,
+  'duplicates-cancel': copy.cancel,
+  'bookmarks-cancel': copy.cancel,
+})) $(id).textContent = text;
+for (const id of ['duplicates-back', 'bookmarks-back']) $(id).setAttribute('aria-label', copy.back);
+$('actions').setAttribute('aria-label', copy.actions);
+
+// The tools for the tabs of this window open a view of their own, as a submenu does, and come
+// back to the main view with their result. Reading a tab's title and URL never wakes a sleeping tab.
+const windowTabs = () => chrome.tabs.query({ currentWindow: true });
+
+// Focus moves to the back button of a tool view, and back to the row that opened it.
+// The focus ring shows only when the person uses the keyboard, as everywhere else.
+let opener;
+let byKeyboard = false;
+document.addEventListener('keydown', () => { byKeyboard = true; });
+document.addEventListener('pointerdown', () => { byKeyboard = false; });
+function showView(id, result = '') {
+  if (id !== 'main-view') opener = document.activeElement;
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== id;
+  notify($('result'), result);
+  (id === 'main-view' ? opener : $(id).querySelector('.back'))?.focus({ focusVisible: byKeyboard });
+}
+
+// One row with a checkbox for a tab: its clean title, and below it the address or why it is kept.
+function tabChoice(tab, checked, note) {
+  const item = document.createElement('li');
+  item.className = 'choice';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.id = `tab-${tab.id}`;
+  box.value = String(tab.id);
+  box.checked = checked;
+  const label = document.createElement('label');
+  label.htmlFor = box.id;
+  label.className = 'row-text';
+  const title = document.createElement('span');
+  title.textContent = cleanTitle(tab);
+  const detail = document.createElement('span');
+  detail.className = 'muted small address';
+  detail.textContent = note;
+  detail.title = note;
+  label.append(title, detail);
+  item.append(box, label);
+  return item;
+}
+
+const checkedIds = (view) => [...$(view).querySelectorAll('.picker input:checked')].map((box) => Number(box.value));
+
+// The confirming button names its result, with the number of checked tabs, and waits for one.
+function countOnButton(view, button, label) {
+  const update = () => {
+    const n = checkedIds(view).length;
+    $(button).textContent = label(n);
+    $(button).disabled = n === 0;
+  };
+  $(view).onchange = update;
+  update();
+}
+
+$('copy-tabs').addEventListener('click', async () => {
+  const tabs = webTabs(await windowTabs());
+  try {
+    await navigator.clipboard.writeText(toMarkdown(tabs));
+    notify($('result'), copy.copiedTabs(tabs.length));
+  } catch {
+    notify($('result'), copy.copyFailed);
+  }
+});
+
+$('find-duplicates').addEventListener('click', async () => {
+  const tabs = await windowTabs();
+  const withFacts = await loadFacts(tabs);
+  const groups = findDuplicates(tabs.map(withFacts));
+  if (groups.length === 0) {
+    notify($('result'), copy.noDuplicates);
+    return;
+  }
+  $('duplicates-intro').textContent = copy.duplicatesIntro(groups.reduce((n, group) => n + group.close.length, 0));
+  $('duplicates-groups').replaceChildren(...groups.map(({ keep, close }) => {
+    const card = document.createElement('ul');
+    card.className = 'card rows picker';
+    const kept = document.createElement('li');
+    kept.className = 'choice kept';
+    const text = document.createElement('span');
+    text.className = 'row-text';
+    const title = document.createElement('span');
+    title.textContent = cleanTitle(keep);
+    const address = document.createElement('span');
+    address.className = 'muted small address';
+    address.textContent = keep.url;
+    address.title = keep.url;
+    text.append(title, address);
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = copy.staysOpen;
+    kept.append(text, badge);
+    card.append(kept, ...close.map(({ tab, checked }) => tabChoice(tab, checked, checked ? tab.url : copy.protectedTab[tab.audible ? 'audible' : 'unsavedText'])));
+    return card;
+  }));
+  countOnButton('duplicates-view', 'duplicates-close', copy.closeTabs);
+  showView('duplicates-view');
+});
+
+$('duplicates-view').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const ids = checkedIds('duplicates-view');
+  if (ids.length === 0) return;
+  await chrome.tabs.remove(ids);
+  await render();
+  showView('main-view', copy.closedTabs(ids.length));
+});
+
+$('bookmark-tabs').addEventListener('click', async () => {
+  const tabs = webTabs(await windowTabs());
+  if (tabs.length === 0) {
+    notify($('result'), copy.noWebTabs);
+    return;
+  }
+  const folders = bookmarkFolders(await chrome.bookmarks.getTree());
+  $('folder').replaceChildren(...folders.map((folder) => new Option(folder.name, folder.id)));
+  $('bookmarks-list').replaceChildren(...tabs.map((tab) => tabChoice(tab, true, tab.url)));
+  $('bookmarks-all').checked = true;
+  countOnButton('bookmarks-view', 'bookmarks-save', copy.saveBookmarks);
+  showView('bookmarks-view');
+});
+
+// "Select all" checks or unchecks every tab, and shows a mixed state when only some are checked.
+$('bookmarks-all').addEventListener('change', (event) => {
+  for (const box of $('bookmarks-list').querySelectorAll('input')) box.checked = event.target.checked;
+});
+$('bookmarks-list').addEventListener('change', () => {
+  const boxes = [...$('bookmarks-list').querySelectorAll('input')];
+  const checked = boxes.filter((box) => box.checked).length;
+  $('bookmarks-all').checked = checked === boxes.length;
+  $('bookmarks-all').indeterminate = checked > 0 && checked < boxes.length;
+});
+
+$('bookmarks-view').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const ids = new Set(checkedIds('bookmarks-view'));
+  const chosen = webTabs(await windowTabs()).filter((tab) => ids.has(tab.id));
+  if (chosen.length === 0) return;
+  const folder = $('folder').selectedOptions[0];
+  for (const tab of chosen) await chrome.bookmarks.create(bookmarkFor(tab, folder.value));
+  showView('main-view', copy.savedBookmarks(chosen.length, folder.textContent));
+});
+
+for (const id of ['duplicates-back', 'duplicates-cancel', 'bookmarks-back', 'bookmarks-cancel']) {
+  $(id).addEventListener('click', () => showView('main-view'));
+}
+// Escape goes back from a tool view, as it closes a submenu.
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('main-view').hidden) {
+    event.preventDefault();
+    showView('main-view');
+  }
+});

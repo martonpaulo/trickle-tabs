@@ -1,5 +1,5 @@
 import { copy } from './copy.js';
-import { $ } from './dom.js';
+import { $, notify } from './dom.js';
 import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, ratioToPercent, withDefaults } from './rules.js';
 
 const IDLE_CHOICES = [5, 10, 15, 30, 60, 120, null];
@@ -11,7 +11,7 @@ let settings = withDefaults((await chrome.storage.local.get(SETTINGS_KEY))[SETTI
 async function save(next) {
   settings = next;
   await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
-  $('saved').textContent = copy.saved;
+  notify($('saved'), copy.saved);
   render();
 }
 
@@ -38,7 +38,7 @@ function render() {
     name.textContent = site;
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'link';
+    remove.className = 'link remove';
     remove.textContent = copy.remove;
     remove.setAttribute('aria-label', copy.removeSite(site));
     remove.addEventListener('click', () => save({ ...settings, keepAwake: settings.keepAwake.filter((s) => s !== site) }));
@@ -48,30 +48,60 @@ function render() {
   $('sites').hidden = settings.keepAwake.length === 0;
   $('empty').textContent = copy.emptyList;
   $('empty').hidden = settings.keepAwake.length > 0;
+  // The default sites can be added back only when one of them is missing.
+  $('restore').hidden = DEFAULT_KEEP_AWAKE.every((site) => settings.keepAwake.includes(site));
 }
 
 $('idle').addEventListener('change', (e) => save({ ...settings, idleMinutes: valueOf(e.target.value) }));
 $('idle-low').addEventListener('change', (e) => save({ ...settings, pressureIdleMinutes: valueOf(e.target.value) }));
 $('max-awake').addEventListener('change', (e) => save({ ...settings, maxAwakeTabs: valueOf(e.target.value) }));
 $('one-player').addEventListener('change', (e) => save({ ...settings, onePlayerPerSite: e.target.checked }));
-$('add-input').addEventListener('input', () => { $('error').textContent = ''; });
+// An error shows beside the field, and the field is marked invalid until the text changes.
+function showError(text) {
+  $('error').textContent = text;
+  $('add-input').setAttribute('aria-invalid', String(Boolean(text)));
+}
+$('add-input').addEventListener('input', () => showError(''));
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const site = normalizeSite($('add-input').value);
   if (!site || !site.includes('.') && site !== 'localhost') {
-    $('error').textContent = copy.invalidSite;
+    showError(copy.invalidSite);
     return;
   }
   if (settings.keepAwake.includes(site)) {
-    $('error').textContent = copy.duplicateSite;
+    showError(copy.duplicateSite);
     return;
   }
   $('add-input').value = '';
+  $('add-dialog').close();
   save({ ...settings, keepAwake: [...settings.keepAwake, site] });
 });
+$('open-add').addEventListener('click', () => {
+  $('add-input').value = '';
+  showError('');
+  $('add-dialog').showModal();
+});
+$('add-cancel').addEventListener('click', () => $('add-dialog').close());
 $('restore').addEventListener('click', () => save({ ...settings, keepAwake: [...new Set([...settings.keepAwake, ...DEFAULT_KEEP_AWAKE])] }));
 
+// One section shows at a time; the URL hash names it, so a reload or a link opens the same one.
+const SECTIONS = ['sleep', 'sound-and-video', 'always-awake'];
+function showSection() {
+  const current = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : SECTIONS[0];
+  for (const id of SECTIONS) $(id).hidden = id !== current;
+  for (const link of $('nav').querySelectorAll('a')) {
+    if (link.hash === `#${current}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', showSection);
+
 $('title').textContent = copy.settingsTitle;
+$('nav').setAttribute('aria-label', copy.settingsNav);
+$('nav-sleep').textContent = copy.sleepSection;
+$('nav-player').textContent = copy.playerSection;
+$('nav-awake').textContent = copy.awakeSection;
 $('intro').textContent = copy.settingsIntro;
 $('sleep-section').textContent = copy.sleepSection;
 $('idle-label').textContent = copy.idleNormal;
@@ -83,8 +113,13 @@ $('one-player-label').textContent = copy.onePlayer;
 $('one-player-help').textContent = copy.onePlayerHelp;
 $('awake-section').textContent = copy.awakeSection;
 $('awake-help').textContent = copy.awakeHelp;
+$('open-add').textContent = copy.openAddSite;
+$('add-title').textContent = copy.addSiteTitle;
+$('add-label').textContent = copy.addSiteLabel;
 $('add-input').placeholder = copy.addSitePlaceholder;
-$('add-input').setAttribute('aria-label', copy.addSiteLabel);
+$('add-hint').textContent = copy.addSiteHint;
+$('add-cancel').textContent = copy.cancel;
 $('add').textContent = copy.addSite;
 $('restore').textContent = copy.restoreDefaults;
+showSection();
 render();

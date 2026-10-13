@@ -54,12 +54,20 @@ From there:
 | Control | What it does |
 | :--- | :--- |
 | On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
-| Never put this site to sleep | Adds the current site to the keep-awake list, or removes it. |
+| Keep *site* awake | Adds the current site to the keep-awake list, or removes it. |
 | Put this tab to sleep | Asks for a second click, then puts the current tab to sleep and goes back to the tab you used before. |
 | Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
+| Copy tabs as a Markdown list | Copies every web tab of the window as `- [Title](address)` lines. |
+| Find duplicate tabs | Lists the tabs that repeat a page already open, ignoring tracking parameters such as `utm_source`, and closes the ones you check. |
+| Save tabs to bookmarks | Saves the tabs you check as bookmarks in the folder you choose. |
 | Settings | Opens the settings page. |
 
+None of these tools wakes a sleeping tab.
+
 ### Settings
+
+The settings page has three sections: **Sleep**, **Sound and video** and **Always awake**. Choose one
+in the navigation on the left.
 
 | Setting | Default |
 | :--- | :--- |
@@ -91,6 +99,7 @@ Trickle Tabs needs these permissions:
 | Read your browsing history | To see the address of each tab, to load a waiting tab later and to check the keep-awake sites. |
 | Read and change data on all websites | To know that a page has text you typed and did not send. It reads no text: it only learns that a field changed, and keeps the tab awake. |
 | Change the settings of websites | To read which sites you allowed to send notifications. It changes no setting. |
+| Read and change your bookmarks | To save the tabs you check as bookmarks. It reads only the folder names, to let you choose one. |
 | Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts. |
 
 While a waiting tab loads its title and icon, Trickle Tabs blocks that tab's video, sound, fonts,

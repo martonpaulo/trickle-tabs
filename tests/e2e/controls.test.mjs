@@ -81,5 +81,58 @@ test('the settings page refuses text that is not a site', { skip }, async () => 
     return true;
   })()`);
   await sleep(300);
-  assert.match(await browser.evaluate(options, "document.getElementById('error').textContent"), /Type a site/);
+  assert.match(await browser.evaluate(options, "document.getElementById('error').textContent"), /This is not a site address/);
+});
+
+test('the settings page shows one section at a time, chosen from its side navigation', { skip }, async () => {
+  const options = await openPage('options.html#always-awake');
+  const state = () => browser.evaluate(options, `JSON.stringify({
+    visible: [...document.querySelectorAll('section')].filter((s) => !s.hidden).map((s) => s.id),
+    current: [...document.querySelectorAll('nav a[aria-current="page"]')].map((a) => a.textContent),
+    names: [...document.querySelectorAll('nav a')].map((a) => a.textContent),
+    label: document.querySelector('nav').getAttribute('aria-label'),
+  })`).then(JSON.parse);
+  let now = await state();
+  assert.deepEqual(now.visible, ['always-awake']);
+  assert.deepEqual(now.current, ['Always awake']);
+  assert.deepEqual(now.names, ['Sleep', 'Sound and video', 'Always awake']);
+  assert.ok(now.label);
+  await browser.evaluate(options, "document.getElementById('nav-player').click(); true");
+  await sleep(300);
+  now = await state();
+  assert.deepEqual(now.visible, ['sound-and-video']);
+  assert.deepEqual(now.current, ['Sound and video']);
+  assert.equal(await browser.evaluate(options, 'location.hash'), '#sound-and-video');
+});
+
+test('the popup and the settings page keep readable contrast in both schemes, and the navigation is reached with the keyboard', { skip }, async () => {
+  for (const path of ['popup.html', 'options.html', 'options.html#always-awake']) {
+    const page = await openPage(path);
+    for (const scheme of ['light', 'dark']) {
+      await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }, page);
+      // Every visible text against the surface behind it, and the knob of a switch that is on against its track.
+      const found = JSON.parse(await browser.evaluate(page, `(() => {
+        const rgb = (c) => c.match(/[\\d.]+/g).map(Number);
+        const lum = (c) => { const [r, g, b] = rgb(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+        const surface = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (rgb(c)[3] !== 0) return c; } return getComputedStyle(document.body).backgroundColor; };
+        const low = [...document.querySelectorAll('body *')]
+          .filter((el) => el.getClientRects().length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+          .map((el) => [el.id || el.className || el.tagName, ratio(getComputedStyle(el).color, surface(el))])
+          .filter(([, r]) => r < 4.5);
+        const on = document.querySelector('.toggle:checked');
+        return JSON.stringify({ low, knob: on ? ratio(getComputedStyle(on, '::after').backgroundColor, getComputedStyle(on).backgroundColor) : 3 });
+      })()`));
+      assert.deepEqual(found.low, [], `${path} ${scheme}`);
+      assert.ok(found.knob >= 3, `${path} ${scheme}: switch knob ${found.knob}`);
+    }
+    await browser.send('Emulation.setEmulatedMedia', { features: [] }, page);
+  }
+  const options = await openPage('options.html');
+  const focused = [];
+  for (let i = 0; i < 4; i++) {
+    for (const type of ['keyDown', 'keyUp']) await browser.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, options);
+    focused.push(await browser.evaluate(options, 'document.activeElement.id'));
+  }
+  assert.ok(['nav-sleep', 'nav-player', 'nav-awake'].every((id) => focused.includes(id)), focused.join());
 });

@@ -51,6 +51,13 @@ moment the tabs open.
   2026-10-04). A tab that never loaded, or a Brave page, gets no mark. One click puts the current tab to sleep (no keyboard shortcut: owner decision,
   2026-10-01).
 - **Clear options.** The popup and one settings page hold every setting, with sensible defaults.
+  The settings page shows one section at a time, chosen from a side navigation as in Brave's own
+  settings, and the address names the section (Decided on #3).
+- **Tools for the tabs of a window.** The popup copies the web tabs of the current window as a
+  Markdown list (Decided on #10), finds tabs that repeat a page already open, ignoring tracking
+  parameters such as `utm_source`, and closes the ones the person checks (Decided on #11), and saves
+  the checked tabs as bookmarks in a chosen folder (Decided on #12). None of them wakes a sleeping
+  tab: they read the title and address the tab already has.
 
 ## What it will never do
 
@@ -60,7 +67,9 @@ moment the tabs open.
 - **Collect or send data.** It makes no network request of its own and stores only its settings.
   A tab-management extension sees every URL, so it must not be a privacy risk.
 - **Duplicate a native Brave feature.** When Brave already does something well, Trickle Tabs uses
-  it or works with it instead of rebuilding it. Brave's Memory Saver is the example.
+  it or works with it instead of rebuilding it. Brave's Memory Saver is the example. Saving tabs
+  as bookmarks is an exception the owner chose: Brave saves all tabs of a window, or tabs selected
+  in the tab strip, but cannot choose tabs from a list with their folder in one place (Decided on #12).
 - **Go to an extension store.** It is a personal tool, loaded as an unpacked extension. A store adds
   review, fees and a public support duty for no benefit to its one user.
 - **Support Firefox or Safari.** Their tab APIs are different, and Brave is the browser in use.
@@ -92,4 +101,7 @@ title and icon, and each tab loads when you open it. The browser test in
 | Discard and reload, never a placeholder page | [What it will never do](#what-it-will-never-do) (owner decision, 2026-10-01) |
 | One player at a time on each site, on by default, with a per-tab exception | [What it does](#what-it-does) (owner decision, 2026-10-04) |
 | Light on the computer: event-driven page scripts, no polling or heavy work | [Constraints](#constraints) (owner decision, 2026-10-04) |
+| Settings page in sections with a side navigation | [What it does](#what-it-does) (Decided on #3) |
+| Popup tools for the tabs of a window: copy as Markdown, close duplicates, save as bookmarks | [What it does](#what-it-does) (Decided on #10, #11, #12) |
+| Bookmarking chosen tabs is an exception to "Duplicate a native Brave feature" | [What it will never do](#what-it-will-never-do) (Decided on #12) |
 | Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |

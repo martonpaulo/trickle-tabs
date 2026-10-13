@@ -1,7 +1,8 @@
 /*
- * Trickle Tabs interface. It looks like Brave on macOS because every color, font, space, radius
- * and shadow comes from Brave's own Leo tokens (vendor/leo/variables.css). The only values written
- * here are the sizes Leo has no token for, named once in section 1.
+ * Trickle Tabs interface: calm and dense, in the manner of Apple's settings and of Linear. Every
+ * color, font, space and radius comes from Brave's own Leo tokens (vendor/leo/variables.css), so
+ * it matches Brave in light and dark. The only values written here are the sizes Leo has no token
+ * for, named once in section 1.
  *
  * 1 Tokens  2 Base  3 Components  4 Popup  5 Settings page  6 Motion
  */
@@ -10,41 +11,66 @@
 /* 1 Tokens */
 :root {
   color-scheme: light dark;
+  /* Surfaces: the page, the cards on it, and the fill of a hovered or selected row. */
   --page: var(--leo-color-page-background);
   --card: var(--leo-color-container-background);
-  --card-shadow: var(--leo-effect-elevation-01);
+  --fill: var(--leo-color-container-highlight);
   --line: var(--leo-color-divider-subtle);
+  --line-strong: var(--leo-color-divider-strong);
+  /* Text and meaning. */
   --text: var(--leo-color-text-primary);
   --text-muted: var(--leo-color-text-secondary);
+  --text-disabled: var(--leo-color-text-disabled);
   --accent: var(--leo-color-text-interactive);
+  --accent-fill: var(--leo-color-button-background);
+  --on-accent: var(--leo-color-schemes-on-primary);
   --warn: var(--leo-color-systemfeedback-warning-text);
+  --danger: var(--leo-color-systemfeedback-error-text);
+  --danger-fill: var(--leo-color-systemfeedback-error-background);
   --focus: var(--leo-effect-focus-state);
-  --field: var(--leo-color-container-highlight);
+  /* A switch or checkbox that is on: one strong blue in both schemes, so the white knob and check stay readable. */
+  --selected: var(--leo-color-primitive-primary-40);
+  --on-selected: var(--leo-color-primitive-neutral-100);
 
   --font: var(--leo-font-default-regular);
   --font-strong: var(--leo-font-default-semibold);
   --font-small: var(--leo-font-small-regular);
+  --font-small-strong: var(--leo-font-small-semibold);
   --font-heading: var(--leo-font-heading-h4);
-  --font-title: var(--leo-font-heading-h2);
-  --font-number: var(--leo-font-heading-h1);
+  --font-title: var(--leo-font-heading-h3);
 
-  /* Sizes Leo has no token for. */
-  --popup-width: 340px;
-  --page-width: 680px;
-  --row-height: 48px;
-  --icon-s: 32px;
-  --icon-l: 56px;
-  --toggle-width: 40px;
-  --toggle-height: 24px;
-  --toggle-knob: 18px;
-  --meter-height: 6px;
+  --radius: var(--leo-radius-l);
+  --radius-control: var(--leo-radius-m);
+  --row-padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+  --row-padding-compact: var(--leo-spacing-m) var(--leo-spacing-l);
+
+  /* Sizes Leo has no token for, in rem so they follow the text size; a hairline stays one pixel. */
+  --popup-width: 22.5rem;
+  --picker-height: 18rem;
+  --content-width: 42rem;
+  --sidebar-width: 15rem;
+  --select-width: 11rem;
+  --dialog-width: 26rem;
+  --row-height: 3.25rem;
+  --row-height-compact: 2.25rem;
+  --control-height: 2rem;
+  --icon: 1.75rem;
+  --check: 1rem;
+  --toggle-width: 2.25rem;
+  --toggle-height: 1.375rem;
+  --toggle-knob: 1.125rem;
+  --meter-height: 0.25rem;
   --hairline: 1px;
+  --toast-time: 4s;
   --hover-brightness: 1.08;
 }
 
 /* 2 Base */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: var(--font); }
+body {
+  margin: 0; background: var(--page); color: var(--text); font: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 h1 { font: var(--font-title); }
@@ -52,100 +78,206 @@ h2 { font: var(--font-heading); }
 .muted { color: var(--text-muted); }
 .small { font: var(--font-small); }
 .warn { color: var(--warn); }
+.error { color: var(--danger); }
+input[aria-invalid="true"] { border-color: var(--danger); }
 [hidden] { display: none !important; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
-:where(button, select, label[for], .toggle) { cursor: pointer; }
+:where(button, select, label[for], input[type="checkbox"]) { cursor: pointer; }
 button, select, input { font: inherit; color: inherit; }
+:where(p, span, label, b):empty { display: none; }
 
 /* 3 Components */
+
+/* A card: rows on one surface, divided by hairlines. A border, not a shadow, sets it apart. */
 .card {
   background: var(--card);
-  border-radius: var(--leo-radius-m);
-  box-shadow: var(--card-shadow);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
-.card > .row + .row, .card > * + .row, .rows > li + li { border-top: var(--hairline) solid var(--line); }
+.card > * + *, .rows > li + li { border-top: var(--hairline) solid var(--line); }
 .row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--leo-spacing-xl);
-  min-height: var(--row-height); padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+  min-height: var(--row-height); padding: var(--row-padding);
 }
-.row-text { display: grid; gap: var(--leo-spacing-xs); }
+.row.compact { min-height: var(--row-height-compact); padding: var(--row-padding-compact); }
+.row-text { display: grid; gap: var(--leo-spacing-xs); min-width: 0; }
+.help { padding: 0 var(--leo-spacing-xs); }
 
-/* Brave's toggle: the primary color when on, the strong divider color when off. */
+/* A row that is itself an action. A row that opens a view or a page ends in a chevron. */
+.action {
+  width: 100%; border-inline: none; border-bottom: none; background: none;
+  text-align: start; color: var(--text);
+}
+.card > .action:first-child { border-top: none; }
+.action:hover { background: var(--fill); }
+.action:disabled { color: var(--text-disabled); background: none; cursor: default; }
+.opens::after { content: "›"; color: var(--text-muted); font: var(--font-heading); line-height: 1; }
+
+/* The switch, as on macOS: the accent color when on. */
 .toggle {
-  appearance: none; margin: 0; flex: none; position: relative;
+  appearance: none; margin: 0; flex: none; position: relative; cursor: pointer;
   width: var(--toggle-width); height: var(--toggle-height);
-  border-radius: var(--leo-radius-full); background: var(--leo-color-divider-strong);
+  border-radius: var(--leo-radius-full); background: var(--line-strong);
 }
 .toggle::after {
   content: ""; position: absolute;
   inset-block-start: calc((var(--toggle-height) - var(--toggle-knob)) / 2);
   inset-inline-start: calc((var(--toggle-height) - var(--toggle-knob)) / 2);
   width: var(--toggle-knob); height: var(--toggle-knob);
-  border-radius: var(--leo-radius-full); background: var(--leo-color-primitive-neutral-100);
+  border-radius: var(--leo-radius-full); background: var(--on-selected);
+  box-shadow: var(--leo-effect-elevation-01);
 }
-.toggle:checked { background: var(--leo-color-schemes-primary); }
-.toggle:checked::after {
-  background: var(--leo-color-schemes-on-primary);
-  transform: translateX(calc(var(--toggle-width) - var(--toggle-height)));
-}
+.toggle:checked { background: var(--selected); }
+.toggle:checked::after { transform: translateX(calc(var(--toggle-width) - var(--toggle-height))); }
 
-/* Brave's outline pill button, and a plain text button for links. */
+/* Buttons: neutral by default; the accent fill only for the main action of a view, red only for
+   an action that closes or removes something. */
 .button {
-  border: var(--hairline) solid var(--leo-color-divider-interactive); background: none;
-  color: var(--accent); font: var(--font-strong);
-  border-radius: var(--leo-radius-full); padding: var(--leo-spacing-m) var(--leo-spacing-xl);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-height: var(--control-height); padding: 0 var(--leo-spacing-l);
+  border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--card); color: var(--text); font: var(--font-strong);
 }
-/* The primary button is filled, as Brave's own primary buttons are. */
-.button.primary {
-  border-color: transparent;
-  background: var(--leo-color-button-background);
-  color: var(--leo-color-schemes-on-primary);
+.button:hover { background: var(--fill); }
+.button.primary { border-color: transparent; background: var(--accent-fill); color: var(--on-accent); }
+.button.danger { border-color: transparent; background: var(--danger-fill); color: var(--danger); }
+.button.primary:hover, .button.danger:hover { filter: brightness(var(--hover-brightness)); }
+.button:disabled, .button:disabled:hover {
+  border-color: var(--line); background: none; color: var(--text-disabled); filter: none; cursor: default;
 }
-.button:hover { background: var(--leo-color-primary-10); }
-.button.primary:hover { background: var(--leo-color-button-background); filter: brightness(var(--hover-brightness)); }
-.button:disabled { color: var(--leo-color-text-disabled); border-color: var(--line); background: none; }
 .link { border: none; background: none; padding: 0; color: var(--accent); }
 .link:hover { text-decoration: underline; }
 
+/* Fields share the height of buttons, so a field and its button line up. */
 select, input[type="text"] {
-  border: var(--hairline) solid var(--line); background: var(--field); color: var(--text);
-  border-radius: var(--leo-radius-m); padding: var(--leo-spacing-m) var(--leo-spacing-l);
+  min-height: var(--control-height); padding: 0 var(--leo-spacing-l);
+  border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--card); color: var(--text);
+}
+select { min-width: var(--select-width); }
+input[type="text"]::placeholder { color: var(--text-muted); }
+input[type="checkbox"]:not(.toggle) {
+  flex: none; margin: 0; width: var(--check); height: var(--check); accent-color: var(--selected);
 }
 
-meter { width: 100%; height: var(--meter-height); }
-
-/* 4 Popup */
-.popup { width: var(--popup-width); padding: var(--leo-spacing-l); display: grid; gap: var(--leo-spacing-m); }
-.popup header { display: flex; align-items: center; gap: var(--leo-spacing-l); }
-.popup header img { width: var(--icon-s); height: var(--icon-s); }
-.popup header .row-text { flex: 1; }
-.popup header h1 { font: var(--font-heading); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; padding: var(--leo-spacing-l) var(--leo-spacing-xl) 0; }
-.today { padding: var(--leo-spacing-s) var(--leo-spacing-xl) var(--leo-spacing-l); }
-.stat b { display: block; font: var(--font-number); font-variant-numeric: tabular-nums; }
-.memory {
-  display: grid; gap: var(--leo-spacing-s); padding: var(--leo-spacing-l) var(--leo-spacing-xl);
-  border-top: var(--hairline) solid var(--line);
+/* A tag that states a fact about a row, such as the tab that stays open. */
+.badge {
+  flex: none; padding: 0 var(--leo-spacing-m); border-radius: var(--leo-radius-full);
+  background: var(--fill); color: var(--text-muted); font: var(--font-small-strong);
 }
-.memory .row { min-height: 0; padding: 0; }
+
+/* A row with a checkbox before its text. A row without one keeps its text on the same edge. */
+.choice { display: flex; align-items: center; gap: var(--leo-spacing-l); padding: var(--row-padding-compact); }
+.choice > .row-text { flex: 1; min-width: 0; }
+/* Inside a list, rows use the list's padding, so the text edge is that padding, the checkbox and the gap of a list row. */
+.rows > .choice.kept { padding-inline-start: calc(var(--leo-spacing-xl) * 2 + var(--check)); }
+.address { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.picker { max-height: var(--picker-height); overflow-y: auto; }
+
+/* A notice of a result, such as a saved change or copied links: it floats at the bottom, then fades. */
+.toast {
+  position: fixed; inset-block-end: var(--leo-spacing-2xl); inset-inline-start: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 2 * var(--leo-spacing-l));
+  padding: var(--leo-spacing-m) var(--leo-spacing-l); border-radius: var(--radius-control);
+  background: var(--text); color: var(--page); font: var(--font-small-strong); text-align: center;
+  box-shadow: var(--leo-effect-elevation-02); opacity: 0; pointer-events: none;
+}
+.toast.shown { animation: toast var(--toast-time) forwards; }
+@keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+meter { display: block; width: 100%; height: var(--meter-height); }
+
+/* 4 Popup: it fits Brave's popup height without scrolling. */
+.popup { width: var(--popup-width); }
+.view { display: grid; gap: var(--leo-spacing-l); padding: var(--leo-spacing-l); }
+.popup-header { display: flex; align-items: center; gap: var(--leo-spacing-m); padding: 0 var(--leo-spacing-xs); }
+.popup-header img { width: var(--icon); height: var(--icon); }
+.popup-header .row-text { flex: 1; gap: 0; }
+.popup-header h1, .view-header h1 { font: var(--font-heading); }
+.summary { display: grid; gap: var(--leo-spacing-m); padding: var(--leo-spacing-l); }
+.card.summary > * + * { border-top: none; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+.stat { display: grid; }
+/* The three numbers sit on the left edge, the center and the right edge of the memory bar below them. */
+.stat:nth-child(2) { text-align: center; }
+.stat:last-child { text-align: end; }
+.stat b { font: var(--font-title); font-variant-numeric: tabular-nums; }
 .site { overflow-wrap: anywhere; font: var(--font-strong); }
-.actions { display: grid; gap: var(--leo-spacing-s); }
-.actions .button { width: 100%; }
-.footer { display: flex; justify-content: flex-end; }
 
-/* 5 Settings page */
-.settings { max-width: var(--page-width); margin: 0 auto; padding: var(--leo-spacing-5xl) var(--leo-spacing-xl); display: grid; gap: var(--leo-spacing-3xl); }
-.settings header { display: flex; gap: var(--leo-spacing-xl); align-items: center; }
-.settings header img { width: var(--icon-l); height: var(--icon-l); }
-.group { display: grid; gap: var(--leo-spacing-l); }
-.add-form { display: flex; gap: var(--leo-spacing-m); }
-.add-form input { flex: 1; }
-.rows li { display: flex; justify-content: space-between; align-items: center; gap: var(--leo-spacing-xl); padding: var(--leo-spacing-l) var(--leo-spacing-xl); }
+/* A tool view: a back button and a title, its content, and its two buttons at the end. */
+.view-header { display: flex; align-items: center; gap: var(--leo-spacing-s); }
+.back {
+  display: inline-grid; place-items: center; width: var(--icon); height: var(--icon);
+  border: none; border-radius: var(--radius-control); background: none; color: var(--text); font: var(--font-heading);
+}
+.back::before { content: "‹"; }
+.back:hover { background: var(--fill); }
+.groups { display: grid; gap: var(--leo-spacing-m); }
+.view-actions { display: flex; justify-content: flex-end; gap: var(--leo-spacing-m); }
+.all { justify-content: flex-start; gap: var(--leo-spacing-l); }
+.all label { flex: 1; font: var(--font-strong); }
+
+/* 5 Settings page: a side navigation, and one section at a time in a centered column. */
+.settings-page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; align-self: start; height: 100vh;
+  display: grid; align-content: start; gap: var(--leo-spacing-xl); padding: var(--leo-spacing-2xl) var(--leo-spacing-l);
+  border-inline-end: var(--hairline) solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: var(--leo-spacing-m); padding: 0 var(--leo-spacing-m); }
+.brand img { width: var(--icon); height: var(--icon); }
+.brand h1 { font: var(--font-heading); }
+.nav { display: grid; gap: var(--leo-spacing-xs); }
+/* The current entry is filled and bold, so it does not depend on color alone. */
+.nav a {
+  padding: var(--leo-spacing-s) var(--leo-spacing-m); border-radius: var(--radius-control);
+  color: var(--text-muted); text-decoration: none;
+}
+.nav a:hover { background: var(--fill); color: var(--text); }
+.nav a[aria-current="page"] { background: var(--fill); color: var(--text); font: var(--font-strong); }
+.content {
+  display: grid; align-content: start; gap: var(--leo-spacing-xl);
+  width: 100%; max-width: var(--content-width); margin: 0 auto; padding: var(--leo-spacing-5xl) var(--leo-spacing-xl);
+}
+.group { display: grid; gap: var(--leo-spacing-xl); align-content: start; }
+.section-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--leo-spacing-xl); }
+.section-header h2 { font: var(--font-title); }
+.rows li { display: flex; justify-content: space-between; align-items: center; gap: var(--leo-spacing-xl); padding: var(--row-padding); }
 .rows li span { overflow-wrap: anywhere; }
-.help { padding: 0 var(--leo-spacing-xs); }
-#error:empty, #saved:empty, #result:empty { display: none; }
+/* Remove appears on the row under the pointer or with the keyboard focus, and turns red on hover. */
+.remove { color: var(--text-muted); opacity: 0; }
+.rows li:hover .remove, .remove:focus-visible { opacity: 1; }
+.remove:hover { color: var(--danger); text-decoration: none; }
+@media (hover: none) { .remove { opacity: 1; } }
+
+/* The dialog to add a site. */
+dialog {
+  width: min(var(--dialog-width), calc(100vw - 2 * var(--leo-spacing-xl)));
+  padding: var(--leo-spacing-2xl); border: var(--hairline) solid var(--line); border-radius: var(--leo-radius-xl);
+  background: var(--card); color: var(--text); box-shadow: var(--leo-effect-elevation-03);
+}
+dialog::backdrop { background: var(--leo-color-dialogs-scrim-background); }
+.dialog-form { display: grid; gap: var(--leo-spacing-xl); }
+.field { display: grid; gap: var(--leo-spacing-s); }
+.field label { font: var(--font-strong); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--leo-spacing-m); }
+
+/* Below this width the navigation moves above the content (media queries cannot read a custom property). */
+@media (max-width: 44rem) {
+  .settings-page { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding-bottom: 0; border-inline-end: none; }
+  .nav { display: flex; flex-wrap: wrap; }
+  .content { padding-top: var(--leo-spacing-xl); }
+  .section-header { flex-wrap: wrap; }
+}
 
 /* 6 Motion */
 @media (prefers-reduced-motion: no-preference) {
   .toggle::after { transition: transform var(--leo-duration-m) var(--leo-easing-out); }
+  .toggle, .action, .button, .nav a, .remove { transition: background-color var(--leo-duration-s) ease, opacity var(--leo-duration-s) ease; }
+}
+/* With reduced motion the notice does not fade: it shows, then disappears at once. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
 }

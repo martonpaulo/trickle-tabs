@@ -2,18 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trickle Tabs</title>
   <link rel="stylesheet" href="ui.css">
 </head>
-<body>
-  <main class="settings">
-    <header>
-      <img src="icons/icon-128.png" alt="">
-      <div class="row-text"><h1 id="title"></h1><p id="intro" class="muted"></p></div>
-    </header>
+<body class="settings-page">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="icons/icon-48.png" alt="">
+      <h1 id="title"></h1>
+    </div>
+    <nav id="nav" class="nav">
+      <a href="#sleep" id="nav-sleep"></a>
+      <a href="#sound-and-video" id="nav-player"></a>
+      <a href="#always-awake" id="nav-awake"></a>
+    </nav>
+  </aside>
 
-    <section class="group" aria-labelledby="sleep-section">
-      <h2 id="sleep-section"></h2>
+  <main class="content">
+    <section id="sleep" class="group" aria-labelledby="sleep-section">
+      <header class="section-header">
+        <div class="row-text"><h2 id="sleep-section"></h2><p id="intro" class="muted"></p></div>
+      </header>
       <div class="card">
         <div class="row"><label for="idle" id="idle-label"></label><select id="idle"></select></div>
         <div class="row"><label for="idle-low" id="idle-low-label"></label><select id="idle-low"></select></div>
@@ -21,26 +31,45 @@
       </div>
     </section>
 
-    <section class="group" aria-labelledby="player-section">
-      <h2 id="player-section"></h2>
+    <section id="sound-and-video" class="group" aria-labelledby="player-section">
+      <header class="section-header">
+        <div class="row-text"><h2 id="player-section"></h2></div>
+      </header>
       <div class="card">
         <div class="row"><div class="row-text"><label for="one-player" id="one-player-label"></label><span id="one-player-help" class="muted small"></span></div><input id="one-player" class="toggle" type="checkbox"></div>
       </div>
     </section>
 
-    <section class="group" aria-labelledby="awake-section">
-      <h2 id="awake-section"></h2>
+    <section id="always-awake" class="group" aria-labelledby="awake-section">
+      <header class="section-header">
+        <div class="row-text"><h2 id="awake-section"></h2><p id="awake-help" class="muted"></p></div>
+        <button id="open-add" class="button" type="button" aria-haspopup="dialog"></button>
+      </header>
       <div class="card">
-        <form id="add-form" class="row add-form"><input id="add-input" type="text" autocomplete="off" spellcheck="false"><button id="add" class="button" type="submit"></button></form>
-        <p id="error" class="row warn" role="alert"></p>
         <ul id="sites" class="rows"></ul>
         <p id="empty" class="row muted"></p>
       </div>
-      <p id="awake-help" class="muted small help"></p>
       <p class="help"><button id="restore" class="link" type="button"></button></p>
     </section>
-    <p id="saved" role="status" aria-live="polite" class="muted small"></p>
+
+    <p id="saved" class="toast" role="status" aria-live="polite"></p>
   </main>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" class="dialog-form">
+      <h2 id="add-title"></h2>
+      <div class="field">
+        <label for="add-input" id="add-label"></label>
+        <input id="add-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="add-hint error">
+        <p id="add-hint" class="muted small"></p>
+        <p id="error" class="error small" role="alert"></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="add-cancel" class="button" type="button"></button>
+        <button id="add" class="button primary" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="options.js"></script>
 </body>
 </html>
