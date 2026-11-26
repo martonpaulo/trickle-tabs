@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trickletabs.martonpaulo.com/sitemap.xml
