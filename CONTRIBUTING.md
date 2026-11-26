@@ -22,8 +22,8 @@ change an icon source, and commit the PNG files.
 
 The public page, <https://trickletabs.martonpaulo.com/>, is the static `site/` folder. The `Deploy`
 workflow publishes it after `Validate` passes on `main`. Preview it with
-`python3 -m http.server 8080 --directory site`. `make check` runs `scripts/validate-site.sh` and
-`scripts/version-site-assets.sh --check`; both, with `scripts/lib/cli.sh` and
+`python3 -m http.server 8080 --directory site`. `make check` runs `scripts/validate-site.sh`,
+`scripts/text_width_check.py site` and `scripts/version-site-assets.sh --check`; these, with `scripts/lib/cli.sh` and
 `scripts/live_build_check.py`, are unchanged copies of Workbench's canonical scripts, so change them
 there and copy them again. `site/styles/main.css` and `site/scripts/main.js` are unchanged copies of
 Workbench's shared site library.
