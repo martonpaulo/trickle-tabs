@@ -104,4 +104,5 @@ title and icon, and each tab loads when you open it. The browser test in
 | Settings page in sections with a side navigation | [What it does](#what-it-does) (Decided on #3) |
 | Popup tools for the tabs of a window: copy as Markdown, close duplicates, save as bookmarks | [What it does](#what-it-does) (Decided on #10, #11, #12) |
 | Bookmarking chosen tabs is an exception to "Duplicate a native Brave feature" | [What it will never do](#what-it-will-never-do) (Decided on #12) |
+| Public page at trickletabs.martonpaulo.com, with no download while the extension is not published | `AGENTS.md`, Project identity (Decided on #16) |
 | Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
