@@ -107,6 +107,7 @@ jobs:
   deploy:
     needs: [scope, build]
     permissions:
+      contents: read  # the read-back step checks the commit out
       pages: write
       id-token: write
     environment:
