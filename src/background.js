@@ -18,7 +18,7 @@ import './messages.js';
 import { copy } from './copy.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, keepsAwake, memoryIsLow, sameSite,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, isCallSite, keepsAwake, memoryIsLow, sameSite,
   tabsToSleep, withDefaults,
 } from './rules.js';
 
@@ -448,7 +448,7 @@ let lastStart = null;
 
 // Whether a player of the same site in another tab plays now. A kept tab does not count.
 async function anotherPlays(source) {
-  const other = (tab) => tab.id !== source.id && sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id);
+  const other = (tab) => tab.id !== source.id && !isCallSite(tab.url) && sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id);
   if (lastStart && other({ id: lastStart.tabId, url: lastStart.url }) && Date.now() - lastStart.at < SOUND_ICON_DELAY_MS) return true;
   return (await chrome.tabs.query({ audible: true })).some(other);
 }
@@ -460,13 +460,13 @@ async function anotherPlays(source) {
 // title and icon pauses nothing: nobody is watching it, and YouTube starts its player there.
 // Answers { pauseSelf } to the page.
 async function playerStarted(source, frame, byUser) {
-  if (!enabled || !settings.onePlayerPerSite || !source) return {};
+  if (!enabled || !settings.onePlayerPerSite || !source || isCallSite(source.url)) return {};
   if (state.keepPlaying.includes(source.id) || state.previewing[source.id]) return {};
   if (!byUser) return { pauseSelf: await anotherPlays(source) };
   lastStart = { tabId: source.id, url: source.url, at: Date.now() };
   const tabs = await chrome.tabs.query({ discarded: false });
   await Promise.all(tabs
-    .filter((tab) => sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id))
+    .filter((tab) => sameSite(tab.url, source.url) && !isCallSite(tab.url) && !state.keepPlaying.includes(tab.id))
     .map((tab) => chrome.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
   return {};
 }

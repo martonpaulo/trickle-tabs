@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  DEFAULT_SETTINGS, hostMatches, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
+  DEFAULT_SETTINGS, hostMatches, isCallSite, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
 const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5, maxAwakeTabs: null };
@@ -114,4 +114,12 @@ test('tabs that must stay awake do not count toward the limit', () => {
   const limited = { ...settings, maxAwakeTabs: 1 };
   const tabs = [tab({ id: 1, pinned: true }), tab({ id: 2, lastAccessed: now - 1000 }), tab({ id: 3, lastAccessed: now - 2000 })];
   assert.deepEqual(tabsToSleep(tabs, { now, settings: limited, memoryLow: false }).map((t) => t.id), [3]);
+});
+
+test('a call site is exempt from one-player pausing, whatever the stay-awake list holds', () => {
+  assert.equal(isCallSite('https://meet.google.com/abc-defg-hij'), true);
+  assert.equal(isCallSite('https://zoom.us/j/1'), true);
+  assert.equal(isCallSite('https://www.youtube.com/watch?v=x'), false);
+  assert.equal(isCallSite('https://mail.google.com/'), false);
+  assert.equal(isCallSite('https://notmeet.google.com.evil.io/'), false);
 });

@@ -10,6 +10,8 @@
   // that just became audible, not every step of the volume slider.
   const heard = new WeakSet();
 
+  // A call is never paused, by this page's own players or by the site's other tabs.
+  const inCall = CALL_SITES.some((site) => location.hostname === site || location.hostname.endsWith(`.${site}`));
   const isMedia = (element) => element instanceof HTMLMediaElement;
   // A muted player, such as a preview that starts when the pointer is over a thumbnail, pauses nothing.
   const audible = (media) => !media.paused && !media.muted && media.volume > 0;
@@ -33,6 +35,7 @@
   // started on its own, as a video that plays when the page opens or the next video in a list.
   function started(media) {
     const byUser = navigator.userActivation?.isActive ?? true;
+    if (inCall) return;
     if (!byUser && [...document.querySelectorAll('audio, video')].some((other) => other !== media && audible(other))) {
       media.pause();
       return;
@@ -77,7 +80,7 @@
   });
 
   chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type !== globalThis.MESSAGES.pauseMedia) return;
+    if (message?.type !== globalThis.MESSAGES.pauseMedia || inCall) return;
     for (const media of document.querySelectorAll('audio, video')) {
       if (message.frame === frame && media === playing) continue;
       if (audible(media)) media.pause();

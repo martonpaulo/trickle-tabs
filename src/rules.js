@@ -1,4 +1,5 @@
 // Pure rules: which tabs may sleep, and when. No browser API here, so Node tests can import it.
+import './call-sites.js';
 
 export const SETTINGS_KEY = 'trickle-tabs.settings';
 export const ENABLED_KEY = 'trickle-tabs.enabled';
@@ -78,6 +79,12 @@ export function sameSite(a, b) {
   const hostA = hostOf(a);
   const hostB = hostOf(b);
   return isWebUrl(a) && isWebUrl(b) && (hostMatches(hostA, hostB) || hostMatches(hostB, hostA));
+}
+
+// Whether a page is a call, whose sound Trickle Tabs never pauses.
+export function isCallSite(url) {
+  const host = hostOf(url);
+  return globalThis.CALL_SITES.some((site) => hostMatches(host, site));
 }
 
 export function keepsAwake(url, settings) {

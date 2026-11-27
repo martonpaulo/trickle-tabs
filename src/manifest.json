@@ -54,6 +54,7 @@
       ],
       "js": [
         "messages.js",
+        "call-sites.js",
         "content/one-player.js",
         "content/sleep-mark.js"
       ],
