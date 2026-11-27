@@ -17,7 +17,7 @@
 - Product copy: English only. No localization: the one user reads English, and `_locales` would add files for no reader.
 - Branch policy: `main` only. Every change is committed directly to `main`; no branches or pull requests unless the owner asks for one.
 - Commit policy: automatic. Commit each completed change after `make validate` passes, one Conventional Commit per concern (owner request, 2026-10-01).
-- Push policy: automatic. Push to `origin main` after each commit (owner request, 2026-10-01).
+- Push policy: automatic. Push to `origin main` after each commit (owner request, 2026-10-01). A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Product versioning: SemVer in the `version` field of `src/manifest.json`, starting at `0.1.0`. It changes only when the owner explicitly asks for a release, through `bench-release`; an ordinary commit never changes it. Each release is an annotated tag `v<version>` on `main`, pushed with its commit; there is no CHANGELOG and no GitHub Release while the repository is private and has no distribution channel (decided 2026-10-01, release 0.1.0).
 - Merge policy: merge commits only, every commit of the branch preserved. Never squash.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`, never the pull request's.
