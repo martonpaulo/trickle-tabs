@@ -86,7 +86,7 @@ $('add-cancel').addEventListener('click', () => $('add-dialog').close());
 $('restore').addEventListener('click', () => save({ ...settings, keepAwake: [...new Set([...settings.keepAwake, ...DEFAULT_KEEP_AWAKE])] }));
 
 // One section shows at a time; the URL hash names it, so a reload or a link opens the same one.
-const SECTIONS = ['sleep', 'sound-and-video', 'always-awake'];
+const SECTIONS = ['sleep', 'sound-and-video', 'always-awake', 'about'];
 function showSection() {
   const current = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : SECTIONS[0];
   for (const id of SECTIONS) $(id).hidden = id !== current;
@@ -102,6 +102,20 @@ $('nav').setAttribute('aria-label', copy.settingsNav);
 $('nav-sleep').textContent = copy.sleepSection;
 $('nav-player').textContent = copy.playerSection;
 $('nav-awake').textContent = copy.awakeSection;
+$('nav-about').textContent = copy.aboutSection;
+$('about-section').textContent = copy.aboutSection;
+$('about-name').textContent = copy.name;
+$('about-version').textContent = copy.aboutVersion(chrome.runtime.getManifest().version);
+$('about-author-text').textContent = copy.aboutMadeBy;
+$('about-author-link').textContent = copy.aboutAuthor;
+$('about-author-link').setAttribute('aria-label', copy.aboutAuthorLabel);
+$('about-license').textContent = copy.aboutLicense;
+$('about-license').setAttribute('aria-label', copy.aboutLicenseLabel);
+$('about-notice').textContent = copy.aboutNotice;
+for (const id of ['site', 'source', 'report']) {
+  $(`about-${id}`).textContent = copy[`about${id[0].toUpperCase()}${id.slice(1)}`];
+  $(`about-${id}`).setAttribute('aria-label', copy[`about${id[0].toUpperCase()}${id.slice(1)}Label`]);
+}
 $('intro').textContent = copy.settingsIntro;
 $('sleep-section').textContent = copy.sleepSection;
 $('idle-label').textContent = copy.idleNormal;

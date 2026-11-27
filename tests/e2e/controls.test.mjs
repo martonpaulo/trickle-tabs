@@ -95,7 +95,7 @@ test('the settings page shows one section at a time, chosen from its side naviga
   let now = await state();
   assert.deepEqual(now.visible, ['always-awake']);
   assert.deepEqual(now.current, ['Always awake']);
-  assert.deepEqual(now.names, ['Sleep', 'Sound and video', 'Always awake']);
+  assert.deepEqual(now.names, ['Sleep', 'Sound and video', 'Always awake', 'About']);
   assert.ok(now.label);
   await browser.evaluate(options, "document.getElementById('nav-player').click(); true");
   await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
@@ -103,6 +103,27 @@ test('the settings page shows one section at a time, chosen from its side naviga
   assert.deepEqual(now.visible, ['sound-and-video']);
   assert.deepEqual(now.current, ['Sound and video']);
   assert.equal(await browser.evaluate(options, 'location.hash'), '#sound-and-video');
+});
+
+test('the About section shows the manifest version, the author, the license, the Leo notice and labelled links', { skip }, async () => {
+  const options = await openPage('options.html#about');
+  const about = JSON.parse(await browser.evaluate(options, `JSON.stringify({
+    visible: !document.getElementById('about').hidden,
+    version: document.getElementById('about-version').textContent,
+    manifest: chrome.runtime.getManifest().version,
+    text: document.getElementById('about').textContent,
+    links: [...document.querySelectorAll('#about a')].map((a) => ({ href: a.href, target: a.target, label: a.getAttribute('aria-label') })),
+  })`));
+  assert.ok(about.visible);
+  assert.equal(about.version, `Version ${about.manifest}`);
+  assert.match(about.text, /Made by\s+Marton Paulo/);
+  assert.match(about.text, /© 2026 Marton Paulo\. MIT License\./);
+  assert.match(about.text, /Leo.*Mozilla Public License 2\.0/);
+  assert.equal(about.links.length, 5);
+  for (const link of about.links) {
+    assert.ok(link.label, `${link.href} has an accessible name`);
+    assert.equal(link.target, '_blank');
+  }
 });
 
 test('the popup and the settings page keep readable contrast in both schemes, and the navigation is reached with the keyboard', { skip }, async () => {
