@@ -79,6 +79,10 @@ jobs:
     needs: scope
     if: needs.scope.outputs.publish == 'true'
     runs-on: [self-hosted, ci-runner]
+    # configure-pages reads the Pages settings, which a private repository needs `pages: read` for.
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Check the runner's disk and memory
         run: ci-runner-health
