@@ -1017,7 +1017,7 @@ h1 {
   font-size: var(--text-sm);
 }
 
-/* The "How it works" cards: keys first, then the step. */
+/* The "How it works" cards: a numbered key first, then the step. */
 .gesture .keycap-row {
   margin-bottom: var(--space-m);
 }
