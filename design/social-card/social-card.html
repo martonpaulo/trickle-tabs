@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Source of site/social-card.jpg (1200x630). Generated, never edited by hand: run
+     scripts/social-card.sh. Standard: Workbench public-pages.md section 5, martonpaulo/skill-deck#261.
+     The popup is drawn from src/popup.html with Figtree, because Brave's system font is not redistributable. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trickle Tabs social card</title>
+<style>
+@font-face { font-family: Gabarito; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
+@font-face { font-family: Figtree; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
+@font-face { font-family: Figtree; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
+@font-face { font-family: Figtree; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
+@font-face { font-family: Figtree; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; font-family: Figtree, sans-serif; color: #fff;
+  background: radial-gradient(circle at 85% 15%, rgba(255,214,140,.28), transparent 55%), linear-gradient(135deg, #B05E06 0%, #7C3F02 100%); position: relative; }
+.copy { position: absolute; left: 96px; top: 0; bottom: 0; width: 440px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.eyebrow { font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.28); }
+h1 { font-family: Gabarito, sans-serif; font-weight: 700; font-size: 88px; line-height: 1; margin-top: 28px; white-space: nowrap; }
+.promise { font-size: 38px; font-weight: 500; line-height: 1.2; margin-top: 22px; }
+.domain { font-size: 24px; font-weight: 500; margin-top: 30px; opacity: .92; }
+.window { position: absolute; left: 640px; top: 50%; transform: translateY(-50%); width: 360px; padding-bottom: 4px; background: #fff; color: #1b1d21; border-radius: 22px; padding: 16px; font-size: 14px;
+  box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); background: #f4f5f7; }
+.head { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; }
+.head .ic { width: 32px; height: 32px; border-radius: 8px; background: #fff; display: grid; place-items: center; }
+.head .t { flex: 1; } .head b { font-size: 17px; display: block; } .muted { color: #6b6f76; font-size: 12.5px; }
+.sw { width: 40px; height: 24px; border-radius: 12px; background: #3F5BF0; position: relative; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.card { background: #fff; border-radius: 14px; margin-bottom: 12px; border: 1px solid #e6e8ec; }
+.stats { display: flex; padding: 14px 16px 8px; }
+.stat { flex: 1; } .stat b { display: block; font-size: 26px; font-weight: 700; } .stat span { font-size: 12.5px; color: #6b6f76; }
+.bar { height: 6px; background: #e6e8ec; border-radius: 3px; margin: 6px 16px 10px; overflow: hidden; } .bar i { display: block; width: 62%; height: 100%; background: #3F5BF0; }
+.note { padding: 0 16px 14px; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #eef0f3; font-weight: 500; }
+.row:first-child { border-top: 0; } .row .chev { color: #9aa0a8; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="eyebrow">For Brave on Mac</div>
+  <h1>Trickle Tabs</h1>
+  <p class="promise">Many tabs open. Each loads when you open it.</p>
+  <p class="domain">trickletabs.martonpaulo.com</p>
+</div>
+<div class="window">
+  <div class="head">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 128 128"><mask id="m"><rect width="128" height="128" fill="#fff"/><circle cx="86" cy="42" r="42" fill="#000"/></mask><circle cx="60" cy="68" r="52" fill="#E8A23A" mask="url(#m)"/></svg></div>
+    <div class="t"><b>Trickle Tabs</b><span class="muted">Saving memory</span></div>
+    <div class="sw"></div>
+  </div>
+  <div class="card">
+    <div class="stats">
+      <p class="stat"><b>48</b><span>sleeping</span></p>
+      <p class="stat"><b>6</b><span>open</span></p>
+      <p class="stat"><b>62%</b><span>memory free</span></p>
+    </div>
+    <div class="bar"><i></i></div>
+    <p class="note muted">Unused tabs sleep after 10 minutes. Today, 48 tabs went to sleep.</p>
+  </div>
+  <div class="card">
+    <div class="row"><span>Keep this site awake</span><div class="sw" style="background:#cfd3d9"></div></div>
+    <div class="row"><span>Put this tab to sleep</span></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Put other tabs to sleep</span></div>
+    <div class="row"><span>Copy tabs as Markdown</span></div>
+    <div class="row"><span>Close duplicate tabs</span><span class="chev">›</span></div>
+    <div class="row"><span>Save tabs as bookmarks</span><span class="chev">›</span></div>
+    <div class="row"><span>Settings</span><span class="chev">↗</span></div>
+  </div>
+</div>
+</body>
+</html>
