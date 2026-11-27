@@ -23,14 +23,14 @@ const setSettings = (fields) => run(`await chrome.storage.local.set({ 'trickle-t
 
 async function openPlayer(name, origin) {
   await run(`await chrome.tabs.create({ url: '${origin}/player?${name}', active: true })`);
-  await sleep(1500);
+  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   players[name] = await browser.attach((t) => t.type === 'page' && t.url.endsWith(`/player?${name}`));
 }
 
 // A play the person starts, as a click on the play button does; byUser false is a video that starts on its own.
 const play = async (name, id = 'a', { muted = false, byUser = true } = {}) => {
   await browser.evaluate(players[name], `(async () => { const m = document.getElementById('${id}'); m.muted = ${muted}; await m.play(); return true; })()`, { userGesture: byUser });
-  await sleep(1000);
+  await sleep(1000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
 };
 const isPlaying = (name, id = 'a') => browser.evaluate(players[name], `!document.getElementById('${id}').paused`);
 const tabIdOf = (name) => browser.evaluate(worker, `chrome.tabs.query({}).then((ts) => ts.find((t) => t.url.endsWith('/player?${name}')).id)`);
@@ -42,7 +42,7 @@ before(async () => {
   browser = await launch({
     extensionDir, startUrl: `${site.origin}/`, port: 9374, extraArgs: ['--autoplay-policy=no-user-gesture-required'],
   });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   await setSettings({});
   await openPlayer('first', site.origin);
@@ -69,7 +69,7 @@ test('a player that moves to the next video, as YouTube does, still pauses the o
   // YouTube keeps one player element and changes its source for the next video or after an ad.
   // Changing the source stops the player without a "pause" event.
   await browser.evaluate(players.first, "(async () => { const m = document.getElementById('a'); m.src = '/tone.wav?next'; return true; })()");
-  await sleep(500);
+  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   await play('second');
   assert.equal(await isPlaying('second'), true);
   await play('first');
@@ -82,7 +82,7 @@ test('a tab loading in the background for its title and icon pauses nothing', { 
   // starts there on its own, as YouTube's does, must not pause the video the person is watching.
   assert.equal(await isPlaying('first'), true);
   await run(`await chrome.tabs.create({ url: '${site.origin}/player?autoplay', active: false })`);
-  await sleep(4000);
+  await sleep(4000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.equal(await isPlaying('first'), true, 'the video being watched keeps playing');
 });
 
@@ -95,7 +95,7 @@ test('a video that starts on its own while another plays pauses itself, not the 
 
 test('a video that starts on its own while nothing plays keeps playing', { skip }, async () => {
   await browser.evaluate(players.first, "document.querySelectorAll('audio').forEach((m) => m.pause()); true");
-  await sleep(3000); // the browser keeps the sound icon on for a moment after the sound stops
+  await sleep(3000); // the browser keeps the sound icon on for a moment after the sound stops  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   await play('second', 'a', { byUser: false });
   assert.equal(await isPlaying('second'), true);
   await browser.evaluate(players.second, "document.querySelectorAll('audio').forEach((m) => m.pause()); true");
@@ -133,7 +133,7 @@ test('a tab kept playing is not paused, and does not pause others', { skip }, as
 
 test('with the setting off, players of the same site play together', { skip }, async () => {
   await setSettings({ onePlayerPerSite: false });
-  await sleep(300);
+  await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   await browser.evaluate(players.first, "document.querySelectorAll('audio').forEach((m) => m.pause()); true");
   await play('first');
   assert.equal(await isPlaying('second', 'b'), true);

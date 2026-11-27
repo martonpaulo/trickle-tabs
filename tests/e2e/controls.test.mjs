@@ -19,7 +19,7 @@ const settings = () => browser.evaluate(worker, "chrome.storage.local.get('trick
 
 async function openPage(path) {
   const { result } = await browser.send('Target.createTarget', { url: `chrome-extension://${extensionId}/${path}` });
-  await sleep(1500);
+  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   return (await browser.send('Target.attachToTarget', { targetId: result.targetId, flatten: true })).result.sessionId;
 }
 
@@ -27,12 +27,12 @@ before(async () => {
   if (skip) return;
   site = await startServer({ pages: 3 });
   browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9338 });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   extensionId = await browser.evaluate(worker, 'chrome.runtime.id');
   for (const n of [1, 2]) {
     await browser.evaluate(worker, `chrome.tabs.create({ url: '${site.origin}/page/${n}', active: true }).then(() => true)`);
-    await sleep(2500);
+    await sleep(2500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
 });
 
@@ -44,7 +44,7 @@ after(async () => {
 test('"Put other tabs to sleep now" puts every other web tab to sleep at once', { skip }, async () => {
   const popup = await openPage('popup.html');
   await browser.evaluate(popup, "document.getElementById('sleep-now').click(); true");
-  await sleep(1500);
+  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const web = (await tabs()).filter((t) => t.url.startsWith(site.origin));
   assert.ok(web.length >= 3);
   assert.ok(web.every((t) => t.discarded), JSON.stringify(web.map((t) => [t.url, t.discarded])));
@@ -54,11 +54,11 @@ test('"Put other tabs to sleep now" puts every other web tab to sleep at once', 
 test('turning the extension off in the popup is remembered', { skip }, async () => {
   const popup = await openPage('popup.html');
   await browser.evaluate(popup, "document.getElementById('enabled').click(); true");
-  await sleep(500);
+  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.equal(await browser.evaluate(worker, "chrome.storage.local.get('trickle-tabs.enabled').then((s) => s['trickle-tabs.enabled'])"), false);
   assert.equal(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
   await browser.evaluate(popup, "document.getElementById('enabled').click(); true");
-  await sleep(500);
+  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.notEqual(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
 });
 
@@ -69,7 +69,7 @@ test('a site added on the settings page is saved in its plain form', { skip }, a
     document.getElementById('add-form').requestSubmit();
     return true;
   })()`);
-  await sleep(500);
+  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.ok((await settings()).keepAwake.includes('support.example.org'));
 });
 
@@ -80,7 +80,7 @@ test('the settings page refuses text that is not a site', { skip }, async () => 
     document.getElementById('add-form').requestSubmit();
     return true;
   })()`);
-  await sleep(300);
+  await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.match(await browser.evaluate(options, "document.getElementById('error').textContent"), /This is not a site address/);
 });
 
@@ -98,7 +98,7 @@ test('the settings page shows one section at a time, chosen from its side naviga
   assert.deepEqual(now.names, ['Sleep', 'Sound and video', 'Always awake']);
   assert.ok(now.label);
   await browser.evaluate(options, "document.getElementById('nav-player').click(); true");
-  await sleep(300);
+  await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   now = await state();
   assert.deepEqual(now.visible, ['sound-and-video']);
   assert.deepEqual(now.current, ['Sound and video']);

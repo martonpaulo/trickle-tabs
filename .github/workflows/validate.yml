@@ -7,14 +7,20 @@ on:
 permissions:
   contents: read
 
+# One run per ref on the shared self-hosted runner, so pushes never pile jobs ahead of another
+# repository's Validate (workbench#1768).
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: [self-hosted, ci-runner]  # skill-deck#1008: the Hetzner runner, no Actions minutes
     steps:
       - name: Check the runner's disk and memory
         run: ci-runner-health
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
       # The browser test needs Brave, which the runner does not have; it runs locally.

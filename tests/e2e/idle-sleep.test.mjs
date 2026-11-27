@@ -24,19 +24,19 @@ before(async () => {
   site = await startServer({ pages: 4 });
   local = site.origin.replace('127.0.0.1', 'localhost');
   browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9337 });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   // Tabs a person opened and read: each was the active tab once, so none waits in the queue.
   for (const url of [`${local}/page/1`, `${site.origin}/page/2`, `${site.origin}/page/3`, `${site.origin}/page/4`]) {
     await browser.evaluate(worker, `chrome.tabs.create({ url: '${url}', active: true }).then(() => true)`);
-    await sleep(2500);
+    await sleep(2500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
   const pinned = await byPath('/page/3');
   await browser.evaluate(worker, `chrome.tabs.update(${pinned.id}, { pinned: true }).then(() => true)`);
   await setSettings({ idleMinutes: 0.01, pressureIdleMinutes: 0.01, keepAwake: ['localhost'] });
-  await sleep(1500);
+  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   await sweep();
-  await sleep(1000);
+  await sleep(1000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
 });
 
 after(async () => {
@@ -61,7 +61,7 @@ test('a keep-awake site stays awake and is protected from Memory Saver', { skip 
 
 test('a keep-awake site opened in the background loads at once, without waiting in the queue', { skip }, async () => {
   await browser.evaluate(worker, `chrome.tabs.create({ url: '${local}/page/2?chat', active: false }).then(() => true)`);
-  await sleep(4000);
+  await sleep(4000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const tab = await byPath('/page/2?chat');
   assert.equal(tab.discarded, false);
   assert.equal(tab.title, 'Page 2');
@@ -69,9 +69,9 @@ test('a keep-awake site opened in the background loads at once, without waiting 
 
 test('a site removed from the list can sleep again', { skip }, async () => {
   await setSettings({ idleMinutes: 0.01, pressureIdleMinutes: 0.01, keepAwake: [] });
-  await sleep(1000);
+  await sleep(1000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.equal((await byPath('/page/1')).autoDiscardable, true);
   await sweep();
-  await sleep(1000);
+  await sleep(1000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.equal((await byPath('/page/1')).discarded, true);
 });

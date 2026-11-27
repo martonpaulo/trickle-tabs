@@ -23,7 +23,7 @@ before(async () => {
   if (skip) return;
   site = await startServer({ pages: PAGES });
   browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9336 });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin));
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
 });
@@ -35,13 +35,13 @@ after(async () => {
 
 test('a tab opened before its turn loads its page instead of staying blank', { skip }, async () => {
   await cmdClick(browser, page, Array.from({ length: PAGES }, (_, i) => `l${i + 1}`));
-  await sleep(500);
+  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const last = (await tabs()).find((t) => t.index === PAGES);
   await browser.evaluate(worker, `chrome.tabs.update(${last.id}, { active: true }).then(() => true)`);
   for (let i = 0; i < 40; i++) {
     const tab = (await tabs()).find((t) => t.index === PAGES);
     if (tab.status === 'complete' && tab.title === `Page ${PAGES}`) return;
-    await sleep(250);
+    await sleep(250);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
   assert.fail('the tab opened before its turn did not load');
 });
@@ -54,7 +54,7 @@ test('the worker can stop in the middle of the queue: every tab still ends disca
     worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://')).catch(() => worker);
     background = (await tabs().catch(() => [])).filter((t) => t.index > 0 && t.index < PAGES);
     if (background.length === PAGES - 1 && background.every((t) => t.discarded && t.title.startsWith(`${copy.sleepMark}Page`))) break;
-    await sleep(1000);
+    await sleep(1000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
   for (const tab of background) {
     assert.equal(tab.discarded, true, `${tab.url} is discarded`);
@@ -69,7 +69,7 @@ test('a queued page is requested once before it is opened', { skip }, async () =
 test('opening a queued tab does not add a history entry', { skip }, async () => {
   const third = (await tabs()).find((t) => t.url.endsWith('/page/3'));
   await browser.evaluate(worker, `chrome.tabs.update(${third.id}, { active: true }).then(() => true)`);
-  await sleep(2500);
+  await sleep(2500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const tab = await browser.attach((t) => t.type === 'page' && t.url.endsWith('/page/3'));
   assert.equal(await browser.evaluate(tab, 'history.length'), 1);
 });

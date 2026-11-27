@@ -23,14 +23,14 @@ before(async () => {
   if (skip) return;
   site = await startServer({ pages: PAGES, heavy: true });
   browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9339 });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin));
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   await cmdClick(browser, page, Array.from({ length: PAGES }, (_, i) => `l${i + 1}`));
   for (let i = 0; i < 60; i++) {
     const background = (await tabs()).filter((t) => t.index > 0);
     if (background.length === PAGES && background.every((t) => t.discarded && t.icon)) break;
-    await sleep(500);
+    await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
 });
 
@@ -49,7 +49,7 @@ test('a page whose title a script sets gets its title from a second preview with
   for (let i = 0; i < 40; i++) {
     const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
     if (tab?.discarded && tab.title === `${copy.sleepMark}Scripted 7`) break;
-    await sleep(500);
+    await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
   const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
   assert.equal(tab.title, `${copy.sleepMark}Scripted 7`);
@@ -65,7 +65,7 @@ test('the preview fetches no video, frame, font or script of another site', { sk
 test('opening the tab loads the page in full', { skip }, async () => {
   const tab = (await tabs()).find((t) => t.url.endsWith('/page/2'));
   await browser.evaluate(worker, `chrome.tabs.update(${tab.id}, { active: true }).then(() => true)`);
-  await sleep(3500);
+  await sleep(3500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   assert.ok(hits('/third.js?2') >= 1, 'the script of another site loads');
   assert.ok(hits('/frame?2') >= 1, 'the frame loads');
 });

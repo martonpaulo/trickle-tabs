@@ -11,6 +11,10 @@ check:
 	scripts/validate-site.sh
 	python3 scripts/text_width_check.py site
 	scripts/version-site-assets.sh --check
+	python3 scripts/text_check.py .
+	python3 scripts/issue_links.py . --repo martonpaulo/trickle-tabs
+	python3 scripts/dry_check.py
+	python3 scripts/sleep_guard.py .
 
 ## test: browser test in a headless Brave; skipped when no Chromium browser is installed
 test:

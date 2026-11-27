@@ -28,7 +28,7 @@ const byPath = async (path) => (await tabs()).find((t) => t.url.endsWith(path));
 // Opens a player page as the person does, then starts its player in the page or in its frame.
 async function openPlaying(path, { volume = NEAR_SILENT, muted = false, play = true, frame = false } = {}) {
   await run(`await chrome.tabs.create({ url: '${site.origin}${path}', active: true })`);
-  await sleep(1500);
+  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   if (!play) return;
   const page = await browser.attach((t) => t.type === 'page' && t.url.endsWith(path));
   // A frame of the same site runs in the page's process, so it is reached through the page.
@@ -42,7 +42,7 @@ before(async () => {
   browser = await launch({
     extensionDir, startUrl: `${site.origin}/page/1`, port: 9375, extraArgs: ['--autoplay-policy=no-user-gesture-required'],
   });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   await setSettings({});
   await openPlaying('/player?quiet');
@@ -52,7 +52,7 @@ before(async () => {
   // The person goes back to another tab; the players keep playing in the background.
   await run(`const [tab] = await chrome.tabs.query({ url: '${site.origin}/page/1' }); await chrome.tabs.update(tab.id, { active: true })`);
   // The browser stops counting a tab as audible about two seconds after it hears nothing.
-  await sleep(4000);
+  await sleep(4000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
 });
 
 after(async () => {

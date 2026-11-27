@@ -33,7 +33,7 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
 
   let info;
   for (let i = 0; i < 40 && !info; i++) {
-    await sleep(250);
+    await sleep(250);  // timing-independent: the poll interval of a bounded wait for the DevTools port
     info = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null);
   }
   if (!info) throw new Error('The browser did not open its DevTools port.');
@@ -63,7 +63,7 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
         const { result: attached } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
         return attached.sessionId;
       }
-      await sleep(250);
+      await sleep(250);  // timing-independent: the poll interval of a bounded wait for the target
     }
     throw new Error('Target not found.');
   }
@@ -79,7 +79,7 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
   async function close({ keepProfile = false } = {}) {
     await send('Browser.close').catch(() => {});
     ws.close();
-    await sleep(1000);
+    await sleep(1000);  // timing-dependent (#20): gives the browser a moment to exit before the kill
     child.kill();
     if (!keepProfile && !reuseProfile) rmSync(profile, { recursive: true, force: true });
   }

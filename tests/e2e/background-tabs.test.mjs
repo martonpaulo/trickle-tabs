@@ -23,7 +23,7 @@ before(async () => {
   if (skip) return;
   site = await startServer({ pages: PAGES });
   browser = await launch({ extensionDir, startUrl: `${site.origin}/` });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin));
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
 
@@ -40,7 +40,7 @@ before(async () => {
   for (let i = 0; i < 80; i++) {
     const background = (await tabs()).filter((t) => !t.active);
     if (background.length === PAGES && background.every((t) => t.discarded && t.icon)) break;
-    await sleep(500);
+    await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
 });
 
@@ -76,7 +76,7 @@ test('opening a background tab loads its page', { skip }, async () => {
   for (let i = 0; i < 20; i++) {
     const tab = (await tabs()).find((t) => t.url.endsWith('/page/3'));
     if (tab.active && !tab.discarded) return;
-    await sleep(250);
+    await sleep(250);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
   assert.fail('page 3 did not load after it was opened');
 });

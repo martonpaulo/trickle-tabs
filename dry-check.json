@@ -1,0 +1,49 @@
+{
+ "magicValues": {
+  "folders": [],
+  "exclude": [
+   "scripts/dry_check.py",
+   "scripts/issue_links.py",
+   "scripts/text_check.py",
+   "scripts/text_width_check.py",
+   "scripts/sleep_guard.py",
+   "scripts/live_build_check.py",
+   "scripts/validate-site.sh",
+   "scripts/skd/**",
+   "src/vendor/**",
+   "site/scripts/main.js"
+  ],
+  "counts": {
+   "scripts/field-test.mjs": {
+    "number": 10
+   },
+   "scripts/render-icons.sh": {
+    "number": 1
+   },
+   "src/content/one-player.js": {
+    "repeated": 4
+   },
+   "src/copy.js": {
+    "number": 2
+   }
+  }
+ },
+ "duplicates": {
+  "depth": 1,
+  "exclude": [
+   "scripts/skd/**",
+   "src/vendor/**"
+  ],
+  "counts": {
+   "tests": 3
+  }
+ },
+ "documents": {
+  "files": [
+   "*.md",
+   "docs/**/*.md"
+  ],
+  "exclude": [],
+  "repeated": {}
+ }
+}

@@ -23,7 +23,7 @@ before(async () => {
   if (skip) return;
   site = await startServer({ pages: PAGES, headerDelayMs: 1500 });
   browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9334 });
-  await sleep(2000);
+  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   const page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin));
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
   // Two ways to open background tabs: Cmd+click on links (pages 1-3), and the browser creating
@@ -43,7 +43,7 @@ before(async () => {
   for (let i = 0; i < 60; i++) {
     const background = (await tabs()).filter((t) => !t.active);
     if (background.length === PAGES * 2 && background.every((t) => t.discarded && t.title.startsWith(`${copy.sleepMark}Page`))) break;
-    await sleep(500);
+    await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
   }
 });
 
