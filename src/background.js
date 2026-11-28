@@ -500,11 +500,12 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   return true; // The reply is asynchronous.
 });
 
-// Lets the browser tests run the minute check at once, put the current tab to sleep, and keep a
-// tab playing as the popup does.
+// Lets the browser tests run the minute check at once, put the current tab to sleep, keep a tab
+// playing as the popup does, and read the last player start.
 globalThis.trickleTabs = {
   sweep: async () => { await ready; await sweep(); },
   sleepThisTab: async () => { await ready; return sleepThisTab(); },
   keepPlaying: async (tabId, keep) => { await ready; return handlers[MESSAGES.keepPlaying]({ tabId, keep }); },
+  lastStart: () => (lastStart ? { ...lastStart } : null),
 };
 
