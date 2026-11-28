@@ -1,0 +1,44 @@
+# Changelog
+
+Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [0.2.0] - 2026-11-29
+
+First release on GitHub Releases, after the repository became public.
+
+### Added
+
+- One player at a time on each site: when you start a player with sound, the other players of the
+  same site pause. A setting turns it off, and "Keep this tab playing" exempts one tab.
+- A crescent moon before the title of a tab Trickle Tabs put to sleep.
+- Popup tools for the tabs of a window: copy them as a Markdown list, find and close duplicate
+  tabs, and save the tabs you check as bookmarks.
+- A redesigned popup and settings page, with a side navigation and an About section.
+- A second click before putting the current tab to sleep.
+- A privacy policy page, <https://trickletabs.martonpaulo.com/privacy/>.
+- `make package`, which builds `dist/trickle-tabs-<version>.zip`.
+
+### Changed
+
+- Memory counts as low below 10% free, not 20%.
+- The extension is documented for Brave on macOS, Windows and Linux. Only macOS is tested.
+
+### Fixed
+
+- A tab stays awake while its video plays through a quiet passage.
+- Trickle Tabs stays out of call pages on Meet, Zoom, Teams and Discord, and never pauses their sound.
+- The popup refreshes its memory row while it stays open.
+
+## [0.1.0] - 2026-10-01
+
+### Added
+
+- Background tabs wait in a queue and load only their title and icon, two at a time.
+- Tabs you stop using go to sleep, sooner when the computer is low on memory.
+- Pinned tabs, tabs playing sound, tabs with unsent text, notifying sites, and chat and mail sites
+  stay awake.
+
+[0.2.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.2.0
+[0.1.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.1.0

@@ -1,4 +1,4 @@
-.PHONY: validate check test
+.PHONY: validate check test package
 
 ## validate: run every check (static checks, then the browser test)
 validate: check test
@@ -20,3 +20,10 @@ check:
 ## test: browser test in a headless Brave; skipped when no Chromium browser is installed
 test:
 	node --test --test-concurrency=1 'tests/e2e/*.test.mjs'
+
+## package: zip the contents of src/ (manifest at the archive root) into dist/trickle-tabs-<version>.zip
+package:
+	version=$$(node -p "require('./src/manifest.json').version") && \
+	mkdir -p dist && rm -f "dist/trickle-tabs-$$version.zip" && \
+	(cd src && zip -r -X -q "../dist/trickle-tabs-$$version.zip" . -x '*.DS_Store') && \
+	echo "dist/trickle-tabs-$$version.zip"
