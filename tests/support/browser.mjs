@@ -14,7 +14,7 @@ const CANDIDATES = [
 
 export const browserPath = CANDIDATES.find((path) => existsSync(path));
 
-export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = [], profile: reuseProfile }) {
+export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = [], profile: reuseProfile, exitLimitMs = 5000 }) {
   const profile = reuseProfile ?? mkdtempSync(join(tmpdir(), 'trickle-tabs-profile-'));
   const child = spawn(browserPath, [
     '--headless=new',
@@ -26,10 +26,14 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
       `--load-extension=${extensionDir}`,
       // Chromium 137+ ignores --load-extension unless this feature is disabled.
       '--disable-features=DisableLoadExtensionCommandLineSwitch',
+      // Chromium starts its own component extensions (such as Gemini in Chrome) with service workers
+      // a test would attach to first; Brave has none, so this changes nothing there (#20).
+      '--disable-component-extensions-with-background-pages',
     ] : []),
     ...extraArgs,
     ...(startUrl ? [startUrl] : []),
   ], { stdio: 'ignore' });
+  const exited = new Promise((resolve) => child.once('exit', resolve));
 
   let info;
   for (let i = 0; i < 40 && !info; i++) {
@@ -55,17 +59,19 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
     ws.send(JSON.stringify({ id, method, params, sessionId }));
   });
 
-  async function attach(predicate) {
-    for (let i = 0; i < 20; i++) {
+  // timeoutMs bounds the wait for the target; a test on a busy machine passes its measured limit (#20).
+  async function attach(predicate, { timeoutMs = 5000 } = {}) {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
       const { result } = await send('Target.getTargets');
       const target = result.targetInfos.find(predicate);
       if (target) {
         const { result: attached } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
         return attached.sessionId;
       }
+      if (Date.now() >= deadline) throw new Error('Target not found.');
       await sleep(250);  // timing-independent: the poll interval of a bounded wait for the target
     }
-    throw new Error('Target not found.');
   }
 
   // userGesture runs the code as if the person had just clicked, as a real play button press does.
@@ -79,7 +85,8 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
   async function close({ keepProfile = false } = {}) {
     await send('Browser.close').catch(() => {});
     ws.close();
-    await sleep(1000);  // timing-dependent (#20): gives the browser a moment to exit before the kill
+    // The browser exits by itself after Browser.close; kill it only when it has not within the limit.
+    await Promise.race([exited, sleep(exitLimitMs, undefined, { ref: false })]);  // timing-independent: the bound of a wait for the browser to exit
     child.kill();
     if (!keepProfile && !reuseProfile) rmSync(profile, { recursive: true, force: true });
   }

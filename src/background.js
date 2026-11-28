@@ -255,7 +255,7 @@ async function markAwakeSites() {
   const tabs = await chrome.tabs.query({});
   const withFacts = await loadFacts(tabs);
   for (const tab of tabs.map(withFacts)) {
-    const awake = isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || tab.notifies);
+    const awake = isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || isCallSite(tab.url) || tab.notifies);
     try {
       if (awake && tab.autoDiscardable !== false) {
         await chrome.tabs.update(tab.id, { autoDiscardable: false });
@@ -318,7 +318,8 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   const url = tab.pendingUrl || tab.url;
   // A site that stays awake, such as a chat, loads at once even in the background. The check
   // must not wait: the tab makes its first request as soon as it is created.
-  if (isWebUrl(url)) return keepsAwake(url, settings) || knownToNotify(url) ? undefined : hold(tab.id, url);
+  // A call never loads as a preview: its own scripts could open the camera (#18).
+  if (isWebUrl(url)) return keepsAwake(url, settings) || isCallSite(url) || knownToNotify(url) ? undefined : hold(tab.id, url);
   if (!url) {
     state.fresh.push(tab.id);
     await save();
@@ -332,7 +333,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (!url) return;
     forget(tabId);
     await save();
-    if (!isWebUrl(url) || tab.active || (await staysAwake(url))) return;
+    if (!enabled || !isWebUrl(url) || tab.active || isCallSite(url) || (await staysAwake(url))) return;
     // The tab already started loading, so preview it now when there is room.
     if (Object.keys(state.previewing).length < MAX_PARALLEL) return startPreview(tabId, url, { navigate: false });
     return hold(tabId, url);
@@ -500,11 +501,12 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   return true; // The reply is asynchronous.
 });
 
-// Lets the browser tests run the minute check at once, put the current tab to sleep, and keep a
-// tab playing as the popup does.
+// Lets the browser tests run the minute check at once, put the current tab to sleep, keep a tab
+// playing as the popup does, and read the last player start.
 globalThis.trickleTabs = {
   sweep: async () => { await ready; await sweep(); },
   sleepThisTab: async () => { await ready; return sleepThisTab(); },
   keepPlaying: async (tabId, keep) => { await ready; return handlers[MESSAGES.keepPlaying]({ tabId, keep }); },
+  lastStart: () => (lastStart ? { ...lastStart } : null),
 };
 

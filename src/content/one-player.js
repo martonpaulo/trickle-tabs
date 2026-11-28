@@ -1,7 +1,8 @@
 // Tells Trickle Tabs when a player in this page starts to play with sound, and pauses the players
 // here when the person starts a player of the same site somewhere else. A player that starts on its
 // own pauses itself when another player of the site already plays. Trickle Tabs decides whether the
-// setting is on and which pages are of the same site.
+// setting is on and which pages are of the same site. It never runs in a call page: the manifest
+// leaves call sites out.
 (() => {
   // A random name for this frame, so the frame where the new player plays keeps that player.
   const frame = crypto.randomUUID();
@@ -10,8 +11,6 @@
   // that just became audible, not every step of the volume slider.
   const heard = new WeakSet();
 
-  // A call is never paused, by this page's own players or by the site's other tabs.
-  const inCall = CALL_SITES.some((site) => location.hostname === site || location.hostname.endsWith(`.${site}`));
   const isMedia = (element) => element instanceof HTMLMediaElement;
   // A muted player, such as a preview that starts when the pointer is over a thumbnail, pauses nothing.
   const audible = (media) => !media.paused && !media.muted && media.volume > 0;
@@ -35,7 +34,6 @@
   // started on its own, as a video that plays when the page opens or the next video in a list.
   function started(media) {
     const byUser = navigator.userActivation?.isActive ?? true;
-    if (inCall) return;
     if (!byUser && [...document.querySelectorAll('audio, video')].some((other) => other !== media && audible(other))) {
       media.pause();
       return;
@@ -80,7 +78,7 @@
   });
 
   chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type !== globalThis.MESSAGES.pauseMedia || inCall) return;
+    if (message?.type !== globalThis.MESSAGES.pauseMedia) return;
     for (const media of document.querySelectorAll('audio, video')) {
       if (message.frame === frame && media === playing) continue;
       if (audible(media)) media.pause();

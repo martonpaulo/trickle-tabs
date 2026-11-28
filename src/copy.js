@@ -21,6 +21,7 @@ export const copy = {
     'unsaved text': 'This tab has text you have not sent, so it stays awake.',
     'sends notifications': 'This site can send you notifications, so it stays awake.',
     'playing sound': 'This tab is playing sound, so it stays awake.',
+    call: 'This tab is a call, so it stays awake.',
     pinned: 'This tab is pinned, so it stays awake.',
     'marked to stay awake': 'Brave keeps this tab awake.',
     'in split view': 'This tab is in split view, so it stays awake.',
