@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "id": "leo",
+      "repo": "https://github.com/brave/leo",
+      "ref": "refs/heads/main",
+      "commit": "53850d6d6b12ea0e675dba71c8460f51b22bf90a",
+      "upstreamPaths": ["src/tokens"],
+      "localPaths": ["src/vendor/leo/variables.css"],
+      "patches": null,
+      "licence": "MPL-2.0"
+    }
+  ]
+}
