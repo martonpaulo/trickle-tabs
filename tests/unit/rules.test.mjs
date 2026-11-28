@@ -68,6 +68,9 @@ test('tabs that must stay awake give their reason', () => {
   assert.equal(reasonToStayAwake(tab({ status: 'loading' }), settings), 'loading');
   assert.equal(reasonToStayAwake(tab({ url: 'brave://settings' }), settings), 'not a web page');
   assert.equal(reasonToStayAwake(tab({ url: 'https://discord.com/app' }), settings), 'site kept awake');
+  // A call site stays awake even off the keep-awake list (#18).
+  assert.equal(reasonToStayAwake(tab({ url: 'https://meet.google.com/abc-defg-hij' }), { ...settings, keepAwake: [] }), 'call');
+  assert.equal(reasonToStayAwake(tab({ url: 'https://us02web.zoom.us/j/1' }), { ...settings, keepAwake: [] }), 'call');
   assert.equal(reasonToStayAwake(tab({ autoDiscardable: false }), settings), 'marked to stay awake');
   assert.equal(reasonToStayAwake(tab({ splitViewId: 4 }), settings), 'in split view');
   assert.equal(reasonToStayAwake(tab({ discarded: true }), settings), 'already asleep');

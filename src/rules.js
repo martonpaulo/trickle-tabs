@@ -117,6 +117,8 @@ export function reasonToStayAwake(tab, settings) {
   if (tab.status !== 'complete') return 'loading';
   if (!isWebUrl(tab.url)) return 'not a web page';
   if (keepsAwake(tab.url, settings)) return 'site kept awake';
+  // A call tab stays awake even when the owner took its site off the keep-awake list (#18).
+  if (isCallSite(tab.url)) return 'call';
   // Another extension or the owner asked the browser never to discard this tab.
   if (tab.autoDiscardable === false) return 'marked to stay awake';
   // Brave split view shows two tabs at the same time; the second one is visible.
