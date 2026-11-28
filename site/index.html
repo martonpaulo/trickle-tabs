@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Trickle Tabs · Brave tab loader for many tabs</title>
-  <meta name="description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS.">
+  <meta name="description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For Brave on macOS, Windows and Linux.">
   <link rel="canonical" href="https://trickletabs.martonpaulo.com/">
   <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Trickle Tabs">
   <meta property="og:title" content="Trickle Tabs · Brave tab loader for many tabs">
-  <meta property="og:description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS.">
+  <meta property="og:description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For Brave on macOS, Windows and Linux.">
   <meta property="og:url" content="https://trickletabs.martonpaulo.com/">
   <meta property="og:image" content="https://trickletabs.martonpaulo.com/social-card.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="The Trickle Tabs popup showing 48 sleeping tabs, 6 open tabs and 62% of memory free.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Trickle Tabs · Brave tab loader for many tabs">
-  <meta name="twitter:description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS.">
+  <meta name="twitter:description" content="Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For Brave on macOS, Windows and Linux.">
   <meta name="twitter:image" content="https://trickletabs.martonpaulo.com/social-card.jpg">
   <meta name="twitter:image:alt" content="The Trickle Tabs popup showing 48 sleeping tabs, 6 open tabs and 62% of memory free.">
   <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
@@ -39,10 +39,10 @@
     "@type": "SoftwareApplication",
     "name": "Trickle Tabs",
     "applicationCategory": "BrowserApplication",
-    "operatingSystem": "macOS, Brave 1.96 or later",
+    "operatingSystem": "macOS, Windows, Linux (Brave 1.96 or later)",
     "url": "https://trickletabs.martonpaulo.com/",
     "image": "https://trickletabs.martonpaulo.com/social-card.jpg",
-    "description": "Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS.",
+    "description": "Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For Brave on macOS, Windows and Linux.",
     "license": "https://opensource.org/license/mit",
     "author": {
       "@type": "Person",
@@ -84,8 +84,8 @@
         <img class="hero-icon" src="/assets/icon.png" width="128" height="128" alt="Trickle Tabs icon, an amber crescent moon">
         <p class="eyebrow">A tab extension for Brave</p>
         <h1 id="hero-title">Many tabs, and Brave stays fast.</h1>
-        <p class="hero-summary">Background tabs show their title and icon, but load only when you open them. Free, MIT licensed, with no network requests of its own. For Brave 1.96 or later on macOS.</p>
-        <p class="hero-stats"><span class="pill">Not published: there is no download yet</span></p>
+        <p class="hero-summary">Background tabs show their title and icon, but load only when you open them. Free, MIT licensed, with no network requests of its own. For Brave 1.96 or later on macOS, Windows and Linux.</p>
+        <p class="hero-stats"><a class="button primary" target="_blank" rel="noopener" href="https://github.com/martonpaulo/trickle-tabs/releases/latest">Download from GitHub</a></p>
       </div>
     </section>
 
@@ -162,14 +162,14 @@
       <p class="eyebrow">Limitations</p>
       <h2 id="limitations-title">What to know first.</h2>
       <p>A waiting tab loads its page twice in total: once for its title and icon, and once when you open it. A single-use link, such as a password reset link, can expire in between. Open such a link in the current tab.</p>
-      <p>Typed text is protected only in tabs opened or reloaded after Trickle Tabs was installed or updated. Only Brave on macOS is supported.</p>
+      <p>Typed text is protected only in tabs opened or reloaded after Trickle Tabs was installed or updated. Only Brave is supported, and it is tested only on macOS.</p>
     </section>
 
     <section class="download section reveal" id="availability" aria-labelledby="availability-title">
       <img src="/assets/icon.png" alt="" width="96" height="96" loading="lazy">
       <p class="eyebrow">Availability</p>
-      <h2 id="availability-title">Not published.</h2>
-      <p>Trickle Tabs is a personal tool, loaded in Brave as an unpacked extension. It is not in an extension store, and there is no public download.</p>
+      <h2 id="availability-title">Download from GitHub.</h2>
+      <p>Trickle Tabs is not in an extension store. Download <code>trickle-tabs-&lt;version&gt;.zip</code> from the <a target="_blank" href="https://github.com/martonpaulo/trickle-tabs/releases/latest" rel="noopener">latest release</a> and extract it. Open <code>brave://extensions</code>, turn on Developer mode, select Load unpacked and choose the extracted folder. The source code and the install steps are in the <a target="_blank" href="https://github.com/martonpaulo/trickle-tabs" rel="noopener">repository</a>.</p>
     </section>
   </main>
 

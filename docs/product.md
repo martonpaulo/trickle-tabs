@@ -18,8 +18,9 @@ show their title and icon, but load their content only when you open them.
 
 ## Who it is for
 
-A person on a slow or low-memory computer, such as a Mac with 8 GB of memory, who opens dozens of
-links at once in background tabs, or who keeps many tabs open across browser restarts.
+Anyone using Brave on a slow or low-memory computer, such as a Mac with 8 GB of memory, who opens
+dozens of links at once in background tabs, or who keeps many tabs open across browser restarts
+(Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)).
 
 ## The job
 
@@ -81,8 +82,6 @@ moment the tabs open.
   it or works with it instead of rebuilding it. Brave's Memory Saver is the example. Saving tabs
   as bookmarks is an exception the owner chose: Brave saves all tabs of a window, or tabs selected
   in the tab strip, but cannot choose tabs from a list with their folder in one place (Decided on [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)).
-- **Go to an extension store.** It is a personal tool, loaded as an unpacked extension. A store adds
-  review, fees and a public support duty for no benefit to its one user.
 - **Support Firefox or Safari.** Their tab APIs are different, and Brave is the browser in use.
 
 ## How you know it worked
@@ -93,9 +92,15 @@ title and icon, and each tab loads when you open it. The browser test in
 
 ## Constraints
 
-- **The stack is macOS and the owner's Brave only**: Brave 1.96.60 (Chromium 154) today. No other
-  browser or operating system is a target, and behavior is verified on that exact version (owner
-  decision, 2026-10-01).
+- **The stack is Brave on macOS, Windows and Linux**: Brave 1.96 (Chromium 154) or later. No other
+  browser is a target. The extension uses only cross-platform extension APIs, but its behavior is
+  verified only on one Brave, 1.96.60 on macOS; Windows and Linux are untested, and a report from
+  them is welcome (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing
+  the macOS-only rule of 2026-10-01).
+- **Distribution is a GitHub Release.** Each version ships as `trickle-tabs-<version>.zip` on the
+  repository's Releases page, loaded with **Load unpacked** from the extracted folder. There is no
+  extension store: the owner will not pay the Chrome Web Store developer fee (Decided on
+  [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)).
 - Uses native Brave features first, as the owner asked. What Brave 1.96.60 offers natively is in
   [`docs/research/2026-10-brave-tab-loading.md`](research/2026-10-brave-tab-loading.md).
 - No dependencies to install, so the extension folder loads as it is.
@@ -115,5 +120,7 @@ title and icon, and each tab loads when you open it. The browser test in
 | Settings page in sections with a side navigation | [What it does](#what-it-does) (Decided on [#3](https://github.com/martonpaulo/trickle-tabs/issues/3)) |
 | Popup tools for the tabs of a window: copy as Markdown, close duplicates, save as bookmarks | [What it does](#what-it-does) (Decided on [#10](https://github.com/martonpaulo/trickle-tabs/issues/10), [#11](https://github.com/martonpaulo/trickle-tabs/issues/11), [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)) |
 | Bookmarking chosen tabs is an exception to "Duplicate a native Brave feature" | [What it will never do](#what-it-will-never-do) (Decided on [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)) |
-| Public page at trickletabs.martonpaulo.com, with no download while the extension is not published | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16)) |
-| Local unpacked extension only; macOS and the owner's Brave only | `AGENTS.md`, Project identity (owner decision, 2026-10-01) |
+| Public page at trickletabs.martonpaulo.com; it links to the latest GitHub Release for the download | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16), changed by [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
+| Public repository, for anyone using Brave on a slow or low-memory computer | `AGENTS.md`, Project identity; [Who it is for](#who-it-is-for) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
+| Brave on macOS, Windows and Linux; verified only on macOS, and the gap is written down | [Constraints](#constraints) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the macOS-only rule of 2026-10-01) |
+| No extension store; a GitHub Release with a zip is the one channel | [Constraints](#constraints) (Decided on [#8](https://github.com/martonpaulo/trickle-tabs/issues/8), replacing "Go to an extension store" of 2026-10-01) |

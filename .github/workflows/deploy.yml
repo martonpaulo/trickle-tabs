@@ -22,7 +22,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push')
-    runs-on: [self-hosted, ci-runner]  # martonpaulo/skill-deck#1008: the Hetzner runner, no Actions minutes
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       deployments: read
@@ -30,8 +30,6 @@ jobs:
       publish: ${{ steps.check.outputs.publish }}
       sha: ${{ steps.check.outputs.sha }}
     steps:
-      - name: Check the runner's disk and memory
-        run: ci-runner-health
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -78,14 +76,12 @@ jobs:
   build:
     needs: scope
     if: needs.scope.outputs.publish == 'true'
-    runs-on: [self-hosted, ci-runner]
-    # configure-pages reads the Pages settings, which a private repository needs `pages: read` for.
+    runs-on: ubuntu-latest
+    # configure-pages reads the Pages settings, which needs `pages: read`.
     permissions:
       contents: read
       pages: read
     steps:
-      - name: Check the runner's disk and memory
-        run: ci-runner-health
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.scope.outputs.sha }}
@@ -117,7 +113,7 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
-    runs-on: [self-hosted, ci-runner]
+    runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

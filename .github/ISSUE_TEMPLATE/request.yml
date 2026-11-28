@@ -1,0 +1,11 @@
+name: Request
+description: Suggest a change or a new capability.
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The situation and what is hard today. Read the product definition first, in docs/product.md, which lists what Trickle Tabs will never do.
+    validations:
+      required: true

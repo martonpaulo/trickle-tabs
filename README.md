@@ -7,7 +7,7 @@ Keeps Brave fast when you open many tabs: background tabs show their title and i
 [![License](https://img.shields.io/badge/license-MIT-0a66c8?style=flat&labelColor=30363d)](LICENSE)
 
 [![Validate](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml)
-[![Brave 1.96 on macOS](https://img.shields.io/badge/Brave-1.96%20on%20macOS-0a66c8?style=flat&labelColor=30363d)](https://brave.com/latest/)
+[![Brave 1.96 or later on macOS, Windows and Linux](https://img.shields.io/badge/Brave-1.96%2B%20on%20macOS%2C%20Windows%20and%20Linux-0a66c8?style=flat&labelColor=30363d)](https://brave.com/latest/)
 
 </div>
 
@@ -35,18 +35,24 @@ Trickle Tabs, your tabs keep working.
 
 ## Requirements
 
-Brave 1.96 or later on macOS. Other browsers and systems are not supported.
+Brave 1.96 or later on macOS, Windows or Linux. Other browsers are not supported. The extension is tested only on Brave on macOS; Windows and Linux should work, because it uses only cross-platform extension APIs, but nobody has checked them yet. [Open an issue](https://github.com/martonpaulo/trickle-tabs/issues/new/choose) to tell us how it went.
 
 ## Install
 
-1. Download this repository, or clone it with `git clone https://github.com/martonpaulo/trickle-tabs`.
+1. Download `trickle-tabs-<version>.zip` from the [latest release](https://github.com/martonpaulo/trickle-tabs/releases/latest) and extract it. Keep the extracted folder: Brave reads the extension from it.
 2. Open `brave://extensions` and turn on **Developer mode**.
-3. Select **Load unpacked** and choose the `src` folder of the repository.
+3. Select **Load unpacked** and choose the extracted folder.
+
+To update, extract the newer zip over the same folder (or into a new one), then select the reload
+button of Trickle Tabs in `brave://extensions`. The extension is not in an extension store, so
+Brave does not update it by itself.
+
+To run the code from the repository instead, clone it and choose its `src` folder in step 3.
 
 ## Use it
 
-Open links in the background as usual: <kbd>Cmd</kbd>+click, a middle click, or **Open all
-bookmarks**. The tabs appear with their title and icon. Open a tab to load its page.
+Open links in the background as usual: <kbd>Cmd</kbd>+click (<kbd>Ctrl</kbd>+click on Windows
+and Linux), a middle click, or **Open all bookmarks**. The tabs appear with their title and icon. Open a tab to load its page.
 
 Select the Trickle Tabs icon in the toolbar to see how many tabs sleep and how much memory is free.
 From there:
@@ -88,7 +94,7 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 | Background tabs still load at the same time | Open `brave://extensions` and check that Trickle Tabs is on and shows no error. |
 | A tab shows no title for a while | It is waiting in the queue; with many tabs, the last ones wait about a minute. Open it to load it now. |
 | A tab shows its address instead of its title | The page did not send a title within 6 seconds. Open the tab once; it keeps the title after that. |
-| The extension disappeared after you moved the folder | Select **Load unpacked** again and choose the new `src` folder. |
+| The extension disappeared after you moved the folder | Select **Load unpacked** again and choose the new folder. |
 
 ## Privacy
 
@@ -118,7 +124,7 @@ tabs.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
 - A sleeping tab loads again when you open it. Typed text is protected only in tabs opened or
   reloaded after Trickle Tabs was installed or updated.
-- Only Brave on macOS is supported.
+- Only Brave is supported. It is tested only on macOS.
 
 ## Uninstall
 
@@ -127,7 +133,8 @@ Open `brave://extensions` and select **Remove** under Trickle Tabs. Your tabs st
 ## For developers
 
 Commands and the browser test are in [`CONTRIBUTING.md`](CONTRIBUTING.md). The product definition is
-in [`docs/product.md`](docs/product.md).
+in [`docs/product.md`](docs/product.md). To report a security problem, read [`SECURITY.md`](SECURITY.md).
+Version history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License and credits
 

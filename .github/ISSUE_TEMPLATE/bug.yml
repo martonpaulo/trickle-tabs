@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as the README says.
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Trickle Tabs version
+      description: Shown on the About section of the settings page.
+    validations:
+      required: true
+  - type: input
+    id: brave
+    attributes:
+      label: Brave version and system
+      description: For example, Brave 1.96 on Windows 11. Only macOS is tested, so a report from Windows or Linux helps.
+    validations:
+      required: true

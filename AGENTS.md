@@ -8,9 +8,9 @@
 - Slug: `trickle-tabs`
 - Identifier name: `trickletabs`
 - Benefit-first description: Keeps Brave fast when you open many tabs: background tabs show their title and icon, but load only when you open them.
-- Repository: `martonpaulo/trickle-tabs` (private)
-- Public identifiers: extension name `Trickle Tabs` in `src/manifest.json`; storage keys prefixed `trickle-tabs.`. No store listing, so no store ID; Brave derives the unpacked extension ID from the folder path.
-- Landing page: <https://trickletabs.martonpaulo.com/> (custom domain in `site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main`. The repository stays private, so the page states only what it shows and links nowhere into the repository; while there is no distribution channel it says the extension is not published and has no download button (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16)). Its pages are written by hand in the frame of the shared site library (`styles/main.css` and `scripts/main.js` copied unchanged from Workbench), because the library's hero always prints a download button.
+- Repository: `martonpaulo/trickle-tabs` (public since 2026-11-29, Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6); the history was rewritten first, [#5](https://github.com/martonpaulo/trickle-tabs/issues/5))
+- Public identifiers: extension name `Trickle Tabs` in `src/manifest.json`; storage keys prefixed `trickle-tabs.`. No store listing (no Chrome Web Store, owner decision on [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)), so no store ID; Brave derives the extension ID from the folder path.
+- Landing page: <https://trickletabs.martonpaulo.com/> (custom domain in `site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main`. The page links to the latest GitHub Release for the download (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the no-download rule of [#16](https://github.com/martonpaulo/trickle-tabs/issues/16)). Its pages are written by hand in the frame of the shared site library (`styles/main.css` and `scripts/main.js` copied unchanged from Workbench), because the library's hero always prints a download button.
 - License: `MIT`
 - Copyright: 2026 Marton Paulo
 - Development language: English.
@@ -19,13 +19,13 @@
 - Commit policy: automatic. Commit each completed change after `make validate` passes, one Conventional Commit per concern (owner request, 2026-10-01).
 - Push policy: automatic. Push to `origin main` after each commit (owner request, 2026-10-01). A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
-- Product versioning: SemVer in the `version` field of `src/manifest.json`, starting at `0.1.0`. It changes only when the owner explicitly asks for a release, through `bench-release`; an ordinary commit never changes it. Each release is an annotated tag `v<version>` on `main`, pushed with its commit; there is no CHANGELOG and no GitHub Release while the repository is private and has no distribution channel (decided 2026-10-01, release 0.1.0).
+- Product versioning: SemVer in the `version` field of `src/manifest.json`. It changes only when the owner explicitly asks for a release, through `bench-release`; an ordinary commit never changes it. Each release is an annotated tag `v<version>` on `main`, pushed with its commit, with an entry in `CHANGELOG.md` and a GitHub Release that carries the package built by `make package` (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6) and [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)). Releases: 0.1.0 (2026-10-01), 0.2.0 (2026-11-29).
 - Merge policy: merge commits only, every commit of the branch preserved. Never squash.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`, never the pull request's.
 - Delete branches after merge: enabled
 - Default-branch protection: none, because every change goes directly to `main`.
-- Secret scanning and push protection: unavailable for this private repository on the current GitHub plan (`security_and_analysis` reads `null`); the publishing gate in `bench-github-publishing` still applies.
-- Release, signing, and secret-storage policy: Not applicable. There is no distribution channel: the owner loads `src/` in Brave as an unpacked extension. No signing and no secrets.
+- Secret scanning and push protection: on, as the repository is public (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)); the publishing gate in `bench-github-publishing` still applies.
+- Release, signing, and secret-storage policy: the only distribution channel is a GitHub Release with `trickle-tabs-<version>.zip`, installed with Brave's **Load unpacked** from the extracted folder. No Chrome Web Store, no signing, no secrets. Workflows run on GitHub-hosted runners (`ubuntu-latest`), because a public repository never uses the self-hosted runner.
 - Skills baseline revision: `1cee2363dbecf197f915595bded3021b732cb8a8`
 - Skills baseline applied: `2026-10-01`
 
