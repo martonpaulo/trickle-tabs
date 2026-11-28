@@ -5,6 +5,7 @@
       "repo": "https://github.com/brave/leo",
       "ref": "refs/heads/main",
       "commit": "53850d6d6b12ea0e675dba71c8460f51b22bf90a",
+      "reviewed": "80f51371d6d7d9e0bde3b05e6d233a5a90b8c234",
       "upstreamPaths": ["src/tokens"],
       "localPaths": ["src/vendor/leo/variables.css"],
       "patches": null,
