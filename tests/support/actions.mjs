@@ -17,8 +17,9 @@ export const tabQuery = 'chrome.tabs.query({}).then((ts) => ts.sort((a, b) => a.
 
 // True once the popup can take a click. popup.js renders with a top-level await and only then adds
 // its listeners, so a button in the HTML exists before it works; the settings button's label is the
-// last thing the first render writes, and the listeners follow it in the same task.
-export const popupReady = "location.protocol === 'chrome-extension:' && document.getElementById('settings')?.textContent !== ''";
+// last thing the first render writes, and the listeners follow it in the same task. While the page
+// is still parsing, the button does not exist yet: that counts as not ready, never as a label.
+export const popupReady = "location.protocol === 'chrome-extension:' && (document.getElementById('settings')?.textContent ?? '') !== ''";
 
 // Writes the settings as the settings page does, and returns once the worker applies them. The
 // worker reads them in its storage listener, after its own start, so the write's reply can come
