@@ -4,6 +4,13 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A player you started no longer pauses itself when it resumes after a stall while another tab
+  of the same site has just stopped playing.
+
 ## [0.2.0] - 2026-11-29
 
 First release on GitHub Releases, after the repository became public.

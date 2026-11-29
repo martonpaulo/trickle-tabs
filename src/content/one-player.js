@@ -10,6 +10,10 @@
   // Players heard last time one of their events arrived, so a volume change reports only a player
   // that just became audible, not every step of the volume slider.
   const heard = new WeakSet();
+  // Players the person started that have played on since: a stall that resumes ("waiting", then
+  // "playing" again) comes after the click has expired, and is still the person's start. A pause
+  // or a new source ("emptied", as YouTube's next video) ends it.
+  const startedByPerson = new WeakSet();
 
   const isMedia = (element) => element instanceof HTMLMediaElement;
   // A muted player, such as a preview that starts when the pointer is over a thumbnail, pauses nothing.
@@ -33,7 +37,9 @@
   // A click or a key press in the last seconds means the person started the player; otherwise it
   // started on its own, as a video that plays when the page opens or the next video in a list.
   function started(media) {
-    const byUser = navigator.userActivation?.isActive ?? true;
+    const byUser = (navigator.userActivation?.isActive ?? true) || startedByPerson.has(media);
+    if (byUser) startedByPerson.add(media);
+    else startedByPerson.delete(media);
     if (!byUser && [...document.querySelectorAll('audio, video')].some((other) => other !== media && audible(other))) {
       media.pause();
       return;
@@ -59,6 +65,9 @@
   // A player that played muted and is turned up counts as starting now.
   addEventListener('volumechange', changed, true);
   addEventListener('pause', changed, true);
+  const forget = (event) => startedByPerson.delete(event.target);
+  addEventListener('pause', forget, true);
+  addEventListener('emptied', forget, true);
 
   // A player already playing when the script arrives, as in a page open before the extension loaded.
   addEventListener('DOMContentLoaded', () => {
