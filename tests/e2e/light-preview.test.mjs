@@ -33,7 +33,8 @@ before(async () => {
   await patience.until(async () => {
     const background = (await tabs()).filter((t) => t.index > 0);
     return background.length === PAGES && background.every((t) => t.discarded && t.icon);
-  }, 'every background tab to sleep with its icon');
+    // the queue loads two tabs at a time: keep the 30 s bound the fixed loop had before #23
+  }, 'every background tab to sleep with its icon', { minLimitMs: 30_000 });
 });
 
 after(async () => {
@@ -51,7 +52,8 @@ test('a page whose title a script sets gets its title from a second preview with
   await patience.until(async () => {
     const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
     return tab?.discarded && tab.title === `${copy.sleepMark}Scripted 7`;
-  }, 'the scripted page to sleep with its title');
+    // a second preview with its scripts: keep the 20 s bound the fixed loop had before #23
+  }, 'the scripted page to sleep with its title', { minLimitMs: 20_000 });
   const tab = (await tabs()).find((t) => t.url.endsWith('/scripted/7'));
   assert.equal(tab.title, `${copy.sleepMark}Scripted 7`);
   assert.equal(tab.discarded, true);

@@ -39,11 +39,12 @@ before(async () => {
       }, page);
     }
   }
-  // Wait until every background tab has its title and icon, within the measured limit.
+  // Wait until every background tab has its title and icon. The queue loads two tabs at a time, so
+  // the wait keeps at least the 40 s bound the fixed loop had before #23.
   await patience.until(async () => {
     const background = (await tabs()).filter((t) => !t.active);
     return background.length === PAGES && background.every((t) => t.discarded && t.icon);
-  }, 'every background tab to sleep with its icon');
+  }, 'every background tab to sleep with its icon', { minLimitMs: 40_000 });
 });
 
 after(async () => {
