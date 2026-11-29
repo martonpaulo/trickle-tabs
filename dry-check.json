@@ -34,9 +34,7 @@
    "scripts/skd/**",
    "src/vendor/**"
   ],
-  "counts": {
-   "tests": 3
-  }
+  "counts": {}
  },
  "documents": {
   "files": [

@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
-import { tabQuery } from '../support/actions.mjs';
+import { applySettings, tabQuery } from '../support/actions.mjs';
+import { createPatience } from '../support/patience.mjs';
 
 const extensionDir = process.env.EXTENSION_DIR ?? fileURLToPath(new URL('../../src/', import.meta.url));
 const skip = browserPath ? false : 'no Chromium browser found; set BROWSER_PATH';
@@ -19,8 +19,9 @@ const NEAR_SILENT = 0.0001;
 let site;
 let browser;
 let worker;
+const patience = createPatience();
 const run = (code) => browser.evaluate(worker, `(async () => { ${code}; return true; })()`);
-const setSettings = (fields) => run(`await chrome.storage.local.set({ 'trickle-tabs.settings': ${JSON.stringify({ ...QUIET, ...fields })} })`);
+const setSettings = (fields) => applySettings(browser, worker, patience, { ...QUIET, ...fields });
 const sweep = () => run('await globalThis.trickleTabs.sweep()');
 const tabs = () => browser.evaluate(worker, tabQuery.replace('icon: t.favIconUrl ?? ""', 'icon: t.favIconUrl ?? "", audible: t.audible'));
 const byPath = async (path) => (await tabs()).find((t) => t.url.endsWith(path));
@@ -28,9 +29,9 @@ const byPath = async (path) => (await tabs()).find((t) => t.url.endsWith(path));
 // Opens a player page as the person does, then starts its player in the page or in its frame.
 async function openPlaying(path, { volume = NEAR_SILENT, muted = false, play = true, frame = false } = {}) {
   await run(`await chrome.tabs.create({ url: '${site.origin}${path}', active: true })`);
-  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+  await patience.until(async () => (await byPath(path))?.status === 'complete', `${path} to finish loading`);
   if (!play) return;
-  const page = await browser.attach((t) => t.type === 'page' && t.url.endsWith(path));
+  const page = await browser.attach((t) => t.type === 'page' && t.url.endsWith(path), { timeoutMs: patience.budgets().limit });
   // A frame of the same site runs in the page's process, so it is reached through the page.
   const doc = frame ? 'document.querySelector("iframe").contentDocument' : 'document';
   await browser.evaluate(page, `(async () => { const m = ${doc}.getElementById('a'); m.volume = ${volume}; m.muted = ${muted}; await m.play(); return true; })()`, { userGesture: true });
@@ -39,11 +40,12 @@ async function openPlaying(path, { volume = NEAR_SILENT, muted = false, play = t
 before(async () => {
   if (skip) return;
   site = await startServer({ pages: 1 });
-  browser = await launch({
+  browser = await patience.measure(() => launch({
     extensionDir, startUrl: `${site.origin}/page/1`, port: 9375, extraArgs: ['--autoplay-policy=no-user-gesture-required'],
-  });
-  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
+  }));
+  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
+  // The worker's target is listed before its script has run and its extension API exists.
+  await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.storage && globalThis.trickleTabs)"), 'the extension worker to start');
   await setSettings({});
   await openPlaying('/player?quiet');
   await openPlaying('/embed', { frame: true });
@@ -51,8 +53,10 @@ before(async () => {
   await openPlaying('/player?paused', { play: false });
   // The person goes back to another tab; the players keep playing in the background.
   await run(`const [tab] = await chrome.tabs.query({ url: '${site.origin}/page/1' }); await chrome.tabs.update(tab.id, { active: true })`);
-  // The browser stops counting a tab as audible about two seconds after it hears nothing.
-  await sleep(4000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+  // The browser stops counting a tab as audible about two seconds after it hears nothing. The
+  // paused and muted players sleep only at a test's sweep.
+  await patience.until(async () => (await byPath('/player?quiet')).audible === false && (await byPath('/embed')).audible === false,
+    'the quiet players to go inaudible');
 });
 
 after(async () => {

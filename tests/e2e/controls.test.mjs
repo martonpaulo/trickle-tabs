@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
-import { tabQuery } from '../support/actions.mjs';
+import { popupReady, tabQuery } from '../support/actions.mjs';
+import { createPatience } from '../support/patience.mjs';
 
 const extensionDir = process.env.EXTENSION_DIR ?? fileURLToPath(new URL('../../src/', import.meta.url));
 const skip = browserPath ? false : 'no Chromium browser found; set BROWSER_PATH';
@@ -14,25 +14,30 @@ let site;
 let browser;
 let worker;
 let extensionId;
+const patience = createPatience();
 const tabs = () => browser.evaluate(worker, tabQuery);
 const settings = () => browser.evaluate(worker, "chrome.storage.local.get('trickle-tabs.settings').then((s) => s['trickle-tabs.settings'])");
 
 async function openPage(path) {
   const { result } = await browser.send('Target.createTarget', { url: `chrome-extension://${extensionId}/${path}` });
-  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  return (await browser.send('Target.attachToTarget', { targetId: result.targetId, flatten: true })).result.sessionId;
+  const session = (await browser.send('Target.attachToTarget', { targetId: result.targetId, flatten: true })).result.sessionId;
+  // A new target starts on about:blank, already complete: wait for the extension page itself.
+  const ready = path.startsWith('popup') ? popupReady : "location.protocol === 'chrome-extension:' && document.readyState === 'complete'";
+  await patience.until(() => browser.evaluate(session, ready), `${path} to be ready`);
+  return session;
 }
 
 before(async () => {
   if (skip) return;
   site = await startServer({ pages: 3 });
-  browser = await launch({ extensionDir, startUrl: `${site.origin}/`, port: 9338 });
-  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
+  browser = await patience.measure(() => launch({ extensionDir, startUrl: `${site.origin}/`, port: 9338 }));
+  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
+  // The worker's target is listed before its script has run and its extension API exists.
+  await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.storage && globalThis.trickleTabs)"), 'the extension worker to start');
   extensionId = await browser.evaluate(worker, 'chrome.runtime.id');
   for (const n of [1, 2]) {
     await browser.evaluate(worker, `chrome.tabs.create({ url: '${site.origin}/page/${n}', active: true }).then(() => true)`);
-    await sleep(2500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+    await patience.until(async () => (await tabs()).find((t) => t.url.endsWith(`/page/${n}`))?.status === 'complete', `page ${n} to finish loading`);
   }
 });
 
@@ -44,22 +49,30 @@ after(async () => {
 test('"Put other tabs to sleep now" puts every other web tab to sleep at once', { skip }, async () => {
   const popup = await openPage('popup.html');
   await browser.evaluate(popup, "document.getElementById('sleep-now').click(); true");
-  await sleep(1500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+  await patience.until(async () => {
+    const found = (await tabs()).filter((t) => t.url.startsWith(site.origin));
+    return found.length >= 3 && found.every((t) => t.discarded);
+  }, 'every web tab to sleep');
   const web = (await tabs()).filter((t) => t.url.startsWith(site.origin));
   assert.ok(web.length >= 3);
   assert.ok(web.every((t) => t.discarded), JSON.stringify(web.map((t) => [t.url, t.discarded])));
-  assert.match(await browser.evaluate(popup, "document.getElementById('result').textContent"), /tabs are now sleeping/);
+  // The popup writes its result after it renders again, a step after the tabs sleep.
+  const result = () => browser.evaluate(popup, "document.getElementById('result').textContent");
+  await patience.until(async () => /tabs are now sleeping/.test(await result()), 'the popup to say the tabs sleep');
+  assert.match(await result(), /tabs are now sleeping/);
 });
 
 test('turning the extension off in the popup is remembered', { skip }, async () => {
   const popup = await openPage('popup.html');
   await browser.evaluate(popup, "document.getElementById('enabled').click(); true");
-  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  assert.equal(await browser.evaluate(worker, "chrome.storage.local.get('trickle-tabs.enabled').then((s) => s['trickle-tabs.enabled'])"), false);
-  assert.equal(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
+  const enabled = () => browser.evaluate(worker, "chrome.storage.local.get('trickle-tabs.enabled').then((s) => s['trickle-tabs.enabled'])");
+  const badge = () => browser.evaluate(worker, 'chrome.action.getBadgeText({})');
+  await patience.until(async () => (await enabled()) === false && (await badge()) === 'off', 'the popup to turn the extension off');
+  assert.equal(await enabled(), false);
+  assert.equal(await badge(), 'off');
   await browser.evaluate(popup, "document.getElementById('enabled').click(); true");
-  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  assert.notEqual(await browser.evaluate(worker, 'chrome.action.getBadgeText({})'), 'off');
+  await patience.until(async () => (await badge()) !== 'off', 'the popup to turn the extension on');
+  assert.notEqual(await badge(), 'off');
 });
 
 test('a site added on the settings page is saved in its plain form', { skip }, async () => {
@@ -69,7 +82,7 @@ test('a site added on the settings page is saved in its plain form', { skip }, a
     document.getElementById('add-form').requestSubmit();
     return true;
   })()`);
-  await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+  await patience.until(async () => (await settings())?.keepAwake?.includes('support.example.org'), 'the settings page to save the site');
   assert.ok((await settings()).keepAwake.includes('support.example.org'));
 });
 
@@ -80,8 +93,9 @@ test('the settings page refuses text that is not a site', { skip }, async () => 
     document.getElementById('add-form').requestSubmit();
     return true;
   })()`);
-  await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  assert.match(await browser.evaluate(options, "document.getElementById('error').textContent"), /This is not a site address/);
+  const message = () => browser.evaluate(options, "document.getElementById('error').textContent");
+  await patience.until(async () => /This is not a site address/.test(await message()), 'the settings page to refuse the text');
+  assert.match(await message(), /This is not a site address/);
 });
 
 test('the settings page shows one section at a time, chosen from its side navigation', { skip }, async () => {
@@ -98,7 +112,7 @@ test('the settings page shows one section at a time, chosen from its side naviga
   assert.deepEqual(now.names, ['Sleep', 'Sound and video', 'Always awake', 'About']);
   assert.ok(now.label);
   await browser.evaluate(options, "document.getElementById('nav-player').click(); true");
-  await sleep(300);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
+  await patience.until(async () => (await state()).visible.join() === 'sound-and-video', 'the settings page to show the sound and video section');
   now = await state();
   assert.deepEqual(now.visible, ['sound-and-video']);
   assert.deepEqual(now.current, ['Sound and video']);

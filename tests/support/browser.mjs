@@ -88,7 +88,9 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
     // The browser exits by itself after Browser.close; kill it only when it has not within the limit.
     await Promise.race([exited, sleep(exitLimitMs, undefined, { ref: false })]);  // timing-independent: the bound of a wait for the browser to exit
     child.kill();
-    if (!keepProfile && !reuseProfile) rmSync(profile, { recursive: true, force: true });
+    // Helper processes of a killed browser can still write to the profile for a moment, and rmSync
+    // then fails with ENOTEMPTY, which left a test file's server open and hung the run (#23).
+    if (!keepProfile && !reuseProfile) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 
   return { send, attach, evaluate, close, profile, pid: child.pid };

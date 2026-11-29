@@ -14,3 +14,21 @@ export async function cmdClick(browser, page, ids) {
 
 // Every tab, in tab strip order.
 export const tabQuery = 'chrome.tabs.query({}).then((ts) => ts.sort((a, b) => a.index - b.index).map((t) => ({ id: t.id, index: t.index, active: t.active, discarded: t.discarded, status: t.status, title: t.title, url: t.url, icon: t.favIconUrl ?? "" })))';
+
+// True once the popup can take a click. popup.js renders with a top-level await and only then adds
+// its listeners, so a button in the HTML exists before it works; the settings button's label is the
+// last thing the first render writes, and the listeners follow it in the same task.
+export const popupReady = "location.protocol === 'chrome-extension:' && document.getElementById('settings')?.textContent !== ''";
+
+// Writes the settings as the settings page does, and returns once the worker applies them. The
+// worker reads them in its storage listener, after its own start, so the write's reply can come
+// first; a step that relies on the new settings waits for this.
+export async function applySettings(browser, worker, patience, settings) {
+  const json = JSON.stringify(settings);
+  await browser.evaluate(worker, `chrome.storage.local.set({ 'trickle-tabs.settings': ${json} }).then(() => true)`);
+  await patience.until(() => browser.evaluate(worker, `(() => {
+    const want = ${json};
+    const now = globalThis.trickleTabs.settings();
+    return Object.keys(want).every((key) => JSON.stringify(now[key]) === JSON.stringify(want[key]));
+  })()`), 'the extension worker to apply the new settings');
+}

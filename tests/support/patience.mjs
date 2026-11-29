@@ -40,9 +40,10 @@ export function createPatience() {
   }
 
   // Polls check() until it returns a truthy value, up to the measured limit; says what it waited
-  // for when the limit passes.
-  async function until(check, what) {
-    const { limit } = budgets();
+  // for when the limit passes. minLimitMs raises the limit for a wait the test itself makes slow,
+  // such as a server that delays every answer.
+  async function until(check, what, { minLimitMs = 0 } = {}) {
+    const limit = Math.max(budgets().limit, minLimitMs);
     const deadline = performance.now() + limit;
     for (;;) {
       const value = await check();

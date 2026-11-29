@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { copy } from '../../src/copy.js';
+import { createPatience } from '../support/patience.mjs';
 
 const PAGES = 8;
 const extensionDir = fileURLToPath(new URL('../../src/', import.meta.url));
@@ -15,6 +15,7 @@ let site;
 let browser;
 let page;
 let worker;
+const patience = createPatience();
 
 const tabs = () => browser.evaluate(worker,
   'chrome.tabs.query({}).then((ts) => ts.map((t) => ({ id: t.id, active: t.active, discarded: t.discarded, title: t.title, url: t.url, icon: t.favIconUrl ?? "" })))');
@@ -22,10 +23,12 @@ const tabs = () => browser.evaluate(worker,
 before(async () => {
   if (skip) return;
   site = await startServer({ pages: PAGES });
-  browser = await launch({ extensionDir, startUrl: `${site.origin}/` });
-  await sleep(2000);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin));
-  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'));
+  browser = await patience.measure(() => launch({ extensionDir, startUrl: `${site.origin}/` }));
+  page = await browser.attach((t) => t.type === 'page' && t.url.startsWith(site.origin), { timeoutMs: patience.budgets().limit });
+  worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
+  // The worker's target is listed before its script has run and its extension API exists.
+  await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.tabs)"), 'the extension worker to start');
+  await patience.until(() => browser.evaluate(page, "Boolean(document.getElementById('l1'))"), 'the start page to show its links');
 
   // Cmd+click every link, the way a person opens many background tabs at once.
   for (let i = 1; i <= PAGES; i++) {
@@ -36,12 +39,11 @@ before(async () => {
       }, page);
     }
   }
-  // Wait until every background tab has its title and icon, or give up after 40 seconds.
-  for (let i = 0; i < 80; i++) {
+  // Wait until every background tab has its title and icon, within the measured limit.
+  await patience.until(async () => {
     const background = (await tabs()).filter((t) => !t.active);
-    if (background.length === PAGES && background.every((t) => t.discarded && t.icon)) break;
-    await sleep(500);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  }
+    return background.length === PAGES && background.every((t) => t.discarded && t.icon);
+  }, 'every background tab to sleep with its icon');
 });
 
 after(async () => {
@@ -73,10 +75,8 @@ test('no more than two background tabs fetch their content at the same time', { 
 test('opening a background tab loads its page', { skip }, async () => {
   const target = (await tabs()).find((t) => t.url.endsWith('/page/3'));
   await browser.evaluate(worker, `chrome.tabs.update(${target.id}, { active: true }).then(() => true)`);
-  for (let i = 0; i < 20; i++) {
+  await patience.until(async () => {
     const tab = (await tabs()).find((t) => t.url.endsWith('/page/3'));
-    if (tab.active && !tab.discarded) return;
-    await sleep(250);  // timing-dependent (#20): a fixed wait, to become a wait on the condition
-  }
-  assert.fail('page 3 did not load after it was opened');
+    return tab?.active && !tab.discarded;
+  }, 'page 3 to load after it was opened');
 });

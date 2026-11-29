@@ -6,6 +6,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserPath, launch } from '../support/browser.mjs';
+import { applySettings } from '../support/actions.mjs';
 import { createPatience } from '../support/patience.mjs';
 import { startServer } from '../support/server.mjs';
 
@@ -23,7 +24,7 @@ const players = {};
 // to open on this machine, so a busy Mac gets a longer limit and a red run means a real fault (#20).
 const patience = createPatience();
 const run = (code) => browser.evaluate(worker, `(async () => { ${code}; return true; })()`);
-const setSettings = (fields) => run(`await chrome.storage.local.set({ 'trickle-tabs.settings': ${JSON.stringify({ ...AWAKE, ...fields })} })`);
+const setSettings = (fields) => applySettings(browser, worker, patience, { ...AWAKE, ...fields });
 
 // Opens a player page, and returns once its tab finished loading and its page can answer.
 const openPlayer = (name, origin) => patience.measure(async () => {
@@ -169,8 +170,6 @@ test('a tab kept playing is not paused, and does not pause others', { skip }, as
 });
 
 test('with the setting off, players of the same site play together', { skip }, async () => {
-  // The worker applies the new setting in a microtask of the storage event, which reaches it before
-  // the reply of the write that caused it, so the next command already sees it.
   await setSettings({ onePlayerPerSite: false });
   await pause('first');
   await play('first', 'a', { reported: false });
