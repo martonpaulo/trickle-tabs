@@ -316,6 +316,10 @@ a[href^="http"]::after {
   min-height: 1em;       /* gives it a height inside a flex button; inline text ignores it */
   background: currentColor;
   opacity: 0.8;
+  /* Forced colours would repaint the background as Canvas, hiding the arrow; keeping
+     the parent's forced colour paints it in the link's own system colour (#24). */
+  forced-color-adjust: none;  /* a browser without preserve-parent-color keeps this */
+  forced-color-adjust: preserve-parent-color;
   -webkit-mask: var(--external-arrow) right center / 0.7em no-repeat;
   mask: var(--external-arrow) right center / 0.7em no-repeat;
 }
