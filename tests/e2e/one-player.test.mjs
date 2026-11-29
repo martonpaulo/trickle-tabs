@@ -32,7 +32,14 @@ const openPlayer = (name, origin) => patience.measure(async () => {
   await patience.until(() => browser.evaluate(worker, `chrome.tabs.get(${tabId}).then((t) => t.status === 'complete')`), `the ${name} player's tab to finish loading`);
   players[name] = await browser.attach((t) => t.type === 'page' && t.url.endsWith(`/player?${name}`), { timeoutMs: patience.budgets().limit });
   await patience.until(() => browser.evaluate(players[name], "document.readyState === 'complete'"), `the ${name} player's page to be ready`);
+  // Each player's events, with the time, so a failed assertion says what paused a player.
+  await browser.evaluate(players[name], `(() => {
+    globalThis.playerEvents = [];
+    for (const type of ['playing', 'pause', 'waiting']) addEventListener(type, (e) => playerEvents.push(\`\${Date.now()} \${e.target.id} \${type}\`), true);
+    return true;
+  })()`);
 });
+const eventsOf = async () => JSON.stringify(Object.fromEntries(await Promise.all(Object.keys(players).map(async (n) => [n, await browser.evaluate(players[n], 'globalThis.playerEvents')]))));
 
 const lastStart = () => browser.evaluate(worker, 'globalThis.trickleTabs.lastStart()');
 // A play the person starts, as a click on the play button does; byUser false is a video that starts on its own.
@@ -83,7 +90,7 @@ test('a player that starts pauses the player of the same site in another tab, an
   assert.equal(await isPlaying('second'), true);
   await expectPlaying('first', 'a', false, 'the earlier player pauses');
   await play('first');
-  assert.equal(await isPlaying('first'), true);
+  assert.equal(await isPlaying('first'), true, `the first plays again; events: ${await eventsOf()}, last start: ${JSON.stringify(await lastStart())}`);
   await expectPlaying('second', 'a', false, 'starting the first again pauses the second');
 });
 
