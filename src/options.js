@@ -1,6 +1,7 @@
 import { copy } from './copy.js';
 import { $, notify } from './dom.js';
 import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, ratioToPercent, withDefaults } from './rules.js';
+import { withReportFields } from './report-link.js';
 
 const IDLE_CHOICES = [5, 10, 15, 30, 60, 120, null];
 const LOW_CHOICES = [1, 2, 3, 5, 10, null];
@@ -105,7 +106,9 @@ $('nav-awake').textContent = copy.awakeSection;
 $('nav-about').textContent = copy.aboutSection;
 $('about-section').textContent = copy.aboutSection;
 $('about-name').textContent = copy.name;
-$('about-version').textContent = copy.aboutVersion(chrome.runtime.getManifest().version);
+const { version } = chrome.runtime.getManifest();
+$('about-version').textContent = copy.aboutVersion(version);
+$('about-report').href = withReportFields($('about-report').href, { version, system: navigator.userAgent });
 $('about-author-text').textContent = copy.aboutMadeBy;
 $('about-author-link').textContent = copy.aboutAuthor;
 $('about-author-link').setAttribute('aria-label', copy.aboutAuthorLabel);

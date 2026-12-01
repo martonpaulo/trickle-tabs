@@ -99,8 +99,8 @@ export const copy = {
   aboutSiteLabel: 'Trickle Tabs website (opens in a new tab)',
   aboutSource: 'Source code on GitHub',
   aboutSourceLabel: 'Source code on GitHub (opens in a new tab)',
-  aboutReport: 'Report a problem',
-  aboutReportLabel: 'Report a problem on GitHub Issues (opens in a new tab)',
+  aboutReport: 'Report a bug',
+  aboutReportLabel: 'Report a bug on GitHub Issues (opens in a new tab)',
   saved: 'Saved',
   emptyList: 'The list is empty. Pinned tabs and tabs playing sound still stay awake.',
 };

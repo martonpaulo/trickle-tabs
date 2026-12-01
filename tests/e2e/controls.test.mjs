@@ -1,5 +1,6 @@
 // The popup and the settings page change what the extension does.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { browserPath, launch } from '../support/browser.mjs';
@@ -170,4 +171,16 @@ test('the popup and the settings page keep readable contrast in both schemes, an
     focused.push(await browser.evaluate(options, 'document.activeElement.id'));
   }
   assert.ok(['nav-sleep', 'nav-player', 'nav-awake'].every((id) => focused.includes(id)), focused.join());
+});
+
+test('the settings page links Report a bug to the prefilled bug form (#26)', { skip }, async () => {
+  const options = await openPage('options.html#about');
+  const href = () => browser.evaluate(options, "document.getElementById('about-report').href");
+  await patience.until(async () => new URL(await href()).searchParams.has('system'), 'the settings page to fill the report link');
+  const url = new URL(await href());
+  assert.equal(url.pathname, '/martonpaulo/trickle-tabs/issues/new');
+  assert.equal(url.searchParams.get('template'), 'bug_report.yml');
+  assert.equal(url.searchParams.get('title'), 'Trickle Tabs: ');
+  assert.equal(url.searchParams.get('version'), JSON.parse(readFileSync(new URL('../../src/manifest.json', import.meta.url), 'utf8')).version);
+  assert.equal(url.searchParams.get('system'), await browser.evaluate(options, 'navigator.userAgent'));
 });

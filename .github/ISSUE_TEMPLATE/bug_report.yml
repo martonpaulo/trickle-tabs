@@ -1,0 +1,39 @@
+# The shared field ids of every public repository's bug form (workbench#2406): the settings page's
+# «Report a bug» link fills `version` and `system` by their id, so the ids never change.
+name: Bug report
+description: Something does not work as the README says.
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: version
+    attributes:
+      label: Trickle Tabs version
+      description: Shown on the About section of the settings page. The Report a bug link fills it in.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Brave version and system
+      description: For example, Brave 1.96 on Windows 11. Only macOS is tested, so a report from Windows or Linux helps.
+    validations:
+      required: true
