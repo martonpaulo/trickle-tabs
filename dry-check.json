@@ -9,6 +9,7 @@
    "scripts/sleep_guard.py",
    "scripts/live_build_check.py",
    "scripts/validate-site.sh",
+   "scripts/social-card.sh",
    "scripts/skd/**",
    "src/vendor/**",
    "site/scripts/main.js"

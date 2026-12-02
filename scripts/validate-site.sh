@@ -12,6 +12,7 @@
 #   - Every indexed page: canonical and og:url equal its URL, sitemap.xml lists it, it has a title
 #     and a description, og:title and og:description equal them, twitter:title and
 #     twitter:description equal them when present, and no two indexed pages share a title.
+#   - Every page: its title, og:title and twitter:title use « | », never « · », as a separator (#2449).
 #   - sitemap.xml lists only indexed pages, or paths under a --generated prefix.
 #   - Every page: each external <a> has target="_blank" and rel="noopener"; each local src, href
 #     and srcset candidate resolves to a file (/x from the site root, anything else from the page's
@@ -30,7 +31,8 @@
 #     of such a site also carries the appearance pre-paint script, an inline <script> in <head>
 #     before the first stylesheet that reads localStorage in try/catch and sets data-theme, and
 #     every page but an update page carries the System / Light / Dark control in its header, a
-#     named role="radiogroup" whose radios are system, light and dark (#420).
+#     named role="radiogroup" whose radios are system, light and dark (#420). A manifest that says
+#     `"appearance": "light"` (a light-only site, workbench#2238) needs neither.
 #   - Update pages: release-notes/<version>/update/index.html is the version section alone, for
 #     Sparkle's update window (render-release-notes.sh). It is exempt from header and footer parity
 #     and from the breadcrumb, and from nothing else (#385).
@@ -111,8 +113,10 @@ def check_site_library():
     import hashlib
     try:
         with open(manifest_path, encoding="utf-8") as handle:
-            files = json.load(handle)["files"]
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+            manifest = json.load(handle)
+        files = manifest["files"]
+        light_only = manifest.get("appearance") == "light"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         fail(".site-library.json", "unreadable: %s" % exc)
         return
     for rel, digest in sorted(files.items()):
@@ -124,9 +128,10 @@ def check_site_library():
             actual = hashlib.sha256(handle.read()).hexdigest()
         if actual != digest:
             fail(rel, "differs from what site.mjs wrote (.site-library.json); edit site-source/ and rebuild")
+    return light_only
 
 
-check_site_library()
+light_only_site = check_site_library()
 library_site = os.path.exists(os.path.join(docs, ".site-library.json"))
 
 
@@ -393,6 +398,13 @@ if noindex(home):
 if "404.html" in pages and not noindex(pages["404.html"]):
     fail("404.html", 'must carry <meta name="robots" content="noindex">')
 
+# Titles use « | », never the middle dot (#2449): every page's title and share titles.
+for rel in sorted(pages):
+    page = pages[rel]
+    for key, text in (("<title>", page.title), ("og:title", page.metas.get("og:title")), ("twitter:title", page.metas.get("twitter:title"))):
+        if text and " \u00b7 " in collapse(text):
+            fail(rel, "%s uses the middle dot separator; use ' | ': %s" % (key, collapse(text)))
+
 titles = {}
 for rel in indexed:
     page, url = pages[rel], page_url(rel)
@@ -506,7 +518,7 @@ for rel in rels:
         if page.footer_links != home.footer_links:
             fail(rel, "footer links differ from index.html: %s, not %s" % (page.footer_links, home.footer_links))
 
-    if library_site:
+    if library_site and not light_only_site:
         if not any("localStorage" in text and "data-theme" in text and "try" in text for text in page.pre_paint):
             fail(rel, "appearance: needs the inline pre-paint script in <head>, before the stylesheets, "
                       "that applies the stored choice (localStorage in try/catch); rebuild with site.mjs")
