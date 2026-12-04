@@ -152,3 +152,18 @@ export function tabsToSleep(tabs, { now, settings, memoryLow, busy = new Set() }
 
 // The local calendar day, as the key of the daily count.
 export const dayOf = (date) => date.toLocaleDateString('en-CA');
+
+// What a tab update means for a tab loading only for its title and icon. A title or icon event can
+// arrive while the worker is stopped, or before the preview starts, so once the page is complete
+// the tab's own title and icon count too; otherwise a page with a title would load again (#29).
+// Before the real title arrives, the browser uses the URL as the title.
+// next: 'finish' (title and icon arrived), 'scripts' (the page is complete with no title: run once
+// more with the site's own scripts), or 'wait'.
+export function previewStep(preview, changeInfo, tab) {
+  const complete = changeInfo.status === 'complete';
+  const titled = Boolean(tab.title) && !(tab.url ?? '').includes(tab.title);
+  const title = preview.title || ((Boolean(changeInfo.title) || complete) && titled);
+  const icon = preview.icon || Boolean(changeInfo.favIconUrl) || (complete && Boolean(tab.favIconUrl));
+  const next = title && icon ? 'finish' : complete && !title && !preview.scripts ? 'scripts' : 'wait';
+  return { title, icon, next };
+}

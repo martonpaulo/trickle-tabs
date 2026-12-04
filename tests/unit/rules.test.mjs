@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  DEFAULT_SETTINGS, hostMatches, isCallSite, keepsAwake, memoryIsLow, normalizeSite, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
+  DEFAULT_SETTINGS, hostMatches, isCallSite, keepsAwake, memoryIsLow, normalizeSite, previewStep, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
 const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5, maxAwakeTabs: null };
@@ -125,4 +125,24 @@ test('a call site is exempt from one-player pausing, whatever the stay-awake lis
   assert.equal(isCallSite('https://www.youtube.com/watch?v=x'), false);
   assert.equal(isCallSite('https://mail.google.com/'), false);
   assert.equal(isCallSite('https://notmeet.google.com.evil.io/'), false);
+});
+
+const previewing = { title: false, icon: false, scripts: false };
+const loaded = { url: 'https://example.com/page', title: 'Page', favIconUrl: 'https://example.com/icon.svg' };
+
+test('a preview whose title event was missed finishes when the page completes, not loads again (#29)', () => {
+  assert.deepEqual(previewStep(previewing, { status: 'complete' }, loaded), { title: true, icon: true, next: 'finish' });
+  assert.equal(previewStep(previewing, { status: 'complete' }, { ...loaded, favIconUrl: undefined }).next, 'wait');
+});
+
+test('a preview runs once more with scripts only when the complete page has no title of its own', () => {
+  const untitled = { url: 'https://example.com/page', title: 'example.com/page' };
+  assert.equal(previewStep(previewing, { status: 'complete' }, untitled).next, 'scripts');
+  assert.equal(previewStep({ ...previewing, scripts: true }, { status: 'complete' }, untitled).next, 'wait');
+});
+
+test('while the page loads, a preview counts only title and icon events, not a stale title', () => {
+  assert.deepEqual(previewStep(previewing, { status: 'loading' }, loaded), { title: false, icon: false, next: 'wait' });
+  assert.deepEqual(previewStep(previewing, { title: 'Page' }, loaded), { title: true, icon: false, next: 'wait' });
+  assert.equal(previewStep({ ...previewing, title: true }, { favIconUrl: loaded.favIconUrl }, loaded).next, 'finish');
 });

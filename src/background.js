@@ -18,7 +18,7 @@ import './messages.js';
 import { copy } from './copy.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, isCallSite, keepsAwake, memoryIsLow, sameSite,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, isCallSite, keepsAwake, memoryIsLow, previewStep, sameSite,
   tabsToSleep, withDefaults,
 } from './rules.js';
 
@@ -352,11 +352,11 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
   const preview = state.previewing[tabId];
   if (!preview) return;
-  // Before the real title arrives, the browser uses the URL as the title.
-  if (changeInfo.title && !(tab.url ?? '').includes(changeInfo.title)) preview.title = true;
-  if (changeInfo.favIconUrl) preview.icon = true;
-  if (preview.title && preview.icon) return finishPreview(tabId);
-  if (changeInfo.status === 'complete' && !preview.title && !preview.scripts) {
+  const step = previewStep(preview, changeInfo, tab);
+  preview.title = step.title;
+  preview.icon = step.icon;
+  if (step.next === 'finish') return finishPreview(tabId);
+  if (step.next === 'scripts') {
     // The site sets its title with a script: run the preview once more with the site's own scripts.
     preview.scripts = true;
     preview.startedAt = Date.now();

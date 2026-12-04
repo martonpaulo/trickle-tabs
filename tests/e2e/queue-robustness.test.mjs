@@ -63,8 +63,16 @@ test('the worker can stop in the middle of the queue: every tab still ends disca
   }
 });
 
-test('a queued page is requested once before it is opened', { skip }, async () => {
-  for (let n = 1; n < PAGES; n++) assert.equal(pageRequests(n), 1, `requests for /page/${n}`);
+// The browser can start loading a background tab before the extension discards it, as when it
+// creates the tab before its URL is known and no preview slot is free; that page is requested once
+// more in its turn. A preview that loads a page again after its title arrived was a defect (#29).
+const MAX_REQUESTS_PER_PAGE = 2;
+
+test('a queued page is requested at most once more before it is opened', { skip }, async () => {
+  for (let n = 1; n < PAGES; n++) {
+    const count = pageRequests(n);
+    assert.ok(count >= 1 && count <= MAX_REQUESTS_PER_PAGE, `/page/${n} was requested ${count} times`);
+  }
 });
 
 test('opening a queued tab does not add a history entry', { skip }, async () => {
