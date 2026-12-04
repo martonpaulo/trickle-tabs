@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Trickle Tabs",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Background tabs wait to load, and tabs you stop using go to sleep, so Brave stays fast.",
   "permissions": [
     "alarms",

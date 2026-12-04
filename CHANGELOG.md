@@ -6,10 +6,19 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
+### Added
+
+- "Report a bug", in the About section of the settings, opens a bug form already filled in with
+  the extension's version and your browser.
+
 ### Fixed
 
 - A player you started no longer pauses itself when it resumes after a stall while another tab
   of the same site has just stopped playing.
+- A background tab no longer loads its page a second time when its title arrived before its
+  preview started ([#29](https://github.com/martonpaulo/trickle-tabs/issues/29)).
 
 ## [0.2.0] - 2026-11-29
 
@@ -47,5 +56,6 @@ First release on GitHub Releases, after the repository became public.
 - Pinned tabs, tabs playing sound, tabs with unsent text, notifying sites, and chat and mail sites
   stay awake.
 
+[0.3.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.0
 [0.2.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.2.0
 [0.1.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.1.0
