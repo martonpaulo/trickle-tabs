@@ -1,7 +1,9 @@
 # Weekly upstream check (bench-project-standards references/upstream-check.md, #719).
 # Copy unchanged to .github/workflows/upstream-check.yml, beside scripts/upstream_check.py and the
-# root upstreams.json. This repository is public, so it runs on `ubuntu-latest`, the form
-# check_repository_conventions.py public_upstream_workflow makes (#1673). It only reads each upstream and reports: one issue per moved source, updated
+# root upstreams.json. It runs on the fleet's Hetzner runner, as a private repository's workflows do
+# (docs/schedules.md, #1008, #1141); a public repository copies the form
+# check_repository_conventions.py public_upstream_workflow makes: `runs-on: ubuntu-latest`, no
+# `ci-runner-health` step, nothing else changed (#1673). It only reads each upstream and reports: one issue per moved source, updated
 # and never duplicated, closed once the pin moves or `reviewed` covers the change. A scheduled run that
 # fails or is cut at its timeout opens one more issue, which the next green scheduled run closes.
 name: Upstream check
