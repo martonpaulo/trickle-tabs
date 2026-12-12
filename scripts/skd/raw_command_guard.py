@@ -71,6 +71,10 @@ text and a here-document with a quoted delimiter are data and pass; an unquoted 
 body expands, so it is read. The refusal names the plain form: a pipe to `xargs`, one `x=$(cmd)`
 on its own, a file the Write tool wrote, a literal path.
 
+An eighth: a typed launch of Chrome, Chrome for Testing or Chromium with `--headless` that lacks
+`--use-mock-keychain` or `--password-store=basic` is refused, since macOS then asks the owner's
+keychain for confidential information; `headless.mjs` in bench-owner-inbox passes both (#2762).
+
 A command prefixed with `BENCH_ALLOW_RAW="<reason>"` passes after the owner approved it; the guard
 appends the time, directory, reason and command to `.scratch/raw-command-bypass.log` in the
 Skill Deck checkout this script belongs to, never under `HOME` (#704), which `bench doctor` reports
@@ -109,10 +113,11 @@ except ImportError:
     def spellings(name: str) -> tuple[str, ...]:
         return (name,)
 try:  # a hook never fails on its state folder: a copy of this script alone keeps its own (#1214)
-    from state_home import scratch
+    from state_home import scratch, data
 except ImportError:
     def scratch(root: Path) -> Path:
         return root / ".scratch"
+    data = None
 
 MAP = LIB / "raw-commands.tsv"
 GITHUB_TOOLS = LIB / "github-write-tools.tsv"
@@ -199,10 +204,37 @@ PROCESS = {
     "usage": 'the PID captured when the task started: `kill -0 "$pid"` to check it, `wait "$pid"` to wait '
              'for it, `kill "$pid"` to stop it; `pgrep -x NAME` to check that a program runs (#747)',
 }
+# Chrome binaries, by file name in any case: the launch sites of headless.mjs and the builds Playwright and
+# Puppeteer download (`chrome-linux64/chrome`, `chrome-headless-shell`, the macOS app bundles, #2762).
+CHROME_NAMES = {"google chrome", "google chrome for testing", "google chrome canary", "google chrome beta",
+                "chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "google-chrome-beta",
+                "chrome", "chrome-headless-shell", "headless_shell"}
+# Without both, a headless Chrome on macOS asks the owner's keychain for confidential information (#1797, #2762).
+CHROME_KEYCHAIN_FLAGS = ("--use-mock-keychain", "--password-store=basic")
+HEADLESS_CHROME = {
+    "script": None,
+    "usage": "`node skills/bench-owner-inbox/scripts/headless.mjs`, which drives headless Chrome with both flags; "
+             "or add `--use-mock-keychain --password-store=basic` to the launch",
+}
 WAITER = {
     "script": None,
     "usage": "run the work itself in the background, or nothing: the harness wakes you when your own "
              "background command ends (#876)",
+}
+# Reproducible build output moved to the Trash keeps its space until the Trash is emptied, which a lane
+# cannot do (#2596): the folder names, and the direct delete to use instead.
+BUILD_OUTPUT = {".build", ".build.noindex", "DerivedData"}
+TRASH_BUILD = {
+    "script": None,
+    "usage": "`rm -rf` with the folder's literal path, or `python3 skills/bench-backlog/scripts/clean_builds.py "
+             "--checkout .`, which deletes every idle build folder of the repository's worktrees",
+}
+# The setting that lets an agent empty the owner's Trash through the Workbench app is his alone (#2596).
+OWNER_SETTING_NAMES = {"mac.agent_trash", "agent_trash"}
+OWNER_SETTING = {
+    "script": None,
+    "usage": "leave it to the owner, who turns it on in Workbench › Settings › General › Trash; until then "
+             "`app_check.py empty-trash` adds one Inbox card",
 }
 # Shell forms Claude Code's own parser cannot read, so it asks for a confirmation that bypass mode
 # does not skip, and an unattended run waits on it for hours (#1405): each with its plain form.
@@ -257,6 +289,7 @@ SIGNAL_WORDS = {name for sig in signal.Signals if sig.name.startswith("SIG")
 # Rules no script will ever own: their bypass is the owner's approval, kept as a record (#773).
 OWNER_RULES = {id(HOOKS): "hook skip", id(FORCE): "force push", id(MERGE): "merge",
                id(PROCESS): "process by name", id(WAITER): "background waiter",
+               id(TRASH_BUILD): "build output to the Trash", id(HEADLESS_CHROME): "headless chrome", id(OWNER_SETTING): "owner setting",
                **{id(row): "prompting shell form" for row in PROMPT_FORMS.values()}}
 GLOB = re.compile(r"[*?\[]")
 
@@ -304,12 +337,64 @@ def script_path(relative: str) -> str:
     return f"skills/{relative} in a martonpaulo/workbench checkout (this repository carries a copy of the guard)"
 
 
+def ready_command(shown: str, row: dict) -> str | None:
+    """The owning script's command for the same write, ready to run, or None when the refused command does
+    not name every value it needs (#2752). shortcut: only a comment from a body file; add a form when a
+    refusal of another write shows the agent retyping it."""
+    try:
+        words = shlex.split(shown)
+    except ValueError:
+        return None
+    repo = body = None
+    rest = []
+    i = 1
+    while i < len(words):
+        word = words[i]
+        if word in ("-R", "--repo", "-F", "--body-file") and i + 1 < len(words):
+            if word in ("-R", "--repo"):
+                repo = words[i + 1]
+            else:
+                body = words[i + 1]
+            i += 2
+            continue
+        if word.startswith(("--repo=", "--body-file=")):
+            key, _, value = word.partition("=")
+            repo, body = (value, body) if key == "--repo" else (repo, value)
+        elif word.startswith("-"):
+            return None  # a flag this form does not carry over, such as --body or --edit-last
+        else:
+            rest.append(word)
+        i += 1
+    try:
+        kind, verb, number = rest
+    except ValueError:
+        return None
+    if not (row.get("script", "").endswith("publish.py") and kind in ("issue", "pr") and verb == "comment"
+            and number.isdigit() and body and body != "-"):
+        return None
+    where = f" --repo {shlex.quote(repo)}" if repo else ""
+    return f"python3 {shlex.quote(script_path(row['script']))} comment{where} --number {number} < {shlex.quote(body)}"
+
+
+def short_entries(relative: str | None) -> list[str]:
+    """The `bench` short entries that run this script (#2754); none for a row without a script, or in a copy
+    of the guard without verbs.py."""
+    if not relative:
+        return []
+    try:
+        import verbs
+    except ImportError:
+        return []
+    return verbs.short_of(relative.rsplit("/", 1)[-1])
+
+
 def mcp_refusal(tool_name: str, row: dict) -> str:
     lines = [f"Refused: `{tool_name}` writes to GitHub without the sensitive-data scan and the read-back (#1211)."]
     if row["script"]:
         lines.append(f"  script: {script_path(row['script'])}")
     lines += [
         f"  usage:  {row['usage']}",
+        *(f"  short:  {entry}" for entry in short_entries(row["script"])),
         "Run that instead, in the shell; an MCP write has no bypass. If the script cannot do this step,",
         "ask the owner, and report it in martonpaulo/workbench (bench-github-publishing, section 15).",
     ]
@@ -487,10 +572,28 @@ def tracked(root: Path, resolved: Path) -> bool:
         return False
 
 
+def install_root() -> Path | None:
+    """The folder `bench sync` installs Workbench into, as `cmd-sync.sh` `install_dir` names it:
+    BENCH_INSTALL_ROOT, else `state_home.data()/install`; None for a copy without `state_home`."""
+    for name in spellings("BENCH_INSTALL_ROOT"):
+        if os.environ.get(name):
+            return Path(os.environ[name]).expanduser().resolve()
+    return (data(os.environ) / "install").resolve() if data else None
+
+
+def installed_skill(resolved: Path) -> bool:
+    """Under `skills/` of an installed tree, `<install>/<sha>/skills/` (`current` resolves to one): the
+    owner-only folder the deny rules keep, so a project's copy of this guard trusts what it names (#2758)."""
+    root = install_root()
+    if root is None or not resolved.is_relative_to(root):
+        return False
+    return resolved.relative_to(root).parts[1:2] == ("skills",)
+
+
 def own_script(resolved: Path) -> bool:
     """Under the skills folder, or a committed, unchanged file under the scripts folder (#848, #852), of this
-    checkout or of a linked worktree of the same repository (#717)."""
-    if resolved.is_relative_to(SKILLS):
+    checkout or of a linked worktree of the same repository (#717), or under an installed tree's skills (#2758)."""
+    if resolved.is_relative_to(SKILLS) or installed_skill(resolved):
         return True
     root = next((parent for parent in resolved.parents if (parent / ".git").exists()), None)
     if root is None:
@@ -985,6 +1088,35 @@ def by_name(words: list[str]) -> bool:
     return full or (name == "pkill" and bool(patterns))
 
 
+def headless_chrome(words: list[str]) -> bool:
+    """A Chrome, Chrome for Testing or Chromium launch with `--headless` that lacks `--use-mock-keychain` or
+    `--password-store=basic` (#2762). A launch inside a Node or Python program is not seen."""
+    if not words or Path(words[0]).name.lower() not in CHROME_NAMES:
+        return False
+    if not any(word == "--headless" or word.startswith("--headless=") for word in words[1:]):
+        return False
+    return not all(flag in words[1:] for flag in CHROME_KEYCHAIN_FLAGS)
+
+
+def trashes_build(words: list[str]) -> bool:
+    """`trash` of a build folder, or `mv` of one into a Trash (#2596): the Trash frees no space."""
+    if not words:
+        return False
+    name = os.path.basename(words[0])
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if name == "mv" and len(args) >= 2 and ".Trash" in Path(args[-1]).parts:
+        args = args[:-1]
+    elif name != "trash":
+        return False
+    return any(os.path.basename(arg.rstrip("/")) in BUILD_OUTPUT for arg in args)
+
+
+def sets_owner_setting(words: list[str]) -> bool:
+    """A `set` of the setting that lets agents empty the Trash, through any of its commands (#2596).
+    shortcut: a direct write of its store file is not seen; extend when an agent is seen doing it."""
+    return "set" in words and any(word in OWNER_SETTING_NAMES for word in words)
+
+
 def background_waiter(command: str) -> tuple[str, str] | None:
     """(the command shown, the bypass reason) when a background command only waits (#1344), else
     None. `waiters.py` is bench-backlog's definition, shared with `lane_watch.py`; when it cannot
@@ -1263,6 +1395,12 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = MERGE
         if row is None and index < len(typed) and by_name(rest):
             row = PROCESS
+        if row is None and index < len(typed) and headless_chrome(rest):
+            row = HEADLESS_CHROME
+        if row is None and index < len(typed) and trashes_build(rest):
+            row = TRASH_BUILD
+        if row is None and index < len(typed) and sets_owner_setting(rest):
+            row = OWNER_SETTING
         if row is None:
             continue
         shown = " ".join(shlex.quote(word) for word in rest)
@@ -1316,6 +1454,26 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
                 f"  instead: {row['usage']}",
             ]
             continue
+        if row is HEADLESS_CHROME:
+            lines += [
+                f"Refused: `{shown}` launches headless Chrome without `--use-mock-keychain` and"
+                " `--password-store=basic`, so macOS asks the owner's keychain for confidential information (#2762).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is TRASH_BUILD:
+            lines += [
+                f"Refused: `{shown}` moves build output to the Trash, where it keeps its space until the Trash"
+                " is emptied (#2596).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is OWNER_SETTING:
+            lines += [
+                f"Refused: `{shown}` changes the owner's setting that lets agents empty his Trash (#2596).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
         if row is WAITER:
             lines += [
                 f"Refused: `{shown}` runs in the background only to wait, which holds a task slot and the"
@@ -1341,8 +1499,12 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
             f"Refused: `{shown}` is a step a Skill Deck script owns; run the script instead.",
             f"  script: {script_path(row['script'])}",
             f"  usage:  {row['usage']}",
+            *(f"  short:  {entry}" for entry in short_entries(row["script"])),
         ]
-    if all(row is PROCESS or row is WAITER or OWNER_RULES.get(id(row)) == "prompting shell form"
+        ready = ready_command(shown, row)
+        if ready:
+            lines.append(f"  run:    {ready}")
+    if all(row is PROCESS or row is WAITER or row is TRASH_BUILD or row is HEADLESS_CHROME or OWNER_RULES.get(id(row)) == "prompting shell form"
            for _, row in refused):
         return "\n".join(lines + [
             "If only this form can do it, ask the owner; on a yes, rerun that exact command as",

@@ -19,7 +19,7 @@
 #     folder); a local href's #fragment names an id, or a legacy <a name>, in the page it reaches,
 #     the same page for a bare #fragment (#499); the header's link labels and the footer's links equal index.html's; every JSON-LD
 #     block parses; each [data-copy] command holds an [aria-live] status for its «Copied» (#2161).
-#   - Breadcrumb: index.html and 404.html have none. Every other page has one
+#   - Breadcrumb: index.html, 404.html and the kit's 410.html and callback/<service>/<state>.html have none (#2725). Every other page has one
 #     <nav aria-label="Breadcrumb"><ol>, whose first crumb is the product (og:site_name) linking to
 #     the home page and whose last crumb is the current page, not a link, with aria-current="page";
 #     and one BreadcrumbList JSON-LD node matching it item for item.
@@ -536,7 +536,7 @@ for rel in rels:
     if chromeless:
         continue
 
-    if rel in ("index.html", "404.html"):
+    if rel in ("index.html", "404.html", "410.html") or re.fullmatch(r"callback/[a-z0-9]+/[a-z-]+\.html", rel):
         if page.crumb_navs:
             fail(rel, "breadcrumb must not appear on this page")
         if nodes:
