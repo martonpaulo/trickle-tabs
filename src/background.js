@@ -210,6 +210,15 @@ async function startPreview(tabId, url, { navigate }) {
 
 async function finishPreview(tabId) {
   if (!state.previewing[tabId]) return;
+  // Discarding a tab before its first page commits leaves it blank, its address lost (#30): a slow
+  // server or a busy machine keeps the preview until the page commits, checked again each period.
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  // Another event may have finished or moved this preview while the tab was read.
+  if (!state.previewing[tabId]) return;
+  if (tab && !tab.url && tab.pendingUrl) {
+    setTimer(tabId, PREVIEW_TIMEOUT_MS);
+    return;
+  }
   forget(tabId);
   await save();
   await discard(tabId);
