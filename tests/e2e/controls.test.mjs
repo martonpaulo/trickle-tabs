@@ -145,7 +145,9 @@ test('the popup and the settings page keep readable contrast in both schemes, an
   for (const path of ['popup.html', 'options.html', 'options.html#always-awake']) {
     const page = await openPage(path);
     for (const scheme of ['light', 'dark']) {
-      await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }, page);
+      // Reduced motion, so no colour is read halfway through its transition when the Mac starts in the other scheme.
+      const features = [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }];
+      await browser.send('Emulation.setEmulatedMedia', { features }, page);
       // Every visible text against the surface behind it, and the knob of a switch that is on against its track.
       const found = JSON.parse(await browser.evaluate(page, `(() => {
         const rgb = (c) => c.match(/[\\d.]+/g).map(Number);
