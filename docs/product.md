@@ -99,9 +99,10 @@ title and icon, and each tab loads when you open it. The browser test in
   it is welcome (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing
   the macOS-only rule of 2026-10-01).
 - **Distribution is a GitHub Release.** Each version ships as `trickle-tabs-<version>.zip` on the
-  repository's Releases page, loaded with **Load unpacked** from the extracted folder. There is no
-  extension store: the owner will not pay the Chrome Web Store developer fee (Decided on
-  [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)).
+  repository's Releases page, loaded with **Load unpacked** from the extracted folder. A
+  Chrome Web Store listing is being prepared as a second channel, in
+  [`docs/chrome-web-store.md`](chrome-web-store.md) (Decided on
+  [#36](https://github.com/martonpaulo/trickle-tabs/issues/36)). Brave stays the only supported browser there too.
 - Uses native Brave features first, as the owner asked. What Brave 1.96.60 offers natively is in
   [`docs/research/2026-10-brave-tab-loading.md`](research/2026-10-brave-tab-loading.md).
 - No dependencies to install, so the extension folder loads as it is.
@@ -124,4 +125,4 @@ title and icon, and each tab loads when you open it. The browser test in
 | Public page at trickletabs.martonpaulo.com; it links to the latest GitHub Release for the download | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16), changed by [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Public repository, for anyone using Brave on a slow or low-memory computer | `AGENTS.md`, Project identity; [Who it is for](#who-it-is-for) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Brave on macOS, Windows and Linux; verified on macOS and Linux, and the gap is written down | [Constraints](#constraints) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the macOS-only rule of 2026-10-01) |
-| No extension store; a GitHub Release with a zip is the one channel | [Constraints](#constraints) (Decided on [#8](https://github.com/martonpaulo/trickle-tabs/issues/8), replacing "Go to an extension store" of 2026-10-01) |
+| A GitHub Release with a zip, and a Chrome Web Store listing in preparation | [Constraints](#constraints) (Decided on [#36](https://github.com/martonpaulo/trickle-tabs/issues/36), replacing the GitHub-only choice of [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)) |

@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- The frame of the Chrome Web Store images. scripts/store-images.mjs fills it and takes the pictures; never edit
+     the PNG files by hand. Colors and typefaces are those of design/social-card/social-card.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trickle Tabs store image</title>
+<style>
+@font-face { font-family: Gabarito; font-weight: 700; src: url(../social-card/fonts/gabarito-latin-700-normal.woff2); }
+@font-face { font-family: Figtree; font-weight: 500; src: url(../social-card/fonts/figtree-latin-500-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 100vw; height: 100vh; overflow: hidden; color: #fff; font-family: Figtree, sans-serif; font-weight: 500;
+  background: radial-gradient(circle at 85% 15%, rgba(255,214,140,.28), transparent 55%), linear-gradient(135deg, #B05E06 0%, #7C3F02 100%); }
+h1 { font-family: Gabarito, sans-serif; font-weight: 700; line-height: 1.04; }
+
+/* A screenshot: what the popup does, beside the popup itself. */
+.shot { height: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 72px; padding: 0 112px 0 88px; }
+.shot h1 { font-size: 60px; text-wrap: balance; }
+.shot p { font-size: 26px; line-height: 1.35; margin-top: 24px; text-wrap: pretty; }
+.shot img { display: block; border-radius: 18px; box-shadow: 0 40px 80px rgba(40,18,0,.42), 0 8px 20px rgba(40,18,0,.22); }
+
+/* A promotional tile: the moon, the name and tabs that sleep. No interface, as the store asks. */
+.tile { height: 100%; position: relative; }
+.tile .name { position: absolute; left: 9%; top: 17%; display: flex; align-items: center; gap: .26em; font-size: var(--name); }
+.tile .name svg { width: .95em; height: .95em; background: #fff; border-radius: 22%; padding: .13em; }
+.tabs { position: absolute; left: 9%; right: 0; bottom: 0; height: 40%; display: flex; gap: 2.2%; overflow: hidden; }
+.tab { flex: 0 0 21%; height: 100%; border-radius: calc(var(--name) * .28) calc(var(--name) * .28) 0 0; background: rgba(255,255,255,.16);
+  display: grid; place-items: center; }
+.tab svg { width: 34%; }
+.tab.open { background: #fff; }
+</style>
+</head>
+<body></body>
+</html>

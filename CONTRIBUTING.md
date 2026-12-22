@@ -25,6 +25,9 @@ The icons in `src/icons/` are rendered from `design/icon.svg` and `design/icon-1
 `scripts/render-icons.sh`, which needs `rsvg-convert` (`brew install librsvg`). Run it after you
 change an icon source, and commit the PNG files.
 
+The Chrome Web Store images in `design/chrome-web-store/` are made by `node scripts/store-images.mjs`, from the
+real popup and settings. The submission is in [`docs/chrome-web-store.md`](docs/chrome-web-store.md).
+
 ## Website
 
 The public page, <https://trickletabs.martonpaulo.com/>, is the static `site/` folder. The `Deploy`
