@@ -22,9 +22,9 @@ owner registers, pays, uploads and submits. The store's rules were read on 2026-
   package that matches a release is
   [`trickle-tabs-0.3.0.zip`](https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.0).
   Each later upload needs a higher `version` than the one before.
-- **The account.** Its email address cannot be changed later. The store shows the contact address
-  below, not the address that signs in. Write the sign-in address in no file, issue or commit. The contact address is not written here either, because this
-  repository's check refuses email addresses.
+- **The account.** Its email address cannot be changed later. The store shows the contact address, not
+  the address that signs in. Write the sign-in address in no file, issue or commit. The contact address
+  is not in this file either, because the repository's check refuses email addresses.
 
 ## Your steps
 
