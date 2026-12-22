@@ -24,8 +24,11 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
     '--no-default-browser-check',
     ...(extensionDir ? [
       `--load-extension=${extensionDir}`,
-      // Chromium 137+ ignores --load-extension unless this feature is disabled.
-      '--disable-features=DisableLoadExtensionCommandLineSwitch',
+      // A Linux package can add its own extension to every new profile, as Fedora's GNOME Shell integration
+      // does seconds after the start, and a test would attach to that one's service worker (#35).
+      `--disable-extensions-except=${extensionDir}`,
+      // Chromium 137+ ignores both switches unless these features are disabled.
+      '--disable-features=DisableLoadExtensionCommandLineSwitch,DisableDisableExtensionsExceptCommandLineSwitch',
       // Chromium starts its own component extensions (such as Gemini in Chrome) with service workers
       // a test would attach to first; Brave has none, so this changes nothing there (#20).
       '--disable-component-extensions-with-background-pages',

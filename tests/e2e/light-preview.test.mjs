@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { copy } from '../../src/copy.js';
-import { cmdClick, tabQuery } from '../support/actions.mjs';
+import { openInBackground, tabQuery } from '../support/actions.mjs';
 import { createPatience } from '../support/patience.mjs';
 
 const PAGES = 4;
@@ -28,8 +28,7 @@ before(async () => {
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
   // The worker's target is listed before its script has run and its extension API exists.
   await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.tabs)"), 'the extension worker to start');
-  await patience.until(() => browser.evaluate(page, "Boolean(document.getElementById('l1'))"), 'the start page to show its links');
-  await cmdClick(browser, page, Array.from({ length: PAGES }, (_, i) => `l${i + 1}`));
+  await openInBackground(browser, page, patience, PAGES);
   await patience.until(async () => {
     const background = (await tabs()).filter((t) => t.index > 0);
     return background.length === PAGES && background.every((t) => t.discarded && t.icon);

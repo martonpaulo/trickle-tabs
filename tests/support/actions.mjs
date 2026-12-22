@@ -1,12 +1,17 @@
 // Actions a person performs in the test browser.
 
-// Cmd+clicks the links with these element IDs, the way a person opens background tabs.
-export async function cmdClick(browser, page, ids) {
-  for (const id of ids) {
-    const box = JSON.parse(await browser.evaluate(page, `JSON.stringify(document.getElementById('${id}').getBoundingClientRect())`));
+// The key that opens a link in a background tab: Cmd on macOS, Ctrl elsewhere. On Linux a click with
+// the other key opens the link in the same tab, so the next link is gone. Values of the DevTools Protocol.
+const BACKGROUND_KEY = process.platform === 'darwin' ? 4 : 2;
+
+// Opens the start page's first `count` links in background tabs, the way a person does, once it shows them.
+export async function openInBackground(browser, page, patience, count) {
+  await patience.until(() => browser.evaluate(page, `Boolean(document.getElementById('l${count}'))`), 'the start page to show its links');
+  for (let i = 1; i <= count; i++) {
+    const box = JSON.parse(await browser.evaluate(page, `JSON.stringify(document.getElementById('l${i}').getBoundingClientRect())`));
     for (const type of ['mousePressed', 'mouseReleased']) {
       await browser.send('Input.dispatchMouseEvent', {
-        type, x: box.x + box.width / 2, y: box.y + box.height / 2, button: 'left', clickCount: 1, modifiers: 4,
+        type, x: box.x + box.width / 2, y: box.y + box.height / 2, button: 'left', clickCount: 1, modifiers: BACKGROUND_KEY,
       }, page);
     }
   }

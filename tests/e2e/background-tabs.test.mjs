@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { copy } from '../../src/copy.js';
+import { openInBackground } from '../support/actions.mjs';
 import { createPatience } from '../support/patience.mjs';
 
 const PAGES = 8;
@@ -28,17 +29,9 @@ before(async () => {
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
   // The worker's target is listed before its script has run and its extension API exists.
   await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.tabs)"), 'the extension worker to start');
-  await patience.until(() => browser.evaluate(page, "Boolean(document.getElementById('l1'))"), 'the start page to show its links');
 
-  // Cmd+click every link, the way a person opens many background tabs at once.
-  for (let i = 1; i <= PAGES; i++) {
-    const box = JSON.parse(await browser.evaluate(page, `JSON.stringify(document.getElementById('l${i}').getBoundingClientRect())`));
-    for (const type of ['mousePressed', 'mouseReleased']) {
-      await browser.send('Input.dispatchMouseEvent', {
-        type, x: box.x + box.width / 2, y: box.y + box.height / 2, button: 'left', clickCount: 1, modifiers: 4,
-      }, page);
-    }
-  }
+  // Click every link with the key for a background tab, the way a person opens many background tabs at once.
+  await openInBackground(browser, page, patience, PAGES);
   // Wait until every background tab has its title and icon. The queue loads two tabs at a time, so
   // the wait keeps at least the 40 s bound the fixed loop had before #23.
   await patience.until(async () => {

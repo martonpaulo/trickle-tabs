@@ -94,8 +94,9 @@ title and icon, and each tab loads when you open it. The browser test in
 
 - **The stack is Brave on macOS, Windows and Linux**: Brave 1.96 (Chromium 154) or later. No other
   browser is a target. The extension uses only cross-platform extension APIs, but its behavior is
-  verified only on one Brave, 1.96.60 on macOS; Windows and Linux are untested, and a report from
-  them is welcome (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing
+  verified only on macOS and on Linux: Brave 1.101.67 (Chromium 159) on Fedora 45 with GNOME
+  ([#35](https://github.com/martonpaulo/trickle-tabs/issues/35)). Windows is untested, and a report from
+  it is welcome (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing
   the macOS-only rule of 2026-10-01).
 - **Distribution is a GitHub Release.** Each version ships as `trickle-tabs-<version>.zip` on the
   repository's Releases page, loaded with **Load unpacked** from the extracted folder. There is no
@@ -122,5 +123,5 @@ title and icon, and each tab loads when you open it. The browser test in
 | Bookmarking chosen tabs is an exception to "Duplicate a native Brave feature" | [What it will never do](#what-it-will-never-do) (Decided on [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)) |
 | Public page at trickletabs.martonpaulo.com; it links to the latest GitHub Release for the download | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16), changed by [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Public repository, for anyone using Brave on a slow or low-memory computer | `AGENTS.md`, Project identity; [Who it is for](#who-it-is-for) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
-| Brave on macOS, Windows and Linux; verified only on macOS, and the gap is written down | [Constraints](#constraints) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the macOS-only rule of 2026-10-01) |
+| Brave on macOS, Windows and Linux; verified on macOS and Linux, and the gap is written down | [Constraints](#constraints) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the macOS-only rule of 2026-10-01) |
 | No extension store; a GitHub Release with a zip is the one channel | [Constraints](#constraints) (Decided on [#8](https://github.com/martonpaulo/trickle-tabs/issues/8), replacing "Go to an extension store" of 2026-10-01) |

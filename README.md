@@ -35,7 +35,7 @@ Trickle Tabs, your tabs keep working.
 
 ## Requirements
 
-Brave 1.96 or later on macOS, Windows or Linux. Other browsers are not supported. The extension is tested only on Brave on macOS; Windows and Linux should work, because it uses only cross-platform extension APIs, but nobody has checked them yet. [Open an issue](https://github.com/martonpaulo/trickle-tabs/issues/new/choose) to tell us how it went.
+Brave 1.96 or later on macOS, Windows or Linux. Other browsers are not supported. The extension is tested in Brave on macOS and on Linux (Fedora 45 with GNOME). Windows should work, because it uses only cross-platform extension APIs, but nobody has checked it yet. [Open an issue](https://github.com/martonpaulo/trickle-tabs/issues/new/choose) to tell us how it went.
 
 ## Install
 
@@ -124,7 +124,7 @@ tabs.
 - Tabs that you opened and stopped using are not paused yet. Brave's Memory Saver does this.
 - A sleeping tab loads again when you open it. Typed text is protected only in tabs opened or
   reloaded after Trickle Tabs was installed or updated.
-- Only Brave is supported. It is tested only on macOS.
+- Only Brave is supported. It is tested on macOS and Linux, not on Windows.
 
 ## Uninstall
 

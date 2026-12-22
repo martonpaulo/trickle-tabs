@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { copy } from '../../src/copy.js';
+import { openInBackground } from '../support/actions.mjs';
 import { createPatience } from '../support/patience.mjs';
 
 const PAGES = 3;
@@ -30,17 +31,9 @@ before(async () => {
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
   // The worker's target is listed before its script has run and its extension API exists.
   await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.tabs)"), 'the extension worker to start');
-  await patience.until(() => browser.evaluate(page, "Boolean(document.getElementById('l1'))"), 'the start page to show its links');
-  // Two ways to open background tabs: Cmd+click on links (pages 1-3), and the browser creating
+  // Two ways to open background tabs: clicks on links with the background key (pages 1-3), and the browser creating
   // the tabs itself, as "Open all bookmarks" does (pages 4-6).
-  for (let i = 1; i <= PAGES; i++) {
-    const box = JSON.parse(await browser.evaluate(page, `JSON.stringify(document.getElementById('l${i}').getBoundingClientRect())`));
-    for (const type of ['mousePressed', 'mouseReleased']) {
-      await browser.send('Input.dispatchMouseEvent', {
-        type, x: box.x + box.width / 2, y: box.y + box.height / 2, button: 'left', clickCount: 1, modifiers: 4,
-      }, page);
-    }
-  }
+  await openInBackground(browser, page, patience, PAGES);
   await browser.evaluate(worker, `(async () => {
     for (let i = ${PAGES} + 1; i <= ${PAGES} * 2; i++) await chrome.tabs.create({ url: '${site.origin}/page/' + i, active: false });
     return true;

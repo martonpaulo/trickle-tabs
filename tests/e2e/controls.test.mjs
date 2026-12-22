@@ -150,6 +150,8 @@ test('the popup and the settings page keep readable contrast in both schemes, an
       await browser.send('Emulation.setEmulatedMedia', { features }, page);
       // Every visible text against the surface behind it, and the knob of a switch that is on against its track.
       const found = JSON.parse(await browser.evaluate(page, `(() => {
+        // A switch the page has just turned on is still changing colour, from before the reduced motion (#35).
+        document.getAnimations().forEach((animation) => animation.finish());
         const rgb = (c) => c.match(/[\\d.]+/g).map(Number);
         const lum = (c) => { const [r, g, b] = rgb(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
         const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };

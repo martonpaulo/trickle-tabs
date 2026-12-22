@@ -6,6 +6,11 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- Brave on Linux is tested too, on Fedora 45 with GNOME
+  ([#35](https://github.com/martonpaulo/trickle-tabs/issues/35)).
+
 ### Fixed
 
 - A background tab whose site answers slowly, or a busy computer, no longer turns into a blank tab

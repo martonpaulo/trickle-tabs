@@ -34,6 +34,6 @@ body:
     id: system
     attributes:
       label: Brave version and system
-      description: For example, Brave 1.96 on Windows 11. Only macOS is tested, so a report from Windows or Linux helps.
+      description: For example, Brave 1.96 on Windows 11. Only macOS and Linux are tested, so a report from Windows helps.
     validations:
       required: true

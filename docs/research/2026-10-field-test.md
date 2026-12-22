@@ -37,6 +37,13 @@ Problems seen:
 - **The opening burst.** Peak memory still reached 3.1 GB, because every new tab starts its first
   load before the extension discards it.
 
+### On Linux, 2026-12-22
+
+The same 20 sites, with the extension, on a laptop with Fedora 45 and Brave 1.101.67 (Chromium 159)
+([#35](https://github.com/martonpaulo/trickle-tabs/issues/35)): all 20 loaded when opened, 19 had their icon, and 16 slept. The other 4
+(WhatsApp, Gmail, Slack and Discord) stayed awake, because they are on the list of sites that stay awake. Peak memory was 2,670 MB,
+and CPU time in the first 45 s was 10 s.
+
 ## Edge cases, tested
 
 `.scratch/prototypes/edge-probes.mjs` (local site, headless Brave).

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { browserPath, launch } from '../support/browser.mjs';
 import { startServer } from '../support/server.mjs';
 import { copy } from '../../src/copy.js';
-import { cmdClick, tabQuery } from '../support/actions.mjs';
+import { openInBackground, tabQuery } from '../support/actions.mjs';
 import { createPatience } from '../support/patience.mjs';
 
 const PAGES = 8;
@@ -30,7 +30,6 @@ before(async () => {
   worker = await browser.attach((t) => t.type === 'service_worker' && t.url.startsWith('chrome-extension://'), { timeoutMs: patience.budgets().limit });
   // The worker's target is listed before its script has run and its extension API exists.
   await patience.until(() => browser.evaluate(worker, "typeof chrome === 'object' && Boolean(chrome.tabs)"), 'the extension worker to start');
-  await patience.until(() => browser.evaluate(page, "Boolean(document.getElementById('l1'))"), 'the start page to show its links');
 });
 
 after(async () => {
@@ -39,7 +38,7 @@ after(async () => {
 });
 
 test('a tab opened before its turn loads its page instead of staying blank', { skip }, async () => {
-  await cmdClick(browser, page, Array.from({ length: PAGES }, (_, i) => `l${i + 1}`));
+  await openInBackground(browser, page, patience, PAGES);
   const last = await patience.until(async () => (await tabs()).find((t) => t.index === PAGES), 'the last tab to open');
   await browser.evaluate(worker, `chrome.tabs.update(${last.id}, { active: true }).then(() => true)`);
   await patience.until(async () => {
