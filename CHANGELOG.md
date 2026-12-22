@@ -17,6 +17,8 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
   that lost its address: the tab keeps loading its preview until the page arrives, so it still
   opens its page and stays in the copied and bookmarked lists
   ([#30](https://github.com/martonpaulo/trickle-tabs/issues/30)).
+- "Save tabs as bookmarks" shows the address of a tab that is still loading
+  ([#36](https://github.com/martonpaulo/trickle-tabs/issues/36)).
 
 ## [0.3.0] - 2026-12-05
 

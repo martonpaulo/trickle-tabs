@@ -1,5 +1,6 @@
 // Tells Trickle Tabs while this page holds text the person typed and did not send, so the tab
-// stays awake and the text is not lost. It reads no text: it only knows that a field changed.
+// stays awake and the text is not lost. It looks at a changed field only to know whether it is empty,
+// and reports only yes or no: the text is never kept, copied or sent.
 (() => {
   const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'number']);
   const edited = new Set();

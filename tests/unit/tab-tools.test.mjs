@@ -67,4 +67,6 @@ test('a tab waiting in the queue, or loading its preview, takes its address from
   const tabs = withQueuedUrls([tab({ id: 1 }), tab({ id: 2, url: '' }), tab({ id: 3, url: '' }), tab({ id: 4, url: '' })], state);
   assert.deepEqual(tabs.map((t) => t.url), ['https://example.com/', 'https://a.org/waiting', 'https://a.org/preview', '']);
   assert.deepEqual(withQueuedUrls([tab({ id: 2, url: '' })], undefined).map((t) => t.url), ['']);
+  // Chrome keeps the address of a discarded tab as its pending address, and so does a tab still loading.
+  assert.deepEqual(withQueuedUrls([tab({ id: 5, url: '', pendingUrl: 'https://c.org/' })], state).map((t) => t.url), ['https://c.org/']);
 });

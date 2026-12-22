@@ -10,13 +10,14 @@ export const cleanTitle = (tab) => {
 };
 
 // A tab waiting in the queue was discarded before it loaded, so its tab object has no address yet:
-// the queue keeps it. Every tool reads the address from there, so waiting tabs are never left out.
+// the queue keeps it, and Chrome also keeps it as the pending address. Every tool reads the address
+// from there, so waiting tabs are never left out and never shown without it (#36).
 export function withQueuedUrls(tabs, state) {
   const queued = new Map([
     ...(state?.queue ?? []).map((entry) => [entry.tabId, entry.url]),
     ...Object.entries(state?.previewing ?? {}).map(([tabId, entry]) => [Number(tabId), entry.url]),
   ]);
-  return tabs.map((tab) => (tab.url || tab.pendingUrl || !queued.has(tab.id) ? tab : { ...tab, url: queued.get(tab.id) }));
+  return tabs.map((tab) => ({ ...tab, url: tab.url || tab.pendingUrl || queued.get(tab.id) || '' }));
 }
 
 // Web tabs only: Brave and extension pages are never copied, closed or bookmarked.
