@@ -32,6 +32,7 @@
  "duplicates": {
   "depth": 1,
   "exclude": [
+   "scripts/publish-release.sh",
    "scripts/skd/**",
    "src/vendor/**"
   ],
