@@ -6,6 +6,8 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
 ### Changed
 
 - Brave on Linux is tested too, on Fedora 45 with GNOME
@@ -70,6 +72,7 @@ First release on GitHub Releases, after the repository became public.
 - Pinned tabs, tabs playing sound, tabs with unsent text, notifying sites, and chat and mail sites
   stay awake.
 
+[0.3.1]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.1
 [0.3.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.0
 [0.2.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.2.0
 [0.1.0]: https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.1.0

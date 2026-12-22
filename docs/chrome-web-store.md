@@ -17,11 +17,9 @@ owner registers, pays, uploads and submits. The store's rules were read on 2026-
 
 ## Before you start
 
-- **The package.** `src/` on `main` has two fixes that 0.3.0 does not have, so the proposal is to
-  release **0.3.1** first and upload its zip. It is not cut: the owner decides. Until then the only
-  package that matches a release is
-  [`trickle-tabs-0.3.0.zip`](https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.0).
-  Each later upload needs a higher `version` than the one before.
+- **The package.** Upload
+  [`trickle-tabs-0.3.1.zip`](https://github.com/martonpaulo/trickle-tabs/releases/tag/v0.3.1), the
+  release of 2026-12-22. Each later upload needs a higher `version` than the one before.
 - **The account.** Its email address cannot be changed later. The store shows the contact address, not
   the address that signs in. Write the sign-in address in no file, issue or commit. The contact address
   is not in this file either, because the repository's check refuses email addresses.
