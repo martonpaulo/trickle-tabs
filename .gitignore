@@ -15,3 +15,7 @@
 
 # Release package
 dist/
+lan/
+cloud/
+.cache/
+/notes
