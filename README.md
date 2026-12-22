@@ -103,7 +103,7 @@ Trickle Tabs needs these permissions:
 | Permission | Why |
 | :--- | :--- |
 | Read your browsing history | To see the address of each tab, to load a waiting tab later and to check the keep-awake sites. |
-| Read and change data on all websites | To know that a page has text you typed and did not send. It reads no text: it only learns that a field changed, and keeps the tab awake. |
+| Read and change data on all websites | To know that a page has text you typed and did not send, and keep its tab awake: it checks only whether the field is empty, and never keeps, copies or sends the text. Also to pause the other players of a site when you start one, and to put a moon before the title of a tab that goes to sleep. |
 | Change the settings of websites | To read which sites you allowed to send notifications. It changes no setting. |
 | Read and change your bookmarks | To save the tabs you check as bookmarks. It reads only the folder names, to let you choose one. |
 | Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts. |
