@@ -1,74 +1,89 @@
 <!doctype html>
 <!-- Source of site/social-card.jpg (1200x630). Generated, never edited by hand: run
-     scripts/social-card.sh. Standard: Workbench public-pages.md section 5, martonpaulo/skill-deck#261.
-     The popup is drawn from src/popup.html with Figtree, because Brave's system font is not redistributable. -->
+     scripts/social-card.sh. Standard: Workbench public-pages.md section 5 and martonpaulo/workbench#3127, rules S1 to S4.
+     The scene: one lit tab under the moon, and behind it the tabs that wait in the dark. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Trickle Tabs social card</title>
 <style>
-@font-face { font-family: Gabarito; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
-@font-face { font-family: Figtree; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
-@font-face { font-family: Figtree; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
-@font-face { font-family: Figtree; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
-@font-face { font-family: Figtree; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
+@font-face { font-family: Fredoka; font-weight: 600; src: url(fonts/fredoka-latin-600-normal.woff2); }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; overflow: hidden; font-family: Figtree, sans-serif; color: #fff;
-  background: radial-gradient(circle at 85% 15%, rgba(255,214,140,.28), transparent 55%), linear-gradient(135deg, #B05E06 0%, #7C3F02 100%); position: relative; }
-.copy { position: absolute; left: 96px; top: 0; bottom: 0; width: 440px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-.eyebrow { font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,.28); }
-h1 { font-family: Gabarito, sans-serif; font-weight: 700; font-size: 88px; line-height: 1; margin-top: 28px; white-space: nowrap; }
-.promise { font-size: 38px; font-weight: 500; line-height: 1.2; margin-top: 22px; }
-.domain { font-size: 24px; font-weight: 500; margin-top: 30px; opacity: .92; }
-.window { position: absolute; left: 744px; top: 50%; transform: translateY(-50%); width: 360px; padding-bottom: 4px; background: #fff; color: #1b1d21; border-radius: 22px; padding: 16px; font-size: 14px;
-  box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); background: #f4f5f7; }
-.head { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; }
-.head .ic { width: 32px; height: 32px; border-radius: 8px; background: #fff; display: grid; place-items: center; }
-.head .t { flex: 1; } .head b { font-size: 17px; display: block; } .muted { color: #6b6f76; font-size: 12.5px; }
-.sw { width: 40px; height: 24px; border-radius: 12px; background: #3F5BF0; position: relative; }
-.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
-.card { background: #fff; border-radius: 14px; margin-bottom: 12px; border: 1px solid #e6e8ec; }
-.stats { display: flex; padding: 14px 16px 8px; }
-.stat { flex: 1; } .stat b { display: block; font-size: 26px; font-weight: 700; } .stat span { font-size: 12.5px; color: #6b6f76; }
-.bar { height: 6px; background: #e6e8ec; border-radius: 3px; margin: 6px 16px 10px; overflow: hidden; } .bar i { display: block; width: 62%; height: 100%; background: #3F5BF0; }
-.note { padding: 0 16px 14px; }
-.row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #eef0f3; font-weight: 500; }
-.row:first-child { border-top: 0; } .row .chev { color: #9aa0a8; font-weight: 400; }
+body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #fff; font: 600 26px/1.3 Fredoka, sans-serif;
+  background: linear-gradient(135deg, #6d3a02 0%, #8f5200 50%, #b56a10 100%); }
+
+.copy { position: absolute; left: 64px; top: 60px; width: 490px; height: 510px; display: flex; flex-direction: column; }
+.name { display: flex; align-items: center; gap: 14px; font-size: 34px; line-height: 1; }
+.name img { width: 56px; height: 56px; }
+h1 { margin: auto 0; font-size: 84px; font-weight: 600; line-height: .98; letter-spacing: -.01em; }
+.last-line { display: flex; align-items: center; height: 46px; white-space: nowrap; }
+
+.sky { position: absolute; inset: 0; }
+.tab { position: absolute; width: 206px; height: 260px; display: flex; gap: 14px; padding: 22px; border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px #2a140055; }
+.tab::before { content: ""; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--icon); opacity: .62; }
+.tab::after { content: ""; flex: none; width: var(--title); height: 14px; margin-top: 8px; border-radius: 7px; background: #ffe2b8; opacity: .5; }
+.back { top: 372px; background: #a8671c; }
+.middle { top: 446px; background: #8a500f; }
+.front { top: 520px; background: #6b3a08; }
+.blue { --icon: #7db4ff; }
+.coral { --icon: #ff9d86; }
+.green { --icon: #8fd8a8; }
+.violet { --icon: #d3a6ff; }
+.yellow { --icon: #ffd873; }
+.teal { --icon: #7fd6d8; }
+
+.lit { position: absolute; left: 796px; top: 386px; width: 302px; height: 300px; padding: 26px; border-radius: 26px 26px 0 0;
+  background: #fffaf0; box-shadow: 0 0 110px #ffd48add, 0 -10px 30px #3a1d0066; }
+.lit-head { display: flex; align-items: center; gap: 14px; }
+.lit-head::before { content: ""; width: 38px; height: 38px; border-radius: 11px; background: #3f7ff0; }
+.lit-head::after { content: ""; width: 158px; height: 17px; border-radius: 9px; background: #5b3a12; }
+.lit-page { height: 140px; margin-top: 22px; border-radius: 16px; background: #ffcf7a; }
 </style>
 </head>
 <body>
-<div class="copy">
-  <div class="eyebrow">For Brave on Mac</div>
-  <h1>Trickle Tabs</h1>
-  <p class="promise">Many tabs open. Each loads when you open it.</p>
-  <p class="domain">trickletabs.martonpaulo.com</p>
+<svg class="sky" width="1200" height="630">
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffd48a" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ffc766" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="crescent">
+      <rect width="1200" height="630" fill="#fff"/>
+      <circle cx="972" cy="118" r="132" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="890" cy="196" r="330" fill="url(#glow)"/>
+  <circle cx="890" cy="196" r="160" fill="#ffc766" mask="url(#crescent)"/>
+  <g fill="#ffe3b0" opacity=".8">
+    <circle cx="1090" cy="250" r="5"/>
+    <circle cx="1130" cy="96" r="4"/>
+    <circle cx="660" cy="92" r="4"/>
+    <circle cx="1046" cy="60" r="3"/>
+    <circle cx="640" cy="270" r="3"/>
+    <circle cx="1160" cy="330" r="3"/>
+  </g>
+</svg>
+
+<div class="tab back blue" style="left: 640px; --title: 96px"></div>
+<div class="tab back coral" style="left: 858px; --title: 120px"></div>
+<div class="tab back green" style="left: 1076px; --title: 96px"></div>
+<div class="tab middle violet" style="left: 580px; --title: 112px"></div>
+<div class="tab middle yellow" style="left: 798px; --title: 80px"></div>
+<div class="tab middle teal" style="left: 1016px; --title: 120px"></div>
+<div class="tab front coral" style="left: 576px; --title: 92px"></div>
+<div class="tab front blue" style="left: 1112px; --title: 96px"></div>
+<div class="lit">
+  <div class="lit-head"></div>
+  <div class="lit-page"></div>
 </div>
-<div class="window">
-  <div class="head">
-    <div class="ic"><svg width="22" height="22" viewBox="0 0 128 128"><mask id="m"><rect width="128" height="128" fill="#fff"/><circle cx="86" cy="42" r="42" fill="#000"/></mask><circle cx="60" cy="68" r="52" fill="#E8A23A" mask="url(#m)"/></svg></div>
-    <div class="t"><b>Trickle Tabs</b><span class="muted">Saving memory</span></div>
-    <div class="sw"></div>
-  </div>
-  <div class="card">
-    <div class="stats">
-      <p class="stat"><b>48</b><span>sleeping</span></p>
-      <p class="stat"><b>6</b><span>open</span></p>
-      <p class="stat"><b>62%</b><span>memory free</span></p>
-    </div>
-    <div class="bar"><i></i></div>
-    <p class="note muted">Unused tabs sleep after 10 minutes. Today, 48 tabs went to sleep.</p>
-  </div>
-  <div class="card">
-    <div class="row"><span>Keep this site awake</span><div class="sw" style="background:#cfd3d9"></div></div>
-    <div class="row"><span>Put this tab to sleep</span></div>
-  </div>
-  <div class="card">
-    <div class="row"><span>Put other tabs to sleep</span></div>
-    <div class="row"><span>Copy tabs as Markdown</span></div>
-    <div class="row"><span>Close duplicate tabs</span><span class="chev">›</span></div>
-    <div class="row"><span>Save tabs as bookmarks</span><span class="chev">›</span></div>
-    <div class="row"><span>Settings</span><span class="chev">↗</span></div>
-  </div>
+
+<div class="copy">
+  <div class="name"><img src="../icon.svg" alt="">Trickle Tabs</div>
+  <h1>Many tabs, and Brave stays fast</h1>
+  <!-- The last line: the offer in words while no store page is public, then the logo and the name of each
+       public store (rule S2). Nothing else on the card changes with a listing. -->
+  <p class="last-line" id="last-line">Free and open source, for Brave</p>
 </div>
 </body>
 </html>

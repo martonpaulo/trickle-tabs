@@ -14,6 +14,7 @@
 - License: `MIT`
 - Copyright: 2026 Marton Paulo
 - Development language: English.
+- Asset folders: `site/social-card.jpg`: the link preview image of the site, drawn by `scripts/social-card.sh`.
 - Product copy: English only. No localization: the one user reads English, and `_locales` would add files for no reader.
 - Branch policy: `main` only. Every change is committed directly to `main`; no branches or pull requests unless the owner asks for one.
 - Commit policy: automatic. Commit each completed change after `make validate` passes, one Conventional Commit per concern (owner request, 2026-10-01).
