@@ -15,21 +15,21 @@ function loadDemo() {
 
 test('opening tabs keeps at most the awake limit, and the least recently used tab sleeps', () => {
   const demo = loadDemo();
-  let state = demo.start(10, 2);
-  for (const index of [0, 1, 3, 4, 5, 6, 7]) state = demo.open(state, index);
-  assert.equal(demo.summary(state), '8 pages loaded, 2 asleep');
-  state = demo.open(state, 8);
+  let state = demo.start(7, 2);
+  for (const index of [0, 1, 3]) state = demo.open(state, index);
+  assert.equal(demo.summary(state), '4 pages loaded, 3 asleep');
+  state = demo.open(state, 4);
   assert.equal(state.tabs[2], 'asleep', 'the first tab opened is the least recently used');
-  assert.equal(demo.summary(state), '8 pages loaded, 2 asleep');
+  assert.equal(demo.summary(state), '4 pages loaded, 3 asleep');
   state = demo.open(state, 0);
-  state = demo.open(state, 9);
+  state = demo.open(state, 5);
   assert.equal(state.tabs[0], 'awake', 'opening a tab again makes it recent');
   assert.equal(state.tabs[1], 'asleep');
 });
 
 test('opening the links again queues every other tab, and the queue loads two at a time', () => {
   const demo = loadDemo();
-  let state = demo.reopen(demo.open(demo.start(10, 2), 5));
+  let state = demo.reopen(demo.open(demo.start(7, 2), 5));
   assert.equal(demo.summary(state), '1 page loaded, 0 asleep');
   assert.deepEqual([...demo.nextInQueue(state)], [0, 1]);
   state = demo.open(state, 1);  // a waiting tab opened before its turn loads at once
@@ -39,15 +39,15 @@ test('opening the links again queues every other tab, and the queue loads two at
     state = demo.settle(state, next);
     steps += 1;
   }
-  assert.equal(steps, 4);
-  assert.equal(demo.summary(state), '2 pages loaded, 8 asleep');
+  assert.equal(steps, 3);
+  assert.equal(demo.summary(state), '2 pages loaded, 5 asleep');
 });
 
 test('the page writes the first state the script starts from, so it reads with scripts off', () => {
   const demo = loadDemo();
   const html = read('site/index.html');
   const tabs = [...html.matchAll(/<button class="demo-tab([^"]*)"[^>]*aria-label="([^"]+)"/g)];
-  assert.equal(tabs.length, 10);
+  assert.equal(tabs.length, 7);
   const current = tabs.findIndex(([, classes]) => classes.includes('is-current'));
   const state = demo.start(tabs.length, current);
   assert.match(html, new RegExp(`id="demo-count"[^>]*>${demo.summary(state)}<`));

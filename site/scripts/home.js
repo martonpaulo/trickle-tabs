@@ -1,11 +1,14 @@
-// The home page's demonstration (#39): ten tabs that load their page only when the visitor opens
-// one. The first state is written in the page, so the demonstration reads with scripts off; this
+// The home page's demonstration (#39, #40): a browser window whose seven tabs load their
+// page only when the visitor opens one. The first state is written in the page, so the demonstration reads with scripts off; this
 // script only runs it. The rules are the product's own (docs/product.md, What it does).
 (function () {
   "use strict";
 
-  /** At most this many tabs that may sleep stay awake; one more puts the least recently used to sleep. */
-  var AWAKE_LIMIT = 8;
+  /**
+   * At most this many tabs stay awake; one more puts the least recently used to sleep. The extension
+   * starts at 8 and its settings change it; seven tabs need a smaller limit to show the rule (#40).
+   */
+  var AWAKE_LIMIT = 4;
   /** Tabs that load their title and icon at the same time. */
   var LOAD_AT_ONCE = 2;
   /** The time each pair of waiting tabs takes to show its title and icon, in the demonstration. */
@@ -54,7 +57,7 @@
     return state.tabs.filter(function (tab) { return tab === kind; }).length;
   }
 
-  /** The counter's words, such as «1 page loaded, 9 asleep». */
+  /** The counter's words, such as «1 page loaded, 6 asleep». */
   function summary(state) {
     var loaded = count(state, AWAKE);
     return loaded + (loaded === 1 ? " page" : " pages") + " loaded, " + count(state, ASLEEP) + " asleep";
@@ -69,7 +72,8 @@
   var counter = document.getElementById("demo-count");
   var again = document.getElementById("demo-again");
   var page = document.getElementById("demo-page");
-  if (!row || !counter || !again || !page) return;
+  var address = document.getElementById("demo-address");
+  if (!row || !counter || !again || !page || !address) return;
 
   var buttons = Array.prototype.slice.call(row.querySelectorAll(".demo-tab"));
   var names = buttons.map(function (button) { return button.querySelector("span").textContent; });
@@ -94,6 +98,7 @@
     page.style.setProperty("--tab", buttons[state.current].style.getPropertyValue("--tab"));
     page.querySelector(".demo-picture").textContent = name.charAt(0);
     page.querySelector(".demo-title").textContent = name;
+    address.textContent = name.toLowerCase() + ".example";
   }
 
   row.addEventListener("click", function (event) {

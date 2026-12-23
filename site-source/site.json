@@ -108,7 +108,7 @@
           "button": "Download for Brave",
           "note": "Free, for Brave 1.96 or later",
           "demo": "demo",
-          "demoLabel": "Try it: ten tabs that load only when you open them"
+          "demoLabel": "Try it: a browser window with seven tabs that load only when you open them"
         },
         { "type": "fragment", "name": "how" },
         { "type": "fragment", "name": "awake" },
