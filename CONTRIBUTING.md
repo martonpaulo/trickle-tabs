@@ -35,13 +35,19 @@ workflow publishes it after `Validate` passes on `main`. Preview it with
 `python3 -m http.server 8080 --directory site`. `make check` runs `scripts/validate-site.sh`,
 `scripts/text_width_check.py site` and `scripts/version-site-assets.sh --check`; these, with `scripts/lib/cli.sh` and
 `scripts/live_build_check.py`, are unchanged copies of Workbench's canonical scripts, so change them
-there and copy them again. `site/styles/main.css` and `site/scripts/main.js` are unchanged copies of
-Workbench's shared site library.
+there and copy them again. The pages come from `site-source/`: edit `site-source/site.json` and its
+fragments, then run `node ~/.claude/skills/bench-setup/scripts/site.mjs build` from the repository root and
+commit `site-source/` and `site/` together. The build writes every page, `styles/main.css`, `styles/look.css`,
+`styles/accent.css`, `scripts/main.js`, `robots.txt`, `sitemap.xml` and `.site-library.json`; never edit
+those by hand, as `scripts/validate-site.sh` checks their hashes. The site's own files are
+`styles/site.css`, `scripts/home.js` (the demonstration, tested in `tests/unit/site-demo.test.mjs`) and
+`fonts/`.
 
 ## Release
 
-Only the owner publishes a release. Raise `version` in `src/manifest.json`, add its section to
-`CHANGELOG.md`, run `make validate` and `make package`, commit, then tag and publish:
+Only the owner publishes a release. Raise `version` in `src/manifest.json`, and `version` and
+`downloadUrl` in `site-source/site.json`, rebuild the site, add its section to `CHANGELOG.md`, run
+`make validate` and `make package`, commit, then tag and publish:
 
 ```sh
 git tag -a v<version> -m "Trickle Tabs <version>"

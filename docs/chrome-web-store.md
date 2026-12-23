@@ -14,6 +14,7 @@ owner registers, pays, uploads and submits. The store's rules were read on 2026-
 - [What the store states](#what-the-store-states)
 - [Review risks](#review-risks)
 - [Images](#images)
+- [When the listing is public](#when-the-listing-is-public)
 
 ## Before you start
 
@@ -237,3 +238,17 @@ sites. Run it when the interface changes. The sizes are those of
 | Screenshots, in this order | `design/chrome-web-store/screenshot-1-popup.png` to `screenshot-5-always-awake.png` | 1280x800 |
 | Small promo tile | `design/chrome-web-store/tile-440x280.png` | 440x280 |
 | Marquee promo tile | `design/chrome-web-store/tile-1400x560.png` | 1400x560 |
+
+## When the listing is public
+
+The place of the store button on the website is the home page's main piece, the
+`Download for Brave` button that `site-source/site.json` draws today from `product.downloadUrl`
+([#39](https://github.com/martonpaulo/trickle-tabs/issues/39)). Until the store page is public, the
+site offers only the direct download and says that Trickle Tabs is in no extension store, in the
+install section's `note`.
+
+When the store page is public, the official "Available in the Chrome Web Store" button takes that
+place, unchanged, and the direct download becomes a quieter second way. The shared site library does
+not draw a store button yet, so that step waits for it
+([martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127)). In the same
+change, the install note and its steps change to the store.

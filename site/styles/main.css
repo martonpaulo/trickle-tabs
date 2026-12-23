@@ -104,7 +104,7 @@
   /* Text fills its column, the page width: no paragraph, list or heading takes
      a width of its own (workbench#2124). The one exception is the centred
      subtitle under the hero title, .hero-summary, kept short for the title's
-     sake; text_width_check.py holds both. */
+     sake; the gate's croqui_check.py holds both. */
   --width-subtitle: 44ch;
   --control-height: 3rem;
   --control-height-s: 2.25rem;
@@ -113,7 +113,8 @@
   --glyph-tile: 3rem;
   --brand-icon: 2.25rem;
   /* The sticky header's own height (brand icon + padding + hairline): what an
-     in-page link has to clear so its target does not park underneath it. */
+     in-page link has to clear so its target does not park underneath it.
+     scripts/main.js replaces it with the measured height (#2308). */
   --header-height: 3.8125rem;
 
   /* Motion. Only something clickable moves under the pointer: it lifts by
@@ -280,22 +281,17 @@ h3 {
   text-wrap: balance;
 }
 
-/* Running text avoids a short last line (scripts/main.js also joins the last
-   three words of each block). Short text in narrow boxes — table cells, list
-   items, FAQ questions — balances its lines instead, like a heading. */
+/* Running text fills its column and avoids a last line of one word. List items,
+   table cells and questions are running text too. */
 p,
-figcaption {
+figcaption,
+li,
+td,
+th {
   text-wrap: pretty;
 }
 
-li,
-td,
-th,
-summary {
-  text-wrap: balance;
-}
-
-:where(a, button, summary, input, select, [tabindex]):focus-visible {
+:where(a, button, input, select, [tabindex]):focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
   border-radius: var(--radius-s);
@@ -305,11 +301,11 @@ summary {
    - Anything clickable shows the pointer; nothing else does.
    - Controls and decorative drawings are not selectable, so a click or a drag
      never highlights their labels; running text always is. */
-:where(a[href], button, summary, [role="option"], label[for]) {
+:where(a[href], button, [role="option"], label[for]) {
   cursor: pointer;
 }
 
-:where(button, .button, .site-header, .pill, .keycap, .glyph-tile, .card-link, .demo, summary) {
+:where(button, .button, .site-header, .pill, .keycap, .glyph-tile, .card-link, .demo) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -494,8 +490,11 @@ main {
   transition: var(--transition-interactive);
 }
 
-.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
-  transform: translateY(var(--lift));
+/* The lift is for a pointer that can leave: after a tap, a touch screen would keep the hover. */
+@media (hover: hover) and (pointer: fine) {
+  .button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .button:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
@@ -547,7 +546,7 @@ main {
 }
 
 /* Command: one Terminal command to copy, drawn like a terminal line: a "$"
-   prompt, the command, and a copy icon that turns into "Copied!" (main.js makes
+   prompt, the command, and a copy icon that turns into a check (main.js makes
    the whole line a button). It scrolls sideways rather than wrapping. */
 .command {
   display: flex;
@@ -598,7 +597,12 @@ main {
 
 .command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  transform: translateY(var(--lift));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .command.is-copyable .command-action {
@@ -611,25 +615,21 @@ main {
   background: currentColor;
   -webkit-mask: var(--copy-glyph) center / contain no-repeat;
   mask: var(--copy-glyph) center / contain no-repeat;
+  forced-color-adjust: preserve-parent-color;  /* the icon is a background, which forced colors drop */
 }
 
-.command-done {
-  display: none;
-  color: #7ee787;
-  font-family: var(--font-sans);
-  font-weight: var(--weight-strong);
-}
-
+/* The check has the copy icon's size, so the command never changes its lines. */
 .command.is-copied .command-icon {
-  display: none;
-}
-
-.command.is-copied .command-done {
-  display: inline;
+  -webkit-mask-image: var(--copied-glyph);
+  mask-image: var(--copied-glyph);
 }
 
 :root {
   --copy-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Crect x='5' y='5' width='9' height='9' rx='2'/%3E%3Cpath d='M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5'/%3E%3C/svg%3E");
+  --filled-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22Zm5.2 7.3a1.2 1.2 0 0 0-1.7 0l-5 5.1-2-2a1.2 1.2 0 1 0-1.7 1.7l2.9 2.8a1.2 1.2 0 0 0 1.7 0l5.8-5.9a1.2 1.2 0 0 0 0-1.7Z'/%3E%3C/svg%3E");
+  --cross-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+  --hourglass-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2'/%3E%3C/svg%3E");
+  --copied-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
 }
 
 .section > .command-label {
@@ -649,6 +649,101 @@ main {
 
 .download > .command {
   margin-inline: auto;
+}
+
+/* The viewer: a picture, a video or an embed over the page (scripts/main.js). */
+.viewer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-s);
+  border: 0;
+  background: none;
+  color: #fff;
+  overscroll-behavior: contain;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-s);
+}
+
+.viewer::backdrop {
+  background: rgb(10 14 28 / 97%);
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.viewer-bar p {
+  flex: 1;
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.viewer-bar button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 14%);
+  color: inherit;
+}
+
+.viewer-bar button[hidden] {
+  display: none;
+}
+
+.viewer-bar button:hover {
+  background: rgb(255 255 255 / 26%);
+}
+
+.viewer-bar button:focus-visible {
+  outline-color: #fff;
+}
+
+.viewer-bar svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.viewer-stage :is(img, video) {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.viewer-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
 }
 
 /* Card: the one surface for feature tiles, steps, comparisons, help, FAQ items
@@ -699,8 +794,13 @@ main {
 }
 
 .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
-  transform: translateY(var(--lift));
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
+    transform: translateY(var(--lift));
+  }
 }
 
 .card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
@@ -829,10 +929,11 @@ figcaption {
   -webkit-backdrop-filter: blur(var(--blur-m)) saturate(1.4);
 }
 
+/* The pages stand in the middle of the window, whatever the two sides hold. */
 .site-header-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-xs) var(--space-m);
   width: var(--page-width);
   margin-inline: auto;
@@ -879,61 +980,69 @@ figcaption {
   color: var(--accent);
 }
 
-/* The appearance control (#420): System, Light and Dark as real radio buttons,
-   so the arrow keys move the choice. Each input covers its label invisibly; the
-   label's text shows the checked state and the keyboard focus ring. It stays
-   hidden until scripts/main.js wires it, so it never shows without JavaScript. */
-.site-header nav {
-  margin-left: auto;
-}
-
-.theme-switch:not([hidden]) {
-  display: inline-flex;
-  flex: none;
-  gap: var(--space-3xs);
-  padding: var(--space-3xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.theme-switch label {
+/* The appearance control (#420): one icon, with the browser's own menu of System,
+   Light and Dark laid over it unseen, so keys, touch and VoiceOver work as in any
+   menu. It is hidden without JavaScript, which the head's inline script marks with
+   .js before the first paint, so the header has its final shape from the start. */
+.theme-switch {
   position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.theme-switch input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.theme-switch span {
-  padding: var(--space-3xs) var(--space-xs);
+  display: flex;
+  align-items: center;
+  flex: none;
+  justify-self: end;
+  gap: var(--space-3xs);
+  height: 2.75rem;
+  padding-inline: var(--space-xs);
+  margin-inline-end: calc(-1 * var(--space-xs));
   border-radius: var(--radius-pill);
   color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-body);
-  transition: var(--transition-interactive);
 }
 
-.theme-switch label:hover span {
+.theme-switch:is(:root:not(.js) *) {
+  display: none;
+}
+
+.theme-switch:hover {
   color: var(--text);
 }
 
-.theme-switch input:checked + span {
-  background: var(--surface-strong);
-  color: var(--text);
-  box-shadow: var(--shadow-s);
+.theme-switch svg {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.theme-switch input:focus-visible + span {
+.theme-switch .is-more {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.5;
+}
+
+.theme-switch .is-system:is(:root:not([data-theme]) *),
+.theme-switch .is-light:is([data-theme="light"] *),
+.theme-switch .is-dark:is([data-theme="dark"] *) {
+  display: block;
+}
+
+.theme-switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.theme-switch:has(select:focus-visible) {
   outline: 3px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .site-footer {
@@ -1469,6 +1578,50 @@ h1 {
   color: var(--accent);
 }
 
+/* The tab site.mjs puts over the product's column: whose column it is, in the column's own color. */
+.compare-frame {
+  --ours-share: 26%;
+  position: relative;
+  padding-top: 2.25rem;
+}
+
+.compare-frame .table-scroll {
+  border-top-right-radius: 0;
+}
+
+.compare-frame th.is-ours {
+  width: var(--ours-share);
+}
+
+.compare-tab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--ours-share);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* The product's own checks are filled, so its column reads at a glance. */
+.compare-table td.is-ours .yes::before {
+  content: "";
+  display: inline-block;
+  width: 1.375em;
+  height: 1.375em;
+  margin-right: 0.45em;
+  vertical-align: -0.36em;
+  background: var(--accent);
+  -webkit-mask: var(--filled-check) center / contain no-repeat;
+  mask: var(--filled-check) center / contain no-repeat;
+}
+
 .yes,
 .no {
   font-weight: var(--weight-strong);
@@ -1479,8 +1632,28 @@ h1 {
   color: var(--accent);
 }
 
-.no::before {
-  content: "– ";
+/* No and not yet are marks of their own, in the text's color: a cross, and an hourglass for
+   something on its way. */
+:is(.no, .soon)::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+  forced-color-adjust: preserve-parent-color;
+}
+
+.no {
+  --mark: var(--cross-glyph);
+}
+
+.soon {
+  --mark: var(--hourglass-glyph);
+  font-weight: var(--weight-strong);
 }
 
 /* The pills above the comparison table: where WindowHop stands out. */
@@ -1513,7 +1686,7 @@ h1 {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-.faq summary {
+.faq h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
 }
@@ -1597,7 +1770,7 @@ body.is-update {
   border-top: 0;
 }
 
-.is-update .section :is(h1, h2) {
+.is-update .section :is(h1, h2:not(.notes-type)) {
   font-size: var(--text-xl);
 }
 
@@ -1611,6 +1784,7 @@ body.is-update {
   margin-top: var(--space-l);
   font-size: var(--text-lg);
   font-weight: var(--weight-strong);
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-display);
 }
 
@@ -1766,8 +1940,12 @@ body.is-update {
     transition-duration: 0.01ms !important;
   }
 
-  :where(.button, .card-link, .command.is-copyable):hover,
-  :where(.button, .card-link):active {
+  /* As specific as the rules they cancel: inside :where() they would lose to them. */
+  .button:hover,
+  .card-link:hover,
+  .command.is-copyable:hover,
+  .button:active,
+  .card-link:active {
     transform: none;
   }
 }
@@ -1785,20 +1963,32 @@ body.is-update {
 }
 
 @media (max-width: 820px) {
+  .compare-tab {
+    display: none;
+  }
+
+  .compare-frame {
+    padding-top: 0;
+  }
+
+  .compare-frame .table-scroll {
+    border-top-right-radius: var(--radius-xl);
+  }
+
   :root {
     --page-width: min(100% - 1.75rem, 73.75rem);  /* 14px gutters */
-    --header-height: 6rem;                          /* the nav wraps to a second row */
+    --header-height: 7rem;                          /* the nav wraps to a second row */
   }
 
+  /* The nav takes a full-width second row. */
   .site-header-inner {
+    display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
   }
 
-  /* The nav wraps to a full-width second row. */
   .site-header nav {
     order: 1;
-    margin-left: 0;
     justify-content: center;
     width: 100%;
     gap: var(--space-2xs) var(--space-m);

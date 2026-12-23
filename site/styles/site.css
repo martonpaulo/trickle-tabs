@@ -1,0 +1,523 @@
+/* ==========================================================================
+   Trickle Tabs's own drawings on the shared look (#39): the moon and the
+   demonstration of the first screen, the bands that stack like browser tabs, and
+   the pictures of two sections. One meaning on the whole page: cream light is a
+   tab that is awake, and the moon is sleep.
+
+   The first screen keeps the night colors in both appearances. Below it, a color
+   that changes with the appearance uses light-dark(), which follows the visitor's
+   choice through the color-scheme that main.css sets.
+
+   1. Tokens   2. First screen   3. Demonstration   4. Bands   5. Pictures
+   6. Motion   7. Responsive
+   ========================================================================== */
+
+/* --- 1. Tokens --------------------------------------------------------------- */
+
+:root {
+  --tt-moon: #ffc766;
+  --tt-glow: 0 0 44px #ffd48a99;
+  --tt-tab: #653803;
+  --tt-tab-text: #f4d9ad;
+  --tt-tab-hover: #74420a;
+  --tt-tab-waiting: #8a560f;
+  --tt-paper: #fffaf0;
+  --tt-paper-text: #3b2207;
+  --tt-paper-line: #ecd9b8;
+  --tt-favicon-text: #2a1703;
+  --tt-corner: 2.75rem;
+
+  /* Night falls down the page in dark; in light the bands alternate two creams. */
+  --tt-band-1: light-dark(#fffaf0, #663a05);
+  --tt-band-2: light-dark(#fff3dc, #553003);
+  --tt-band-3: light-dark(#fffaf0, #452602);
+  --tt-band-4: light-dark(#fff3dc, #371e02);
+  --tt-band-5: light-dark(#fffaf0, #2b1701);
+  --tt-band-shadow: light-dark(#3b220714, #1d0e0055);
+  --tt-asleep: light-dark(#f3dfb9, #4a2902);
+  --tt-asleep-moon: light-dark(#8a4d08, #c98f3d);
+  --tt-lit: light-dark(#ffffff, #fff3dc);
+  --tt-lit-edge: light-dark(#e3c690, transparent);
+  --tt-spinner: #a8640c;
+  --tt-icon-line: #8a4d08;
+}
+
+/* --- 2. First screen ------------------------------------------------------------ */
+
+.home .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: calc(var(--band-space) + var(--tt-corner));
+  background: radial-gradient(760px 620px at 78% 120px, #a9650f 0%, #8a4f09 42%, var(--hero-bg) 100%);
+}
+
+/* The drawing's title size, a little larger than the shared one on a phone, so the title wraps
+   before the moon. */
+.home .hero h1 {
+  font-size: clamp(2.75rem, 6.6vw, 5.375rem);
+  line-height: 1;
+}
+
+.home .hero-get {
+  justify-items: end;
+  text-align: right;
+}
+
+.home .hero-note {
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-display);
+}
+
+/* The moon over the title: a drawing, behind everything in the first screen. */
+.home .sky {
+  position: absolute;
+  z-index: -1;
+  top: -1.375rem;
+  right: calc(var(--edge) + 16.625rem);
+  width: 14.25rem;
+  pointer-events: none;
+}
+
+/* --- 3. Demonstration ------------------------------------------------------------ */
+
+.demo-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  min-height: 3rem;
+  margin-bottom: 1.125rem;
+}
+
+.demo-ask {
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: clamp(1.3125rem, 2.2vw, 1.75rem);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.demo-count {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Quieter than the main button beside it: a line, no fill. */
+.demo-again {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 50%, transparent);
+  color: inherit;
+  font: var(--weight-display) 1.125rem/1.2 var(--font-display, var(--font-sans));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-again:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.demo-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.demo-tab {
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.25rem;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.125rem;
+  background: var(--tt-tab);
+  color: var(--tt-tab-text);
+  font: 500 1.125rem/1.2 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+.demo-tab i {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.625rem;
+  background: var(--tab);
+  opacity: 0.72;
+  color: var(--tt-favicon-text);
+  font: 600 1.125rem/1 var(--font-sans);
+  font-style: normal;
+}
+
+.demo-tab svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: var(--tt-moon);
+}
+
+.demo-tab.is-awake {
+  background: var(--tt-paper);
+  box-shadow: var(--tt-glow);
+  color: var(--tt-paper-text);
+}
+
+.demo-tab.is-awake i {
+  opacity: 1;
+}
+
+.demo-tab:is(.is-awake, .is-waiting) svg {
+  visibility: hidden;
+}
+
+.demo-tab.is-current {
+  box-shadow: inset 0 0 0 4px var(--tt-moon);
+}
+
+.demo-tab.is-awake.is-current {
+  box-shadow: inset 0 0 0 4px var(--tt-moon), var(--tt-glow);
+}
+
+/* A waiting tab has no title and no icon yet. */
+.demo-tab.is-waiting {
+  color: transparent;
+}
+
+.demo-tab.is-waiting i {
+  background: var(--tt-tab-waiting);
+  color: transparent;
+  animation: tt-wait 1s infinite alternate;
+}
+
+.demo-tab.is-waiting span {
+  width: 72%;
+  height: 0.875rem;
+  border-radius: 0.4375rem;
+  background: var(--tt-tab-waiting);
+}
+
+@keyframes tt-wait {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-tab:not(.is-awake):hover {
+    background: var(--tt-tab-hover);
+  }
+}
+
+.demo-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  min-height: 15.75rem;
+  margin-top: 0.875rem;
+  padding: clamp(1.25rem, 2.6vw, 2.125rem);
+  border-radius: 1.75rem;
+  background: var(--tt-paper);
+  color: var(--tt-paper-text);
+}
+
+.demo-picture {
+  display: grid;
+  place-items: center;
+  height: 11.875rem;
+  border-radius: 1.125rem;
+  background: var(--tab);
+  color: #2a170355;
+  font: 600 6.25rem/1 var(--font-sans);
+}
+
+.demo-lines {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.demo-title {
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+}
+
+.demo-lines i {
+  display: block;
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--tt-paper-line);
+}
+
+/* --- 4. Bands ---------------------------------------------------------------------- */
+
+/* Each band is a browser tab in front of the one above it. */
+.home main > .section {
+  position: relative;
+  margin-top: calc(-1 * var(--tt-corner));
+  padding-bottom: calc(var(--band-space) + var(--tt-corner));
+  border-radius: var(--tt-corner) var(--tt-corner) 0 0;
+  box-shadow: 0 -14px 40px var(--tt-band-shadow);
+}
+
+.home main > :nth-child(2) { background: var(--tt-band-1); }
+.home main > :nth-child(3) { background: var(--tt-band-2); }
+.home main > :nth-child(4) { background: var(--tt-band-3); }
+.home main > :nth-child(5) { background: var(--tt-band-4); }
+.home main > :nth-child(6) { background: var(--tt-band-5); }
+
+/* The footer continues the last band, the sixth child of main. The :has() makes the rule as specific
+   as the one in look.css that it replaces. */
+.home:has(main > :last-child:nth-child(n)) .site-footer {
+  border-top: 0;
+  background: var(--tt-band-5);
+}
+
+/* A link in a sentence of the footer gets the same 44px target as the links beside it. */
+.site-footer p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* The privacy policy is one section with a title per part: each part starts with space above it. */
+.policy > h2:not(:first-child) {
+  margin-top: var(--space-xl);
+}
+
+/* --- 5. Pictures ---------------------------------------------------------------------- */
+
+.compare {
+  display: grid;
+  gap: 1.625rem;
+}
+
+.section .compare h3 {
+  margin-bottom: 0.75rem;
+}
+
+.compare-tabs {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.compare-tabs i {
+  display: grid;
+  place-items: center;
+  height: 3.875rem;
+  border-radius: 1rem 1rem 0.375rem 0.375rem;
+  background: var(--tt-asleep);
+}
+
+.compare-tabs svg {
+  width: 1.5rem;
+  fill: var(--tt-asleep-moon);
+}
+
+.compare-tabs :is(.is-loading, .is-awake) {
+  background: var(--tt-lit);
+  box-shadow: inset 0 0 0 1px var(--tt-lit-edge);
+}
+
+.compare-tabs .is-loading::after {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 4px solid var(--tt-spinner);
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.compare-tabs .is-awake {
+  box-shadow: inset 0 0 0 1px var(--tt-lit-edge), var(--tt-glow);
+}
+
+.keep {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.875rem;
+  padding: 0;
+  list-style: none;
+}
+
+.keep li {
+  display: flex;
+  box-shadow: inset 0 0 0 1px var(--tt-lit-edge);
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 4.75rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--tt-lit);
+  color: var(--tt-paper-text);
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+
+.keep svg {
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  fill: none;
+  stroke: var(--tt-icon-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home #tools .feature-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* --- 6. Motion -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-tab,
+  .demo-tab i {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Forced colors remove every ground: each tab keeps an edge, and the current one a thick edge. */
+@media (forced-colors: active) {
+  .demo-tab,
+  .demo-page,
+  .keep li,
+  .compare-tabs i {
+    border: 1px solid CanvasText;
+  }
+
+  .demo-tab.is-current {
+    border-width: 4px;
+  }
+}
+
+/* --- 7. Responsive ------------------------------------------------------------------------ */
+
+@media (max-width: 1180px) and (min-width: 641px) {
+  .home .sky {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .demo-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-tab {
+    grid-template-columns: 1.875rem minmax(0, 1fr) 1rem;
+    gap: 0.625rem;
+    min-height: 3.5rem;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+  }
+
+  .demo-tab i {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+  .demo-tab svg {
+    width: 1rem;
+  }
+
+  .keep {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home .sky {
+    top: -3.75rem;
+    right: -4.375rem;
+    width: 16.25rem;
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 820px) {
+  .home .hero-get {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .home #tools .feature-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .demo-page {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .demo-picture {
+    height: 6.875rem;
+    font-size: 3.75rem;
+  }
+
+  .compare-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .compare-tabs i {
+    height: 3rem;
+  }
+
+  .keep {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  /* On a phone the title would cross the moon, light text on light yellow: the moon goes above it. */
+  .home .hero {
+    padding-top: 6rem;
+  }
+
+  .home .sky {
+    top: 0.25rem;
+    right: var(--edge);
+    width: 7rem;
+    opacity: 1;
+  }
+}
+
+/* At 320px a word such as Recipes needs the room the icon and the spaces take at 390px. */
+@media (max-width: 400px) {
+  .demo-tab {
+    grid-template-columns: 1.625rem minmax(0, 1fr) 1rem;
+    gap: 0.375rem;
+    padding: 0 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .demo-tab i {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 1rem;
+  }
+}

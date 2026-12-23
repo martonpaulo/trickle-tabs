@@ -10,7 +10,7 @@
 - Benefit-first description: Keeps Brave fast when you open many tabs: background tabs show their title and icon, but load only when you open them.
 - Repository: `martonpaulo/trickle-tabs` (public since 2026-11-29, Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6); the history was rewritten first, [#5](https://github.com/martonpaulo/trickle-tabs/issues/5))
 - Public identifiers: extension name `Trickle Tabs` in `src/manifest.json`; storage keys prefixed `trickle-tabs.`. A Chrome Web Store listing is being prepared ([#36](https://github.com/martonpaulo/trickle-tabs/issues/36), replacing the GitHub-only choice of [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)); until it exists there is no store ID, and Brave derives the extension ID from the folder path.
-- Landing page: <https://trickletabs.martonpaulo.com/> (custom domain in `site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main`. The page links to the latest GitHub Release for the download (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the no-download rule of [#16](https://github.com/martonpaulo/trickle-tabs/issues/16)). Its pages are written by hand in the frame of the shared site library (`styles/main.css` and `scripts/main.js` copied unchanged from Workbench), because the library's hero always prints a download button.
+- Landing page: <https://trickletabs.martonpaulo.com/> (custom domain in `site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main`. The page links to the latest GitHub Release for the download (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the no-download rule of [#16](https://github.com/martonpaulo/trickle-tabs/issues/16)). Its pages are built by the shared site library from `site-source/` (`node ~/.claude/skills/bench-setup/scripts/site.mjs build`), with the product's own look (`theme.look`): the home page is the drawing the owner approved in [martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127), built in [#39](https://github.com/martonpaulo/trickle-tabs/issues/39). Its demonstration and drawings are the site's own `site/styles/site.css` and `site/scripts/home.js`.
 - License: `MIT`
 - Copyright: 2026 Marton Paulo
 - Development language: English.
@@ -40,7 +40,7 @@ Before editing under a path, read the file its row names. A module with rules of
 | :--- | :--- |
 | `src/` | `docs/patterns.md` |
 | `tests/` | `docs/patterns.md` |
-| `site/` | `docs/product.md` |
+| `site/`, `site-source/` | `docs/product.md` |
 
 ## Agent skill paths
 
