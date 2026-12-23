@@ -92,10 +92,11 @@ jobs:
         env:
           SHA: ${{ needs.scope.outputs.sha }}
         run: |
+          # The library's manifest holds the hashes of site/ as built, so check before the versions go in.
+          scripts/validate-site.sh
           cp -R site "$RUNNER_TEMP/site"
           printf '%s\n' "$SHA" > "$RUNNER_TEMP/site/build.txt"
           scripts/version-site-assets.sh --site "$RUNNER_TEMP/site"
-          scripts/validate-site.sh --site "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
