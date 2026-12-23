@@ -68,7 +68,8 @@ jobs:
           # Every input of the published pages: the site, this workflow, and the
           # scripts the build runs on its staged copy.
           CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml \
-            scripts/version-site-assets.sh scripts/validate-site.sh scripts/lib/cli.sh) \
+            scripts/version-site-assets.sh scripts/validate-site.sh scripts/render-download-count.sh \
+            scripts/lib/cli.sh docs/readme/header/count.json) \
             || publish true "diff failed"
           echo "changed published input:"; echo "${CHANGED:-(none)}"
           if [ -n "$CHANGED" ]; then publish true "site changed"; else publish false "site unchanged"; fi
@@ -91,12 +92,16 @@ jobs:
       - name: Stage the site
         env:
           SHA: ${{ needs.scope.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # The library's manifest holds the hashes of site/ as built, so check before the versions go in.
           scripts/validate-site.sh
           cp -R site "$RUNNER_TEMP/site"
           printf '%s\n' "$SHA" > "$RUNNER_TEMP/site/build.txt"
           scripts/version-site-assets.sh --site "$RUNNER_TEMP/site"
+          # The numbers and the README header's round pictures (martonpaulo/workbench#3127); a number GitHub does not
+          # give keeps the last published one, and a count under its minimum is an empty picture.
+          scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^trickle-tabs-[0-9.]+[.]zip$'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site

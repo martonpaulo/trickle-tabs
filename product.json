@@ -1,0 +1,36 @@
+{
+  "id": "trickletabs",
+  "model": "install",
+  "colors": {
+    "action": { "fill": "#ffc766", "text": "#3b2207" },
+    "brand": "#8f5200"
+  },
+  "sentence": "Keeps Brave fast when you open many tabs: background tabs show their title and icon, but load only when you open them.",
+  "cover": {
+    "path": "site/social-card.jpg",
+    "alt": "Trickle Tabs: many tabs, and Brave stays fast. One lit tab under a crescent moon, in front of dimmed tabs that wait.",
+    "offer": "Free and open source, for Brave"
+  },
+  "site": "https://trickletabs.martonpaulo.com/",
+  "glyph": { "path": "design/icon.svg" },
+  "listings": [
+    {
+      "store": "chrome-web-store",
+      "state": "in-review",
+      "issue": "https://github.com/martonpaulo/trickle-tabs/issues/36"
+    }
+  ],
+  "ways": [
+    { "words": "Download for Brave", "url": "https://github.com/martonpaulo/trickle-tabs/releases/latest" }
+  ],
+  "counts": ["downloads", "stars"],
+  "facts": [
+    { "label": "version" },
+    { "label": "released" },
+    { "label": "Brave", "value": "1.96+" }
+  ],
+  "states": [
+    { "label": "validate" },
+    { "label": "deploy" }
+  ]
+}

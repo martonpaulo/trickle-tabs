@@ -1,15 +1,27 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
 <div align="center">
+
+<a href="https://trickletabs.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="Trickle Tabs: many tabs, and Brave stays fast. One lit tab under a crescent moon, in front of dimmed tabs that wait."></a>
 
 # Trickle Tabs
 
 Keeps Brave fast when you open many tabs: background tabs show their title and icon, but load only when you open them.
 
-[![License](https://img.shields.io/badge/license-MIT-0a66c8?style=flat&labelColor=30363d)](LICENSE)
+<a href="https://github.com/martonpaulo/trickle-tabs/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/download-for-brave-dark.svg"><img src="docs/readme/header/download-for-brave-light.svg" height="66" align="middle" alt="Download for Brave"></picture></a> &nbsp; <a href="https://trickletabs.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
 
-[![Validate](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml)
-[![Brave 1.96 or later on macOS, Windows and Linux](https://img.shields.io/badge/Brave-1.96%2B%20on%20macOS%2C%20Windows%20and%20Linux-0a66c8?style=flat&labelColor=30363d)](https://brave.com/latest/)
+<a href="https://github.com/martonpaulo/trickle-tabs/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/downloads-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/downloads-light.svg" height="36" align="middle" alt="See the downloads on GitHub"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/trickle-tabs/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/stars-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/stars-light.svg" height="36" align="middle" alt="See the stars on GitHub"></picture></a>
+
+<a href="https://github.com/martonpaulo/trickle-tabs/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/trickle-tabs?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=8f5200" height="20" alt="version"></a>
+<a href="https://github.com/martonpaulo/trickle-tabs/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/trickle-tabs?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=8f5200" height="20" alt="released"></a>
+<a href="https://github.com/martonpaulo/trickle-tabs/releases"><img src="https://img.shields.io/badge/Brave-1.96%2B-8f5200?style=flat&amp;labelColor=30363d" height="20" alt="Brave 1.96+"></a>
+
+<a href="https://github.com/martonpaulo/trickle-tabs/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/trickle-tabs/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
+<a href="https://github.com/martonpaulo/trickle-tabs/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/trickle-tabs/deploy.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=deploy" height="20" alt="deploy"></a>
 
 </div>
+
+<!-- header:end -->
 
 ## Why Trickle Tabs
 
