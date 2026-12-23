@@ -940,6 +940,22 @@ figcaption {
   padding: var(--space-xs) 0;
 }
 
+/* One or two links look lost in the middle: they stand at the right, beside the appearance
+   control (#3138). They stay in the brand's row on a phone, unless they do not fit. */
+.site-header-inner:not(:has(nav a:nth-child(3))) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.site-header-inner:not(:has(nav a:nth-child(3))) .brand {
+  margin-inline-end: auto;
+}
+
+.site-header-inner:not(:has(nav a:nth-child(3))) nav {
+  order: 0;
+  width: auto;
+}
+
 /* The wordmark is the site's name, not a navigation state: it keeps --text on
    every page. The icon artwork carries its own corners, so it gets no radius. */
 .brand {
