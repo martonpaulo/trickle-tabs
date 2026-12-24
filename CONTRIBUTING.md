@@ -33,7 +33,7 @@ real popup and settings. The submission is in [`docs/chrome-web-store.md`](docs/
 The public page, <https://trickletabs.martonpaulo.com/>, is the static `site/` folder. The `Deploy`
 workflow publishes it after `Validate` passes on `main`. Preview it with
 `python3 -m http.server 8080 --directory site`. `make check` runs `scripts/validate-site.sh`,
-`scripts/text_width_check.py site` and `scripts/version-site-assets.sh --check`; these, with `scripts/lib/cli.sh` and
+`scripts/croqui_check.py site` and `scripts/version-site-assets.sh --check`; these, with `scripts/lib/cli.sh` and
 `scripts/live_build_check.py`, are unchanged copies of Workbench's canonical scripts, so change them
 there and copy them again. The pages come from `site-source/`: edit `site-source/site.json` and its
 fragments, then run `node ~/.claude/skills/bench-setup/scripts/site.mjs build` from the repository root and

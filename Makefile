@@ -9,7 +9,7 @@ check:
 	node -e "JSON.parse(require('fs').readFileSync('src/manifest.json', 'utf8'))"
 	node --test 'tests/unit/*.test.mjs'
 	scripts/validate-site.sh
-	python3 scripts/text_width_check.py site
+	python3 scripts/croqui_check.py site
 	scripts/version-site-assets.sh --check
 	python3 scripts/text_check.py .
 	python3 scripts/issue_links.py . --repo martonpaulo/trickle-tabs
