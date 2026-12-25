@@ -9,6 +9,7 @@ check:
 	node -e "JSON.parse(require('fs').readFileSync('src/manifest.json', 'utf8'))"
 	node --test 'tests/unit/*.test.mjs'
 	scripts/validate-site.sh
+	scripts/release-notes.sh --json | python3 -c 'import json, os, sys; missing = [e["version"] for e in json.load(sys.stdin) if not os.path.isfile("site/release-notes/%s/index.html" % e["version"])]; sys.exit("release notes not built for " + ", ".join(missing) + ": rebuild the site with --releases (AGENTS.md)" if missing else 0)'
 	python3 scripts/croqui_check.py site
 	scripts/version-site-assets.sh --check
 	python3 scripts/text_check.py .

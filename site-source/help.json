@@ -1,0 +1,49 @@
+{
+  "summary": "How to install Trickle Tabs in Brave, what it does after you install it, how to solve common problems, and how to remove it.",
+  "install": [
+    "You need Brave 1.96 or later, on macOS, Windows or Linux. Trickle Tabs is not in an extension store yet: download the zip file from its latest release on GitHub.",
+    "Extract the zip file you downloaded.",
+    "Open brave://extensions and turn on Developer mode.",
+    "Select Load unpacked and choose the extracted folder."
+  ],
+  "first_steps": [
+    "Open many links at once. Each background tab shows its title and icon, then waits. It loads its page only when you open it.",
+    "Select the Trickle Tabs icon in the toolbar to turn it on or off, to put tabs to sleep, and to close duplicate tabs, copy the tabs of a window as Markdown, or save tabs as bookmarks.",
+    "In Settings, choose when unused tabs go to sleep, list the sites that stay always awake, and choose whether only one player plays at a time on each site."
+  ],
+  "problems": [
+    {
+      "question": "A link that works only once stopped working.",
+      "answer": "Open it in the current tab. A waiting tab loads its page twice: once for its title and icon, and once when you open it. A link to reset a password can expire in between."
+    },
+    {
+      "question": "Two videos play at the same time.",
+      "answer": "When you start a player with sound, the other players of the same site pause. Check that \"Play one player at a time on each site\" is on in Settings."
+    },
+    {
+      "question": "A tab with text I typed went to sleep.",
+      "answer": "A tab with text you typed and did not send stays awake. This works only in tabs opened or reloaded after Trickle Tabs was installed or updated."
+    }
+  ],
+  "uninstall": [
+    "Open brave://extensions and select Remove under Trickle Tabs. Your tabs keep working: a waiting or sleeping tab is a normal tab that Brave itself discarded. Brave deletes everything the extension stored."
+  ],
+  "faq": [
+    {
+      "question": "Is it free?",
+      "answer": "Yes. There is no paid version. It is MIT licensed, and anyone can read the code on GitHub."
+    },
+    {
+      "question": "Is it private?",
+      "answer": "Yes. Trickle Tabs makes no network request of its own and sends nothing anywhere. The privacy policy lists everything it reads and stores."
+    },
+    {
+      "question": "What does a waiting tab load?",
+      "answer": "Only its title and icon. While it loads them, Trickle Tabs blocks that tab's video, sound, fonts, frames and scripts. It blocks nothing in any other tab."
+    },
+    {
+      "question": "Which browsers does it support?",
+      "answer": "Only Brave. It is tested on macOS and Linux, not on Windows."
+    }
+  ]
+}

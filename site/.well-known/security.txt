@@ -1,0 +1,5 @@
+Contact: https://github.com/martonpaulo/trickle-tabs/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Policy: https://github.com/martonpaulo/trickle-tabs/security/policy
+Preferred-Languages: en
+Canonical: https://trickletabs.martonpaulo.com/.well-known/security.txt

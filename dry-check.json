@@ -11,6 +11,7 @@
    "scripts/validate-site.sh",
    "scripts/social-card.sh",
    "scripts/render-download-count.sh",
+   "scripts/release-notes.sh",
    "scripts/skd/**",
    "src/vendor/**",
    "site/scripts/main.js"
@@ -34,6 +35,7 @@
   "depth": 1,
   "exclude": [
    "scripts/publish-release.sh",
+   "scripts/release-notes.sh",
    "scripts/render-download-count.sh",
    "scripts/skd/**",
    "src/vendor/**"

@@ -80,27 +80,60 @@
     }
   },
   "icons": [
-    { "rel": "icon", "href": "/favicon.ico", "sizes": "16x16 32x32 48x48" },
-    { "rel": "icon", "type": "image/png", "href": "/favicon-192.png", "sizes": "192x192" },
-    { "rel": "apple-touch-icon", "href": "/apple-touch-icon.png" }
+    {
+      "rel": "icon",
+      "href": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48"
+    },
+    {
+      "rel": "icon",
+      "type": "image/png",
+      "href": "/favicon-192.png",
+      "sizes": "192x192"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "/apple-touch-icon.png"
+    }
   ],
-  "styles": ["/styles/site.css"],
-  "homeScripts": ["/scripts/home.js"],
+  "styles": [
+    "/styles/site.css"
+  ],
+  "homeScripts": [
+    "/scripts/home.js"
+  ],
   "nav": [
-    { "label": "Privacy", "href": "/privacy/" }
+    {
+      "label": "Help",
+      "href": "/help/"
+    },
+    {
+      "label": "Release notes",
+      "href": "/release-notes/"
+    },
+    {
+      "label": "Privacy",
+      "href": "/privacy/"
+    }
   ],
   "footer": {
     "html": "Developed by Marton Paulo · MIT licensed · © <span data-site-year>2026</span> Marton Paulo.",
     "links": [
-      { "label": "Source on GitHub", "href": "https://github.com/martonpaulo/trickle-tabs" },
-      { "label": "Report a bug", "href": "https://github.com/martonpaulo/trickle-tabs/issues/new?template=bug_report.yml&title=Trickle%20Tabs%3A%20" }
+      {
+        "label": "Source on GitHub",
+        "href": "https://github.com/martonpaulo/trickle-tabs"
+      },
+      {
+        "label": "Report a bug",
+        "href": "https://github.com/martonpaulo/trickle-tabs/issues/new?template=bug_report.yml&title=Trickle%20Tabs%3A%20"
+      }
     ]
   },
   "pages": [
     {
       "path": "index.html",
       "title": "Trickle Tabs | Brave tab loader for many tabs",
-      "description": "Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS, Windows and Linux.",
+      "description": "Open many background tabs in Brave without a frozen computer: each tab shows its title and icon, and loads only when you open it. For macOS, Windows, Linux.",
       "sections": [
         {
           "type": "hero",
@@ -110,16 +143,31 @@
           "demo": "demo",
           "demoLabel": "Try it: a browser window with seven tabs that load only when you open them"
         },
-        { "type": "fragment", "name": "how" },
-        { "type": "fragment", "name": "awake" },
+        {
+          "type": "fragment",
+          "name": "how"
+        },
+        {
+          "type": "fragment",
+          "name": "awake"
+        },
         {
           "type": "features",
           "id": "tools",
           "title": "Organize a window without loading its pages",
           "cards": [
-            { "title": "Close duplicate tabs", "text": "Find the same page open twice, and keep one." },
-            { "title": "Copy tabs as Markdown", "text": "Paste the titles and links of a window into your notes." },
-            { "title": "Save tabs as bookmarks", "text": "Check the tabs you want, and save them together in one folder." }
+            {
+              "title": "Close duplicate tabs",
+              "text": "Find the same page open twice, and keep one."
+            },
+            {
+              "title": "Copy tabs as Markdown",
+              "text": "Paste the titles and links of a window into your notes."
+            },
+            {
+              "title": "Save tabs as bookmarks",
+              "text": "Check the tabs you want, and save them together in one folder."
+            }
           ]
         },
         {
@@ -140,14 +188,38 @@
           "id": "privacy",
           "title": "Good to know",
           "items": [
-            { "question": "Is it free?", "answer": "Yes. There is no paid version. It is MIT licensed, and anyone can read the [code](https://github.com/martonpaulo/trickle-tabs)." },
-            { "question": "Is it private?", "answer": "Yes. Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address of each tab only to load it later and to check the sites that stay awake, and it reads how much memory is free. The [privacy policy](/privacy/) lists everything it reads and stores." },
-            { "question": "What does a waiting tab load?", "answer": "Only its title and icon. While it loads them, Trickle Tabs blocks that tab's video, sound, fonts, frames and scripts. It blocks nothing in any other tab." },
-            { "question": "What if I remove it?", "answer": "Your tabs keep working. A waiting or sleeping tab is a normal tab that Brave itself discarded." },
-            { "question": "What about links that work only once?", "answer": "Open them in the current tab. A waiting tab loads its page twice: once for its title and icon, and once when you open it. A link to reset a password can expire in between." },
-            { "question": "What if two videos play?", "answer": "When you start a player with sound, the other players of the same site pause. A setting turns this off." },
-            { "question": "Is the text I type safe?", "answer": "A tab with text you typed and did not send stays awake. This works only in tabs opened or reloaded after Trickle Tabs was installed or updated." },
-            { "question": "Which browsers does it support?", "answer": "Only Brave. It is tested on macOS and Linux, not on Windows." }
+            {
+              "question": "Is it free?",
+              "answer": "Yes. There is no paid version. It is MIT licensed, and anyone can read the [code](https://github.com/martonpaulo/trickle-tabs)."
+            },
+            {
+              "question": "Is it private?",
+              "answer": "Yes. Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address of each tab only to load it later and to check the sites that stay awake, and it reads how much memory is free. The [privacy policy](/privacy/) lists everything it reads and stores."
+            },
+            {
+              "question": "What does a waiting tab load?",
+              "answer": "Only its title and icon. While it loads them, Trickle Tabs blocks that tab's video, sound, fonts, frames and scripts. It blocks nothing in any other tab."
+            },
+            {
+              "question": "What if I remove it?",
+              "answer": "Your tabs keep working. A waiting or sleeping tab is a normal tab that Brave itself discarded."
+            },
+            {
+              "question": "What about links that work only once?",
+              "answer": "Open them in the current tab. A waiting tab loads its page twice: once for its title and icon, and once when you open it. A link to reset a password can expire in between."
+            },
+            {
+              "question": "What if two videos play?",
+              "answer": "When you start a player with sound, the other players of the same site pause. A setting turns this off."
+            },
+            {
+              "question": "Is the text I type safe?",
+              "answer": "A tab with text you typed and did not send stays awake. This works only in tabs opened or reloaded after Trickle Tabs was installed or updated."
+            },
+            {
+              "question": "Which browsers does it support?",
+              "answer": "Only Brave. It is tested on macOS and Linux, not on Windows."
+            }
           ]
         }
       ]
@@ -164,16 +236,10 @@
           "title": "Privacy policy",
           "summary": "Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer. Last updated: 22 December 2026."
         },
-        { "type": "fragment", "name": "privacy-policy" }
-      ]
-    },
-    {
-      "path": "404.html",
-      "title": "Page not found | Trickle Tabs",
-      "description": "There is nothing at this address on the Trickle Tabs website.",
-      "noindex": true,
-      "sections": [
-        { "type": "fragment", "name": "not-found" }
+        {
+          "type": "fragment",
+          "name": "privacy-policy"
+        }
       ]
     }
   ]
