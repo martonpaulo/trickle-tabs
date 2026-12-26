@@ -5,6 +5,7 @@
     "/",
     "/help/",
     "/release-notes/",
+    "/privacy/",
     "/404.html",
     "/robots.txt",
     "/sitemap.xml",
@@ -12,6 +13,29 @@
     "/build.txt"
   ],
   "report_bug": "https://github.com/martonpaulo/trickle-tabs/issues/new?template=bug_report.yml&title=Trickle%20Tabs%3A%20",
+  "privacy": {
+    "summary": "Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer.",
+    "collected": [
+      "Nothing. The extension makes no network request of its own. It has no account, no analytics, no crash reports and no advertising. Nobody, including its developer, receives any data from it.",
+      "To decide which tab waits, loads or sleeps, it reads these facts in Brave, on your computer only: the address and title of each tab, to load a waiting tab later and to check the sites that stay awake; whether a tab is pinned, plays sound, or is the tab you look at; and how much memory the computer has free.",
+      "It reads whether a site may send you notifications, from Brave's own site settings, and does not change them.",
+      "It checks whether a page holds text you typed and did not send. It checks only whether the field is empty, and never keeps, copies or sends the text. It also checks whether a page plays sound, so that only one player of a site plays at a time.",
+      "It reads the names of your bookmark folders only when you choose to save tabs as bookmarks, and it changes your bookmarks only then.",
+      "It uses this data only to decide which tab waits, loads or sleeps, and to run the tools you choose in its menu. The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
+      "While a waiting tab loads only its title and icon, the extension blocks that tab's video, sound, fonts, frames and scripts. It blocks nothing in any other tab.",
+      "It pauses the other players of a site when you start one, and you can turn this off in the settings. Before a tab goes to sleep, it puts a moon before the tab's title. It changes nothing else in the pages you read.",
+      "This website sets no cookies, has no analytics and loads nothing from another server."
+    ],
+    "kept": "In Brave's extension storage on your computer. It never syncs this data to other devices. It stores its on or off state, its settings with your list of sites that stay awake, the number of tabs it put to sleep today, the queue of waiting tabs with their addresses, and which tabs hold unsent text or keep playing. When you choose Light or Dark on this website, your browser keeps that choice for this website only.",
+    "services": [
+      "Nobody. The data is never sold, and never used for advertising or for any other purpose.",
+      "This website is hosted on GitHub Pages, and GitHub may record your IP address for security, as the GitHub privacy statement describes."
+    ],
+    "retention": "The queue of waiting tabs, and which tabs hold unsent text or keep playing, stay until Brave closes. The on or off state, the settings and today's number of sleeping tabs stay until you remove the extension. When you remove Trickle Tabs, Brave deletes everything the extension stored.",
+    "rights": "Trickle Tabs holds no data about you, so there is nothing to ask for, correct or delete. You can change its settings at any time, and remove the extension to delete what it stored. A change to this policy appears on this page with a new date.",
+    "contact": "info@martonpaulo.com",
+    "changed": "2026-12-26"
+  },
   "model": "install",
   "colors": {
     "action": {

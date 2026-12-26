@@ -335,11 +335,6 @@
   min-height: 2.75rem;
 }
 
-/* The privacy policy is one section with a title per part: each part starts with space above it. */
-.policy > h2:not(:first-child) {
-  margin-top: var(--space-xl);
-}
-
 /* --- 5. Pictures ---------------------------------------------------------------------- */
 
 .compare {

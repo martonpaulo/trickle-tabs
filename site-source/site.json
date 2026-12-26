@@ -223,24 +223,6 @@
           ]
         }
       ]
-    },
-    {
-      "path": "privacy/index.html",
-      "title": "Privacy policy | Trickle Tabs",
-      "description": "Trickle Tabs collects nothing and sends nothing. What the Brave extension reads and stores on your computer, and what this website does.",
-      "crumb": "Privacy policy",
-      "sections": [
-        {
-          "type": "page-hero",
-          "id": "privacy-page",
-          "title": "Privacy policy",
-          "summary": "Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer. Last updated: 22 December 2026."
-        },
-        {
-          "type": "fragment",
-          "name": "privacy-policy"
-        }
-      ]
     }
   ]
 }

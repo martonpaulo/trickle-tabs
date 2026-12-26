@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Privacy policy | Trickle Tabs</title>
-  <meta name="description" content="Trickle Tabs collects nothing and sends nothing. What the Brave extension reads and stores on your computer, and what this website does.">
+  <meta name="description" content="Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer.">
   <link rel="canonical" href="https://trickletabs.martonpaulo.com/privacy/">
   <meta name="theme-color" content="#573002" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fffaf0" media="(prefers-color-scheme: light)">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Trickle Tabs">
   <meta property="og:title" content="Privacy policy | Trickle Tabs">
-  <meta property="og:description" content="Trickle Tabs collects nothing and sends nothing. What the Brave extension reads and stores on your computer, and what this website does.">
+  <meta property="og:description" content="Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer.">
   <meta property="og:url" content="https://trickletabs.martonpaulo.com/privacy/">
   <meta property="og:image" content="https://trickletabs.martonpaulo.com/social-card.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="Trickle Tabs: many tabs, and Brave stays fast. One lit tab under a crescent moon, in front of dimmed tabs that wait.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy policy | Trickle Tabs">
-  <meta name="twitter:description" content="Trickle Tabs collects nothing and sends nothing. What the Brave extension reads and stores on your computer, and what this website does.">
+  <meta name="twitter:description" content="Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer.">
   <meta name="twitter:image" content="https://trickletabs.martonpaulo.com/social-card.jpg">
   <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
        this ran, and a stored appearance choice applies without a flash (#420). -->
@@ -67,48 +67,64 @@
   </header>
 
   <main id="main">
-    <section class="page-hero" aria-labelledby="privacy-page-title">
+    <section class="page-hero" aria-labelledby="page-title">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <ol>
           <li><a href="/">Trickle Tabs</a></li>
           <li aria-current="page">Privacy policy</li>
         </ol>
       </nav>
-      <h1 id="privacy-page-title">Privacy policy</h1>
-      <p class="hero-summary">Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer. Last updated: 22 December 2026.</p>
+      <h1 id="page-title">Privacy policy</h1>
+      <p class="hero-summary">Trickle Tabs collects nothing and sends nothing. Everything it reads and stores stays in Brave on your computer.</p>
     </section>
 
-    <section class="section policy" aria-label="Policy">
-      <h2 id="collects-title">What Trickle Tabs collects</h2>
+    <section class="section" id="collected" aria-labelledby="collected-title">
+      <h2 id="collected-title">What it collects</h2>
       <p>Nothing. The extension makes no network request of its own. It has no account, no analytics, no crash reports and no advertising. Nobody, including its developer, receives any data from it.</p>
-      <h2 id="reads-title">What it reads on your computer</h2>
-      <p>To decide which tab waits, loads or sleeps, the extension reads these facts in Brave, on your computer only:</p>
-      <ul class="policy-list">
-        <li>the address and title of each tab, to load a waiting tab later and to check the sites that stay awake;</li>
-        <li>whether a tab plays sound, is pinned, or is the tab you look at;</li>
-        <li>whether a site may send you notifications, from Brave's own site settings, without changing them;</li>
-        <li>how much memory the computer has free;</li>
-        <li>whether a page holds text you typed and did not send. It checks only whether the field is empty, and never keeps, copies or sends the text;</li>
-        <li>whether a page plays sound, so that only one player of a site plays at a time;</li>
-        <li>the names of your bookmark folders, only when you choose to save tabs as bookmarks.</li>
-      </ul>
-      <h2 id="stores-title">What it stores</h2>
-      <p>The extension stores its data in Brave's extension storage on your computer. It never syncs this data to other devices.</p>
-      <ul class="policy-list">
-        <li>Until you remove the extension: its on or off state, its settings with your list of sites that stay awake, and the number of tabs it put to sleep today.</li>
-        <li>Until Brave closes: the queue of waiting tabs, with their addresses, and which tabs hold unsent text or keep playing.</li>
-      </ul>
-      <p>It changes your bookmarks only when you choose to save tabs as bookmarks. When you remove Trickle Tabs, Brave deletes everything the extension stored.</p>
-      <h2 id="blocks-title">What it blocks</h2>
+      <p>To decide which tab waits, loads or sleeps, it reads these facts in Brave, on your computer only: the address and title of each tab, to load a waiting tab later and to check the sites that stay awake; whether a tab is pinned, plays sound, or is the tab you look at; and how much memory the computer has free.</p>
+      <p>It reads whether a site may send you notifications, from Brave's own site settings, and does not change them.</p>
+      <p>It checks whether a page holds text you typed and did not send. It checks only whether the field is empty, and never keeps, copies or sends the text. It also checks whether a page plays sound, so that only one player of a site plays at a time.</p>
+      <p>It reads the names of your bookmark folders only when you choose to save tabs as bookmarks, and it changes your bookmarks only then.</p>
+      <p>It uses this data only to decide which tab waits, loads or sleeps, and to run the tools you choose in its menu. The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
       <p>While a waiting tab loads only its title and icon, the extension blocks that tab's video, sound, fonts, frames and scripts. It blocks nothing in any other tab.</p>
-      <h2 id="changes-title">What it changes in a page</h2>
       <p>It pauses the other players of a site when you start one, and you can turn this off in the settings. Before a tab goes to sleep, it puts a moon before the tab's title. It changes nothing else in the pages you read.</p>
-      <h2 id="use-title">How it uses this data</h2>
-      <p>Only to decide which tab waits, loads or sleeps, and to run the tools you choose in its menu. The data is never sold, and never used for advertising or for any other purpose. The use of information received from Google APIs will adhere to the <a target="_blank" href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq" rel="noopener">Chrome Web Store User Data Policy<span class="visually-hidden"> (opens in a new tab)</span></a>, including the Limited Use requirements.</p>
-      <h2 id="website-title">This website</h2>
-      <p>This website sets no cookies, has no analytics and loads nothing from another server. When you choose Light or Dark, your browser keeps that choice for this website only. The website is hosted on GitHub Pages, and GitHub may record your IP address for security, as the <a target="_blank" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement<span class="visually-hidden"> (opens in a new tab)</span></a> describes.</p>
-      <h2 id="contact-title">Changes and contact</h2>
-      <p>A change to this policy appears on this page with a new date. For a question about this policy, email <a href="mailto:info@martonpaulo.com">info@martonpaulo.com</a>.</p>
+      <p>This website sets no cookies, has no analytics and loads nothing from another server.</p>
+    </section>
+
+    <section class="section" id="kept" aria-labelledby="kept-title">
+      <h2 id="kept-title">Where it is kept</h2>
+      <p>In Brave's extension storage on your computer. It never syncs this data to other devices. It stores its on or off state, its settings with your list of sites that stay awake, the number of tabs it put to sleep today, the queue of waiting tabs with their addresses, and which tabs hold unsent text or keep playing. When you choose Light or Dark on this website, your browser keeps that choice for this website only.</p>
+    </section>
+
+    <section class="section" id="shared" aria-labelledby="shared-title">
+      <h2 id="shared-title">Shared with</h2>
+      <p>Nobody. The data is never sold, and never used for advertising or for any other purpose.</p>
+      <p>This website is hosted on GitHub Pages, and GitHub may record your IP address for security, as the GitHub privacy statement describes.</p>
+    </section>
+
+    <section class="section" id="sign-in" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Sign-in services</h2>
+      <p>It signs in to no service.</p>
+    </section>
+
+    <section class="section" id="retention" aria-labelledby="retention-title">
+      <h2 id="retention-title">How long</h2>
+      <p>The queue of waiting tabs, and which tabs hold unsent text or keep playing, stay until Brave closes. The on or off state, the settings and today's number of sleeping tabs stay until you remove the extension. When you remove Trickle Tabs, Brave deletes everything the extension stored.</p>
+    </section>
+
+    <section class="section" id="rights" aria-labelledby="rights-title">
+      <h2 id="rights-title">Your rights</h2>
+      <p>Trickle Tabs holds no data about you, so there is nothing to ask for, correct or delete. You can change its settings at any time, and remove the extension to delete what it stored. A change to this policy appears on this page with a new date.</p>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p>For a question about your data, write to <a href="mailto:info@martonpaulo.com">info@martonpaulo.com</a>. <a target="_blank" href="https://github.com/martonpaulo/trickle-tabs/issues/new?template=bug_report.yml&amp;title=Trickle%20Tabs%3A%20" rel="noopener">Report a bug<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+    </section>
+
+    <section class="section" id="changed" aria-labelledby="changed-title">
+      <h2 id="changed-title">Last changed</h2>
+      <p>December 26, 2026.</p>
     </section>
   </main>
 
