@@ -22,6 +22,7 @@ import {
   ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, isCallSite, keepsAwake, memoryIsLow, previewStep, sameSite,
   tabsToSleep, withDefaults,
 } from './rules.js';
+import { VERSION_KEY, upgradeStoredData } from './stored-data.js';
 
 const { MESSAGES } = globalThis;
 const BADGE_COLOR = '#5e5e62'; // Leo --leo-color-primitive-neutral-40: a quiet gray on light and dark toolbars
@@ -46,6 +47,8 @@ const ready = (async () => {
   if (stored[STATE_KEY]) state = { ...state, ...stored[STATE_KEY] };
   ruleTabs = 'unknown'; // session rules outlive the worker; set them again from the saved state
   await syncPreviewRules();
+  const upgrade = upgradeStoredData(await browser.storage.local.get(VERSION_KEY));
+  if (Object.keys(upgrade).length) await browser.storage.local.set(upgrade);
   const local = await browser.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   enabled = local[ENABLED_KEY] ?? true;
   settings = withDefaults(local[SETTINGS_KEY]);

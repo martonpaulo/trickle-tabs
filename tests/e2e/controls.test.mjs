@@ -47,6 +47,13 @@ after(async () => {
   await site?.close();
 });
 
+// A new profile holds no data yet; the worker's start writes the version of the stored data (#41).
+test('the worker records the version of the stored data', { skip }, async () => {
+  const version = () => browser.evaluate(worker, "chrome.storage.local.get('trickle-tabs.version').then((s) => s['trickle-tabs.version'] ?? null)");
+  await patience.until(async () => (await version()) === 1, 'the worker to record the stored data version');
+  assert.equal(await version(), 1);
+});
+
 test('"Put other tabs to sleep now" puts every other web tab to sleep at once', { skip }, async () => {
   const popup = await openPage('popup.html');
   await browser.evaluate(popup, "document.getElementById('sleep-now').click(); true");
