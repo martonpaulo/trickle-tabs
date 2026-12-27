@@ -1,10 +1,9 @@
 {
   "summary": "How to install Trickle Tabs in Brave, what it does after you install it, how to solve common problems, and how to remove it.",
   "install": [
-    "You need Brave 1.96 or later, on macOS, Windows or Linux. Trickle Tabs is not in an extension store yet: download the zip file from its latest release on GitHub.",
-    "Extract the zip file you downloaded.",
-    "Open brave://extensions and turn on Developer mode.",
-    "Select Load unpacked and choose the extracted folder."
+    "You need Brave 1.96 or later, on macOS, Windows or Linux.",
+    "In Brave, open Trickle Tabs in the Chrome Web Store, select Add to Brave, then Add extension. Brave updates it by itself.",
+    "Without the store: download the zip file from the latest release on GitHub and extract it. Open brave://extensions, turn on Developer mode, select Load unpacked and choose the extracted folder. Brave does not update this copy by itself."
   ],
   "first_steps": [
     "Open many links at once. Each background tab shows its title and icon, then waits. It loads its page only when you open it.",

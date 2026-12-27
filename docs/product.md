@@ -98,9 +98,10 @@ title and icon, and each tab loads when you open it. The browser test in
   ([#35](https://github.com/martonpaulo/trickle-tabs/issues/35)). Windows is untested, and a report from
   it is welcome (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing
   the macOS-only rule of 2026-10-01).
-- **Distribution is a GitHub Release.** Each version ships as `trickle-tabs-<version>.zip` on the
-  repository's Releases page, loaded with **Load unpacked** from the extracted folder. A
-  Chrome Web Store listing is being prepared as a second channel, in
+- **Distribution is the Chrome Web Store and a GitHub Release.** The
+  [store listing](https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg), public since 2026-12, updates by itself. Each version also ships as
+  `trickle-tabs-<version>.zip` on the repository's Releases page, loaded with **Load unpacked** from
+  the extracted folder. The listing's texts and answers are in
   [`docs/chrome-web-store.md`](chrome-web-store.md) (Decided on
   [#36](https://github.com/martonpaulo/trickle-tabs/issues/36)). Brave stays the only supported browser there too.
 - Uses native Brave features first, as the owner asked. What Brave 1.96.60 offers natively is in
@@ -125,5 +126,5 @@ title and icon, and each tab loads when you open it. The browser test in
 | Public page at trickletabs.martonpaulo.com; it links to the latest GitHub Release for the download | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16), changed by [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Public repository, for anyone using Brave on a slow or low-memory computer | `AGENTS.md`, Project identity; [Who it is for](#who-it-is-for) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Brave on macOS, Windows and Linux; verified on macOS and Linux, and the gap is written down | [Constraints](#constraints) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6), replacing the macOS-only rule of 2026-10-01) |
-| A GitHub Release with a zip, and a Chrome Web Store listing in preparation | [Constraints](#constraints) (Decided on [#36](https://github.com/martonpaulo/trickle-tabs/issues/36), replacing the GitHub-only choice of [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)) |
+| The Chrome Web Store listing, and a GitHub Release with a zip | [Constraints](#constraints) (Decided on [#36](https://github.com/martonpaulo/trickle-tabs/issues/36), replacing the GitHub-only choice of [#8](https://github.com/martonpaulo/trickle-tabs/issues/8)) |
 | Home page with a demonstration, from the drawing the owner approved, built by the shared site library with Trickle Tabs's own look | `AGENTS.md`, Project identity (Decided on [martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127), built in [#39](https://github.com/martonpaulo/trickle-tabs/issues/39)) |

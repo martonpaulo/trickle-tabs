@@ -1,4 +1,5 @@
 {
- "stores": [],
- "picture": "771354b4db2adcc35308b458141dca3710b948b9450c33dd48a9b84e385fddbb"
+  "stores": ["chrome-web-store"],
+  "line": "8c7e1946f887bc741f9c0007b8d7dd3adaab0e768d19f395ea99b811a4595749",
+  "picture": "5b7f1d357ec038be782e5cc927c31de4c46bb93dd58a8a3dabe17e63de5d20d1"
 }

@@ -1,14 +1,13 @@
 {
   "start": "<!-- header:start: written by readme_header.py from product.json; never edit by hand -->",
   "end": "<!-- header:end -->",
-  "product": "587315ab9b110f0f6dc3a420b1b84b042535e1fd8624c95e711f1c3a62b65c74",
-  "block": "90188a3d97169e3fd2019b75f118549ac16cc1b31d8f48d4de2376b988e28823",
+  "product": "efc40cb5876a1be0d4d160b659eecb63948528f336b3bcdd7fda8bff09ceb1b3",
+  "block": "44ffdc67cd8908ce3505b7024566c41e0b14010d23661a5ccf78343e306342d5",
   "pictures": {
-    "count.json": "3ab72aefedb9bf4e09b5a05a7792624294bd6a353ed8993ef9899f162f9af47b",
-    "download-for-brave-dark.svg": "f8eeb8c997f65f9d5b4b84d09dee2c8cbb09f32a85a8ad32841b4c8b6c65d373",
-    "download-for-brave-light.svg": "f8eeb8c997f65f9d5b4b84d09dee2c8cbb09f32a85a8ad32841b4c8b6c65d373",
+    "chrome-web-store.png": "fbf289fca885e58a1507cc8c69a9df68f35e83e683825b3ad6cd617b0a17d79c",
+    "count.json": "b2a0f90d79316a0dba669350b1cee51c2f847380c0eb4892da18deda08025a31",
     "website-dark.svg": "db4d1c3b41b6f7fee99c6431abebe82e82430bf8a57bece6964287997c4d6b22",
-    "website-light.svg": "a9352c34c89c581775e533da27ed512d6b376821683f4d33533ec05d97a90b84"
+    "website-light.svg": "ad13bc76e6b6fbd686e21794c843a8349385e55bb93b9a7d86354ecb73cd2b48"
   },
   "kept": ["card.json", "sums.json"]
 }

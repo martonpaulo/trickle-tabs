@@ -8,9 +8,9 @@
 
 Keeps Brave fast when you open many tabs: background tabs show their title and icon, but load only when you open them.
 
-<a href="https://github.com/martonpaulo/trickle-tabs/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/download-for-brave-dark.svg"><img src="docs/readme/header/download-for-brave-light.svg" height="66" align="middle" alt="Download for Brave"></picture></a> &nbsp; <a href="https://trickletabs.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
+<a href="https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg"><img src="docs/readme/header/chrome-web-store.png" height="66" align="middle" alt="Available in the Chrome Web Store"></a> &nbsp; <a href="https://trickletabs.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
 
-<a href="https://github.com/martonpaulo/trickle-tabs/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/downloads-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/downloads-light.svg" height="36" align="middle" alt="The number of downloads on GitHub"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/trickle-tabs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/stars-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/stars-light.svg" height="36" align="middle" alt="The number of stars on GitHub"></picture></a>
+<a href="https://github.com/martonpaulo/trickle-tabs/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/downloads-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/downloads-light.svg" height="36" align="middle" alt="The number of downloads on GitHub"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/trickle-tabs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/stars-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/stars-light.svg" height="36" align="middle" alt="The number of stars on GitHub"></picture></a> &nbsp; <a href="https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trickletabs.martonpaulo.com/readme/chrome-web-store-users-dark.svg"><img src="https://trickletabs.martonpaulo.com/readme/chrome-web-store-users-light.svg" height="36" align="middle" alt="The number of Chrome users"></picture></a>
 
 <a href="https://github.com/martonpaulo/trickle-tabs/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/trickle-tabs?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=8f5200" height="20" alt="version"></a>
 <a href="https://github.com/martonpaulo/trickle-tabs/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/trickle-tabs?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=8f5200" height="20" alt="released"></a>
@@ -51,13 +51,18 @@ Brave 1.96 or later on macOS, Windows or Linux. Other browsers are not supported
 
 ## Install
 
+Open [Trickle Tabs in the Chrome Web Store](https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg) in Brave, select **Add to Brave**, then
+**Add extension**. Brave updates it by itself.
+
+Without the store:
+
 1. Download `trickle-tabs-<version>.zip` from the [latest release](https://github.com/martonpaulo/trickle-tabs/releases/latest) and extract it. Keep the extracted folder: Brave reads the extension from it.
 2. Open `brave://extensions` and turn on **Developer mode**.
 3. Select **Load unpacked** and choose the extracted folder.
 
-To update, extract the newer zip over the same folder (or into a new one), then select the reload
-button of Trickle Tabs in `brave://extensions`. The extension is not in an extension store, so
-Brave does not update it by itself.
+To update a copy loaded this way, extract the newer zip over the same folder (or into a new one),
+then select the reload button of Trickle Tabs in `brave://extensions`. Brave does not update it by
+itself.
 
 To run the code from the repository instead, clone it and choose its `src` folder in step 3.
 
@@ -106,7 +111,7 @@ stays responsive. A tab whose page is not loaded yet loads when you open it.
 | Background tabs still load at the same time | Open `brave://extensions` and check that Trickle Tabs is on and shows no error. |
 | A tab shows no title for a while | It is waiting in the queue; with many tabs, the last ones wait about a minute. Open it to load it now. |
 | A tab shows its address instead of its title | The page did not send a title within 6 seconds. Open the tab once; it keeps the title after that. |
-| The extension disappeared after you moved the folder | Select **Load unpacked** again and choose the new folder. |
+| The extension disappeared after you moved the folder | Select **Load unpacked** again and choose the new folder, or add it from the Chrome Web Store. |
 
 ## Privacy
 

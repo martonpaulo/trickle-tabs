@@ -57,8 +57,8 @@
   "listings": [
     {
       "store": "chrome-web-store",
-      "state": "in-review",
-      "issue": "https://github.com/martonpaulo/trickle-tabs/issues/36"
+      "state": "published",
+      "url": "https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg"
     }
   ],
   "ways": [

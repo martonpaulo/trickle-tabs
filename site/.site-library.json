@@ -1,11 +1,11 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "f6ac6cc45d58604ccd17d312464e41ff12a9d06f",
+  "revision": "7ec7c2e2a3149419e828de7166e1aafdb7dc582e",
   "files": {
     "404.html": "3d9c3d45f3e3ec35b082b326c7d3ab33d9746a84f305ca7ec9b9aea5525cc586",
     "410.html": "95a5aa284b607fa7b04523f85652bc559447b2d61eb0d4bdc88d9d68429f1ed2",
-    "help/index.html": "9737ae677ec305d8930bd666ff1896997059bd59f5bb64bfd16ff998ea07598c",
-    "index.html": "dac42dfa881b51880628753f6edb523be06cda63bba195b02a29f08bc6256991",
+    "help/index.html": "e9062846f5a4320eb52747b15ca3a241f82f8c556cb6c0cfb461f6e77adbcf89",
+    "index.html": "6fa8513a458c61491ea3340348f53e066e531fa11b063857dea4f83e23989f9f",
     "privacy/index.html": "b209af5c61d10d1722ce5aa140e6b27bad3b22cbdb041aa54194940c43ff9575",
     "release-notes/0.1.0/index.html": "e2de8a937543531fce81251e3de037522b9ff21f495be7c866bcc1f9a790a869",
     "release-notes/0.2.0/index.html": "f387fed861a962edc6b515c12deff3714379ff73a0411ae8881c17fe00bef46b",

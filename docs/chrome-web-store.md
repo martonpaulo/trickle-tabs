@@ -1,7 +1,8 @@
 # Chrome Web Store submission
 
 Everything the owner needs to publish Trickle Tabs on the Chrome Web Store
-([#36](https://github.com/martonpaulo/trickle-tabs/issues/36)). Nothing is submitted yet. Only the
+([#36](https://github.com/martonpaulo/trickle-tabs/issues/36)). The owner submitted 0.3.1 on 2026-12-23,
+and the listing is public: <https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg>. Only the
 owner registers, pays, uploads and submits. The store's rules were read on 2026-12-22.
 
 ## Contents
@@ -243,12 +244,12 @@ sites. Run it when the interface changes. The sizes are those of
 
 The place of the store button on the website is the home page's main piece, the
 `Download for Brave` button that `site-source/site.json` draws today from `product.downloadUrl`
-([#39](https://github.com/martonpaulo/trickle-tabs/issues/39)). Until the store page is public, the
-site offers only the direct download and says that Trickle Tabs is in no extension store, in the
-install section's `note`.
+([#39](https://github.com/martonpaulo/trickle-tabs/issues/39)).
 
-When the store page is public, the official "Available in the Chrome Web Store" button takes that
-place, unchanged, and the direct download becomes a quieter second way. The shared site library does
-not draw a store button yet, so that step waits for it
-([martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127)). In the same
-change, the install note and its steps change to the store.
+The store page is public. The install section's note and steps, the help page and the README now
+lead with the store and keep the direct download as the second way. The official "Available in the
+Chrome Web Store" button takes the main piece's place, unchanged, once the shared site library draws a
+store button ([martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127)); until
+then the main piece stays the direct download. `product.json` records the listing as `published`, the
+README header shows the store's badge, the social card names the store, and the daily deploy reads its
+number of users (`scripts/store_counts.py`).
