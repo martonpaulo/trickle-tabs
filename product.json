@@ -33,8 +33,8 @@
     ],
     "retention": "The queue of waiting tabs, and which tabs hold unsent text or keep playing, stay until Brave closes. The on or off state, the settings and today's number of sleeping tabs stay until you remove the extension. When you remove Trickle Tabs, Brave deletes everything the extension stored.",
     "rights": "Trickle Tabs holds no data about you, so there is nothing to ask for, correct or delete. You can change its settings at any time, and remove the extension to delete what it stored. A change to this policy appears on this page with a new date.",
-    "contact": "info@martonpaulo.com",
-    "changed": "2026-12-26"
+    "contact": "info+trickletabs@martonpaulo.com",
+    "changed": "2026-12-27"
   },
   "model": "install",
   "colors": {
