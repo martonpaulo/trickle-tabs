@@ -49,6 +49,7 @@
       ],
       "js": [
         "messages.js",
+        "browser/page.js",
         "content/unsaved-text.js"
       ],
       "run_at": "document_idle",
@@ -68,6 +69,7 @@
       ],
       "js": [
         "messages.js",
+        "browser/page.js",
         "content/one-player.js",
         "content/sleep-mark.js"
       ],

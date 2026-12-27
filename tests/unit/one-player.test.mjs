@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { runInNewContext } from 'node:vm';
+import { createContext, runInContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../src/content/one-player.js', import.meta.url), 'utf8');
+// The manifest loads the browser edge before the content script, so the fake page does too.
+const edge = readFileSync(new URL('../../src/browser/page.js', import.meta.url), 'utf8');
 
 // Runs the content script against a fake page: one player, a person's click that can expire, and
 // the messages the script sends to Trickle Tabs.
@@ -13,7 +15,7 @@ function page() {
   const activation = { isActive: true };
   class HTMLMediaElement {}
   const media = Object.assign(new HTMLMediaElement(), { paused: false, muted: false, volume: 1 });
-  runInNewContext(source, {
+  const context = createContext({
     HTMLMediaElement,
     crypto: { randomUUID: () => 'frame' },
     navigator: { userActivation: activation },
@@ -21,8 +23,9 @@ function page() {
     addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
     chrome: { runtime: { id: 'x', sendMessage: async (message) => { sent.push(message); return {}; }, onMessage: { addListener() {} } } },
     MESSAGES: { playerStarted: 'playerStarted' },
-    globalThis: { MESSAGES: { playerStarted: 'playerStarted' } },
   });
+  runInContext(edge, context);
+  runInContext(source, context);
   const fire = (type) => { for (const listener of listeners[type] ?? []) listener({ type, target: media }); };
   return { media, activation, fire, starts: () => sent.map((m) => m.byUser) };
 }

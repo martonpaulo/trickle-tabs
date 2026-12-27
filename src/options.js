@@ -1,3 +1,4 @@
+import * as browser from './browser/api.js';
 import { copy } from './copy.js';
 import { $, notify } from './dom.js';
 import { DEFAULT_KEEP_AWAKE, SETTINGS_KEY, normalizeSite, ratioToPercent, withDefaults } from './rules.js';
@@ -7,11 +8,11 @@ const IDLE_CHOICES = [5, 10, 15, 30, 60, 120, null];
 const LOW_CHOICES = [1, 2, 3, 5, 10, null];
 const MAX_AWAKE_CHOICES = [4, 6, 8, 12, 16, 24, null];
 
-let settings = withDefaults((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
+let settings = withDefaults((await browser.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
 
 async function save(next) {
   settings = next;
-  await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+  await browser.storage.local.set({ [SETTINGS_KEY]: settings });
   notify($('saved'), copy.saved);
   render();
 }
@@ -106,7 +107,7 @@ $('nav-awake').textContent = copy.awakeSection;
 $('nav-about').textContent = copy.aboutSection;
 $('about-section').textContent = copy.aboutSection;
 $('about-name').textContent = copy.name;
-const { version } = chrome.runtime.getManifest();
+const { version } = browser.runtime.getManifest();
 $('about-version').textContent = copy.aboutVersion(version);
 $('about-report').href = withReportFields($('about-report').href, { version, system: navigator.userAgent });
 $('about-author-text').textContent = copy.aboutMadeBy;

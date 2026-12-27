@@ -3,7 +3,7 @@
 (() => {
   let original = null;
 
-  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  globalThis.PAGE_BROWSER.onMessage((message, sender, reply) => {
     if (message?.type !== globalThis.MESSAGES.sleepMark) return;
     if (message.mark) {
       original ??= document.title;

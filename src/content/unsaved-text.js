@@ -16,7 +16,7 @@
   function report(value) {
     if (value === unsaved) return;
     unsaved = value;
-    chrome.runtime.sendMessage({ type: globalThis.MESSAGES.unsavedText, unsaved }).catch(() => {});
+    globalThis.PAGE_BROWSER.send({ type: globalThis.MESSAGES.unsavedText, unsaved }).catch(() => {});
   }
 
   addEventListener('input', (event) => {

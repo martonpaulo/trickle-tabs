@@ -12,9 +12,10 @@
 // tab; a player that starts on its own while another one of the site plays pauses itself.
 //
 // The browser stops this service worker when it is idle, so the queue is kept in
-// chrome.storage.session, and an alarm repairs any work a stopped worker left unfinished.
+// browser.storage.session, and an alarm repairs any work a stopped worker left unfinished.
 
 import './messages.js';
+import * as browser from './browser/api.js';
 import { copy } from './copy.js';
 import { knownToNotify, loadFacts, notifies } from './facts.js';
 import {
@@ -41,21 +42,21 @@ let settings = withDefaults();
 const timers = new Map();
 
 const ready = (async () => {
-  const stored = await chrome.storage.session.get(STATE_KEY);
+  const stored = await browser.storage.session.get(STATE_KEY);
   if (stored[STATE_KEY]) state = { ...state, ...stored[STATE_KEY] };
   ruleTabs = 'unknown'; // session rules outlive the worker; set them again from the saved state
   await syncPreviewRules();
-  const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
+  const local = await browser.storage.local.get([ENABLED_KEY, SETTINGS_KEY]);
   enabled = local[ENABLED_KEY] ?? true;
   settings = withDefaults(local[SETTINGS_KEY]);
-  await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
-  await chrome.alarms.create(SWEEP_ALARM, { periodInMinutes: 1 });
+  await browser.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
+  await browser.alarms.create(SWEEP_ALARM, { periodInMinutes: 1 });
   await sweep();
 })();
 
 // Saves the state, and keeps the light-preview rules on exactly the tabs in preview.
 async function save() {
-  await chrome.storage.session.set({ [STATE_KEY]: state });
+  await browser.storage.session.set({ [STATE_KEY]: state });
   await syncPreviewRules();
 }
 
@@ -80,7 +81,7 @@ async function syncPreviewRules() {
   const key = JSON.stringify(tabsFor);
   if (key === ruleTabs) return;
   ruleTabs = key;
-  await chrome.declarativeNetRequest.updateSessionRules({
+  await browser.declarativeNetRequest.updateSessionRules({
     removeRuleIds: PREVIEW_RULES.map((r) => r.id),
     addRules: PREVIEW_RULES
       .filter((r) => tabsFor[r.appliesTo].length)
@@ -111,10 +112,10 @@ function coalesced(task) {
 
 // The toolbar icon shows how many tabs sleep, or "off".
 const refreshBadge = coalesced(async () => {
-  const sleeping = (await chrome.tabs.query({})).filter(isAsleep).length;
+  const sleeping = (await browser.tabs.query({})).filter(isAsleep).length;
   const text = !enabled ? 'off' : sleeping > 0 ? String(sleeping) : '';
-  await chrome.action.setBadgeText({ text });
-  await chrome.action.setTitle({ title: enabled ? `Trickle Tabs: ${sleeping} sleeping` : 'Trickle Tabs: off' });
+  await browser.action.setBadgeText({ text });
+  await browser.action.setTitle({ title: enabled ? `Trickle Tabs: ${sleeping} sleeping` : 'Trickle Tabs: off' });
 });
 
 // Checks the idle time and the limit of awake tabs when the person changes tabs or a page loads,
@@ -128,9 +129,9 @@ const checkSleep = coalesced(async () => {
 async function countSlept(count) {
   if (count === 0) return;
   const today = dayOf(new Date());
-  const { [STATS_KEY]: stats } = await chrome.storage.local.get(STATS_KEY);
+  const { [STATS_KEY]: stats } = await browser.storage.local.get(STATS_KEY);
   const sleptToday = stats?.day === today ? stats.slept : 0;
-  await chrome.storage.local.set({ [STATS_KEY]: { day: today, slept: sleptToday + count } });
+  await browser.storage.local.set({ [STATS_KEY]: { day: today, slept: sleptToday + count } });
 }
 
 // A site stays awake when it is in the keep-awake list or may send notifications.
@@ -141,7 +142,7 @@ const staysAwake = async (url) => keepsAwake(url, settings) || notifies(url);
 // no content script, such as a tab that never loaded, gets no mark.
 const MARK_TIMEOUT_MS = 500;
 async function markTitle(tabId, mark) {
-  const sent = chrome.tabs.sendMessage(tabId, { type: MESSAGES.sleepMark, mark }, { frameId: 0 }).catch(() => {});
+  const sent = browser.tabs.sendMessage(tabId, { type: MESSAGES.sleepMark, mark }, { frameId: 0 }).catch(() => {});
   await Promise.race([sent, new Promise((resolve) => { setTimeout(resolve, MARK_TIMEOUT_MS); })]);
 }
 
@@ -149,7 +150,7 @@ async function markTitle(tabId, mark) {
 // "audible" flag turns false a moment after it hears nothing, as in a quiet passage or at a low
 // volume, while the player still plays. A page that does not answer in time counts as silent.
 async function playsSound(tabId) {
-  const asked = chrome.tabs.sendMessage(tabId, { type: MESSAGES.playsSound }).catch(() => undefined);
+  const asked = browser.tabs.sendMessage(tabId, { type: MESSAGES.playsSound }).catch(() => undefined);
   const answer = await Promise.race([asked, new Promise((resolve) => { setTimeout(resolve, MARK_TIMEOUT_MS); })]);
   return answer?.playing === true;
 }
@@ -159,7 +160,7 @@ async function playsSound(tabId) {
 async function discard(tabId, { mark = true } = {}) {
   if (mark) await markTitle(tabId, copy.sleepMark);
   try {
-    const tab = await chrome.tabs.discard(tabId);
+    const tab = await browser.tabs.discard(tabId);
     return tab?.id ?? null;
   } catch (error) {
     console.warn(`Trickle Tabs: could not discard tab ${tabId}: ${error.message}`);
@@ -187,7 +188,7 @@ async function hold(tabId, url) {
   const newId = await discard(tabId, { mark: false });
   if (newId === null) return;
   if (await notifies(url)) {
-    await chrome.tabs.update(newId, { url }).catch(() => {});
+    await browser.tabs.update(newId, { url }).catch(() => {});
     return;
   }
   state.queue.push({ tabId: newId, url });
@@ -202,7 +203,7 @@ async function startPreview(tabId, url, { navigate }) {
   if (!navigate) return;
   // Navigating to its URL loads a discarded background tab.
   try {
-    await chrome.tabs.update(tabId, { url });
+    await browser.tabs.update(tabId, { url });
   } catch {
     await finishPreview(tabId);
   }
@@ -212,7 +213,7 @@ async function finishPreview(tabId) {
   if (!state.previewing[tabId]) return;
   // Discarding a tab before its first page commits leaves it blank, its address lost (#30): a slow
   // server or a busy machine keeps the preview until the page commits, checked again each period.
-  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  const tab = await browser.tabs.get(tabId).catch(() => null);
   // Another event may have finished or moved this preview while the tab was read.
   if (!state.previewing[tabId]) return;
   if (tab && !tab.url && tab.pendingUrl) {
@@ -235,7 +236,7 @@ async function pump() {
 // Repairs the work a stopped service worker left: previews whose timer was lost, tabs that no
 // longer exist, and a queue that stopped moving.
 async function sweep() {
-  const open = new Set((await chrome.tabs.query({})).map((t) => t.id));
+  const open = new Set((await browser.tabs.query({})).map((t) => t.id));
   const before = JSON.stringify(state);
   state.queue = state.queue.filter((q) => open.has(q.tabId));
   state.fresh = state.fresh.filter((id) => open.has(id));
@@ -261,23 +262,23 @@ async function sweep() {
 // and removes that mark from tabs this extension marked when their site no longer stays awake.
 async function markAwakeSites() {
   const marked = new Set(state.marked);
-  const tabs = await chrome.tabs.query({});
+  const tabs = await browser.tabs.query({});
   const withFacts = await loadFacts(tabs);
   for (const tab of tabs.map(withFacts)) {
     const awake = isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || isCallSite(tab.url) || tab.notifies);
     try {
       if (awake && tab.autoDiscardable !== false) {
-        await chrome.tabs.update(tab.id, { autoDiscardable: false });
+        await browser.tabs.update(tab.id, { autoDiscardable: false });
         marked.add(tab.id);
       } else if (!awake && marked.has(tab.id)) {
-        await chrome.tabs.update(tab.id, { autoDiscardable: true });
+        await browser.tabs.update(tab.id, { autoDiscardable: true });
         marked.delete(tab.id);
       }
     } catch {
       marked.delete(tab.id); // The tab was closed.
     }
   }
-  const open = new Set((await chrome.tabs.query({})).map((t) => t.id));
+  const open = new Set((await browser.tabs.query({})).map((t) => t.id));
   const next = [...marked].filter((id) => open.has(id));
   if (JSON.stringify(next) !== JSON.stringify(state.marked)) {
     state.marked = next;
@@ -289,9 +290,9 @@ async function markAwakeSites() {
 // "now" puts every tab that may sleep to sleep at once, whatever its idle time.
 async function sleepIdleTabs({ now = false } = {}) {
   if (!enabled && !now) return 0;
-  const memory = await chrome.system.memory.getInfo().catch(() => undefined);
+  const memory = await browser.system.memory.getInfo().catch(() => undefined);
   const busy = new Set([...state.queue.map((q) => q.tabId), ...Object.keys(state.previewing).map(Number)]);
-  const all = await chrome.tabs.query({});
+  const all = await browser.tabs.query({});
   const withFacts = await loadFacts(all);
   // Tabs this extension marked stay awake because of their site, so the mark is not a separate reason.
   const tabs = all.map(withFacts).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
@@ -309,19 +310,19 @@ async function sleepIdleTabs({ now = false } = {}) {
 // Puts the tab the person is looking at to sleep and goes back to the tab used before it.
 // A tab the person is looking at cannot be discarded, so another tab becomes active first.
 async function sleepThisTab() {
-  const [current] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const [current] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
   if (!current || !isWebUrl(current.url)) return false;
-  const others = (await chrome.tabs.query({ windowId: current.windowId })).filter((t) => t.id !== current.id);
+  const others = (await browser.tabs.query({ windowId: current.windowId })).filter((t) => t.id !== current.id);
   const previous = others.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
   if (!previous) return false;
-  await chrome.tabs.update(previous.id, { active: true });
+  await browser.tabs.update(previous.id, { active: true });
   const slept = (await discard(current.id)) !== null;
   if (slept) await countSlept(1);
   refreshBadge();
   return slept;
 }
 
-chrome.tabs.onCreated.addListener(async (tab) => {
+browser.tabs.onCreated.addListener(async (tab) => {
   await ready;
   if (!enabled || tab.active || tab.pinned) return;
   const url = tab.pendingUrl || tab.url;
@@ -335,7 +336,7 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   }
 });
 
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   await ready;
   if (state.fresh.includes(tabId)) {
     const url = tab.pendingUrl || tab.url;
@@ -371,29 +372,29 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     preview.startedAt = Date.now();
     await save();
     setTimer(tabId, PREVIEW_TIMEOUT_MS);
-    await chrome.tabs.reload(tabId).catch(() => finishPreview(tabId));
+    await browser.tabs.reload(tabId).catch(() => finishPreview(tabId));
     return;
   }
   if (changeInfo.status === 'complete') setTimer(tabId, preview.icon ? 0 : ICON_GRACE_MS);
   await save();
 });
 
-chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+browser.tabs.onActivated.addListener(async ({ tabId }) => {
   await ready;
   const waiting = state.queue.find((q) => q.tabId === tabId);
   const previewing = Boolean(state.previewing[tabId]);
   forget(tabId);
   await save();
   // A tab discarded before it loaded has no page to reload, so load its URL now.
-  if (waiting) await chrome.tabs.update(tabId, { url: waiting.url }).catch(() => {});
+  if (waiting) await browser.tabs.update(tabId, { url: waiting.url }).catch(() => {});
   // A tab opened during its preview misses what the preview blocked, so load it again in full.
-  if (previewing) await chrome.tabs.reload(tabId).catch(() => {});
+  if (previewing) await browser.tabs.reload(tabId).catch(() => {});
   await pump();
   checkSleep();
 });
 
 // The browser gives a tab a new ID when it discards or prerenders it; keep tracking the same tab.
-chrome.tabs.onReplaced.addListener(async (addedId, removedId) => {
+browser.tabs.onReplaced.addListener(async (addedId, removedId) => {
   await ready;
   state.fresh = state.fresh.map((id) => (id === removedId ? addedId : id));
   state.keepPlaying = state.keepPlaying.map((id) => (id === removedId ? addedId : id));
@@ -412,7 +413,7 @@ chrome.tabs.onReplaced.addListener(async (addedId, removedId) => {
   await save();
 });
 
-chrome.tabs.onRemoved.addListener(async (tabId) => {
+browser.tabs.onRemoved.addListener(async (tabId) => {
   await ready;
   forget(tabId);
   delete state.unsaved[tabId];
@@ -422,13 +423,13 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   refreshBadge();
 });
 
-chrome.alarms.onAlarm.addListener(async (alarm) => {
+browser.alarms.onAlarm.addListener(async (alarm) => {
   await ready;
   if (alarm.name === SWEEP_ALARM) await sweep();
 });
 
 // The popup and the settings page change these values; this worker reacts to them.
-chrome.storage.onChanged.addListener(async (changes, area) => {
+browser.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
   await ready;
   if (changes[ENABLED_KEY]) {
@@ -460,7 +461,7 @@ let lastStart = null;
 async function anotherPlays(source) {
   const other = (tab) => tab.id !== source.id && !isCallSite(tab.url) && sameSite(tab.url, source.url) && !state.keepPlaying.includes(tab.id);
   if (lastStart && other({ id: lastStart.tabId, url: lastStart.url }) && Date.now() - lastStart.at < SOUND_ICON_DELAY_MS) return true;
-  return (await chrome.tabs.query({ audible: true })).some(other);
+  return (await browser.tabs.query({ audible: true })).some(other);
 }
 
 // A player started with sound. When the person started it, every page of the same site pauses its
@@ -474,10 +475,10 @@ async function playerStarted(source, frame, byUser) {
   if (state.keepPlaying.includes(source.id) || state.previewing[source.id]) return {};
   if (!byUser) return { pauseSelf: await anotherPlays(source) };
   lastStart = { tabId: source.id, url: source.url, at: Date.now() };
-  const tabs = await chrome.tabs.query({ discarded: false });
+  const tabs = await browser.tabs.query({ discarded: false });
   await Promise.all(tabs
     .filter((tab) => sameSite(tab.url, source.url) && !isCallSite(tab.url) && !state.keepPlaying.includes(tab.id))
-    .map((tab) => chrome.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
+    .map((tab) => browser.tabs.sendMessage(tab.id, { type: MESSAGES.pauseMedia, frame }).catch(() => {})));
   return {};
 }
 
@@ -503,7 +504,7 @@ const handlers = {
   },
 };
 
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
+browser.runtime.onMessage.addListener((message, sender, reply) => {
   const handle = handlers[message?.type];
   if (!handle) return false;
   ready.then(() => handle(message, sender)).then(reply);

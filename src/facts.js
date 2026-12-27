@@ -1,6 +1,7 @@
 // Facts about tabs that the tab object does not carry: whether the page holds typed text not sent
 // yet (reported by the content script), and whether the site may send notifications (a site the
 // person allowed to notify is a chat or a mail client). Used by the service worker and the popup.
+import * as browser from './browser/api.js';
 import { STATE_KEY, isWebUrl } from './rules.js';
 
 const originOf = (url) => (isWebUrl(url) ? new URL(url).origin : null);
@@ -12,7 +13,7 @@ const knownNotifying = new Set();
 async function notifyingOrigins(origins) {
   const allowed = new Set();
   await Promise.all(origins.map(async (origin) => {
-    const { setting } = await chrome.contentSettings.notifications.get({ primaryUrl: `${origin}/` }).catch(() => ({}));
+    const { setting } = await browser.contentSettings.notifications.get({ primaryUrl: `${origin}/` }).catch(() => ({}));
     if (setting === 'allow') allowed.add(origin);
     else knownNotifying.delete(origin);
   }));
@@ -25,7 +26,7 @@ export const knownToNotify = (url) => knownNotifying.has(originOf(url));
 
 // Returns a function that adds the facts to a tab: tab => ({ ...tab, unsavedText, notifies }).
 export async function loadFacts(tabs) {
-  const { [STATE_KEY]: state } = await chrome.storage.session.get(STATE_KEY);
+  const { [STATE_KEY]: state } = await browser.storage.session.get(STATE_KEY);
   const unsaved = new Set(Object.keys(state?.unsaved ?? {}).map(Number));
   const origins = [...new Set(tabs.map((tab) => originOf(tab.url)).filter(Boolean))];
   const notifying = await notifyingOrigins(origins);

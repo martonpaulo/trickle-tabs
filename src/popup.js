@@ -1,4 +1,5 @@
 import './messages.js';
+import * as browser from './browser/api.js';
 import { copy } from './copy.js';
 import { $, notify } from './dom.js';
 import { loadFacts } from './facts.js';
@@ -19,7 +20,7 @@ let view;
 let confirmTimer;
 
 async function renderMemory(settings, enabled) {
-  const memory = await chrome.system.memory.getInfo().catch(() => undefined);
+  const memory = await browser.system.memory.getInfo().catch(() => undefined);
   const low = memoryIsLow(memory, settings);
   // Low memory is said in words as well as in color.
   $('memory-label').textContent = low ? copy.memoryLow : copy.memoryLabel;
@@ -35,11 +36,11 @@ async function renderMemory(settings, enabled) {
 }
 
 async function render() {
-  const local = await chrome.storage.local.get([ENABLED_KEY, SETTINGS_KEY, STATS_KEY]);
+  const local = await browser.storage.local.get([ENABLED_KEY, SETTINGS_KEY, STATS_KEY]);
   const enabled = local[ENABLED_KEY] ?? true;
   const settings = withDefaults(local[SETTINGS_KEY]);
-  const tabs = (await chrome.tabs.query({})).filter((t) => isAsleep(t) || isWebUrl(t.url || t.pendingUrl));
-  const [current] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tabs = (await browser.tabs.query({})).filter((t) => isAsleep(t) || isWebUrl(t.url || t.pendingUrl));
+  const [current] = await browser.tabs.query({ active: true, currentWindow: true });
 
   $('name').textContent = copy.name;
   $('enabled').checked = enabled;
@@ -65,7 +66,7 @@ async function render() {
   $('kept').textContent = copy.keptBecause[reason] ?? '';
   $('kept').hidden = !copy.keptBecause[reason];
 
-  const { [STATE_KEY]: state } = await chrome.storage.session.get(STATE_KEY);
+  const { [STATE_KEY]: state } = await browser.storage.session.get(STATE_KEY);
   $('playing-row').hidden = !(web && enabled && settings.onePlayerPerSite);
   $('playing-label').textContent = copy.keepPlaying;
   $('playing-help').textContent = copy.keepPlayingHelp;
@@ -84,7 +85,7 @@ await render();
 setInterval(() => renderMemory(view.settings, view.enabled), MEMORY_REFRESH_MS);
 
 $('enabled').addEventListener('change', async (event) => {
-  await chrome.storage.local.set({ [ENABLED_KEY]: event.target.checked });
+  await browser.storage.local.set({ [ENABLED_KEY]: event.target.checked });
   await render();
 });
 
@@ -93,18 +94,18 @@ $('keep').addEventListener('change', async (event) => {
   // Unchecking removes every list entry that covers this site, such as "slack.com" for "app.slack.com".
   const list = settings.keepAwake.filter((site) => !keepsAwake(current.url, { keepAwake: [site] }));
   if (event.target.checked) list.push(normalizeSite(current.url));
-  await chrome.storage.local.set({ [SETTINGS_KEY]: { ...settings, keepAwake: list } });
+  await browser.storage.local.set({ [SETTINGS_KEY]: { ...settings, keepAwake: list } });
   await render();
 });
 
 $('playing').addEventListener('change', async (event) => {
-  await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.keepPlaying, tabId: view.current.id, keep: event.target.checked });
+  await browser.runtime.sendMessage({ type: globalThis.MESSAGES.keepPlaying, tabId: view.current.id, keep: event.target.checked });
   await render();
 });
 
 $('sleep-now').addEventListener('click', async () => {
   $('sleep-now').disabled = true;
-  const { count } = await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepNow });
+  const { count } = await browser.runtime.sendMessage({ type: globalThis.MESSAGES.sleepNow });
   await render();
   notify($('result'), copy.sleptNow(count));
 });
@@ -119,11 +120,11 @@ $('sleep-this').addEventListener('click', async () => {
     return;
   }
   clearTimeout(confirmTimer);
-  await chrome.runtime.sendMessage({ type: globalThis.MESSAGES.sleepThisTab });
+  await browser.runtime.sendMessage({ type: globalThis.MESSAGES.sleepThisTab });
   window.close();
 });
 
-$('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+$('settings').addEventListener('click', () => browser.runtime.openOptionsPage());
 
 // Text that does not change while the popup is open.
 for (const [id, text] of Object.entries({
@@ -144,8 +145,8 @@ $('actions').setAttribute('aria-label', copy.actions);
 // The tools for the tabs of this window open a view of their own, as a submenu does, and come
 // back to the main view with their result. Reading a tab's title and URL never wakes a sleeping tab.
 const windowTabs = async () => {
-  const { [STATE_KEY]: state } = await chrome.storage.session.get(STATE_KEY);
-  return withQueuedUrls(await chrome.tabs.query({ currentWindow: true }), state);
+  const { [STATE_KEY]: state } = await browser.storage.session.get(STATE_KEY);
+  return withQueuedUrls(await browser.tabs.query({ currentWindow: true }), state);
 };
 
 // Focus moves to the back button of a tool view, and back to the row that opened it.
@@ -245,7 +246,7 @@ $('duplicates-view').addEventListener('submit', async (event) => {
   event.preventDefault();
   const ids = checkedIds('duplicates-view');
   if (ids.length === 0) return;
-  await chrome.tabs.remove(ids);
+  await browser.tabs.remove(ids);
   await render();
   showView('main-view', copy.closedTabs(ids.length));
 });
@@ -256,7 +257,7 @@ $('bookmark-tabs').addEventListener('click', async () => {
     notify($('result'), copy.noWebTabs);
     return;
   }
-  const folders = bookmarkFolders(await chrome.bookmarks.getTree());
+  const folders = bookmarkFolders(await browser.bookmarks.getTree());
   $('folder').replaceChildren(...folders.map((folder) => new Option(folder.name, folder.id)));
   $('bookmarks-list').replaceChildren(...tabs.map((tab) => tabChoice(tab, true, tab.url)));
   $('bookmarks-all').checked = true;
@@ -281,7 +282,7 @@ $('bookmarks-view').addEventListener('submit', async (event) => {
   const chosen = webTabs(await windowTabs()).filter((tab) => ids.has(tab.id));
   if (chosen.length === 0) return;
   const folder = $('folder').selectedOptions[0];
-  for (const tab of chosen) await chrome.bookmarks.create(bookmarkFor(tab, folder.value));
+  for (const tab of chosen) await browser.bookmarks.create(bookmarkFor(tab, folder.value));
   showView('main-view', copy.savedBookmarks(chosen.length, folder.textContent));
 });
 
