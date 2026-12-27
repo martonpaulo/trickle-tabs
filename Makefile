@@ -22,9 +22,12 @@ check:
 test:
 	node --test --test-concurrency=1 'tests/e2e/*.test.mjs'
 
-## package: zip the contents of src/ (manifest at the archive root) into dist/trickle-tabs-<version>.zip
+## package: zip only the files package-files.txt names, paths inside src/ (manifest at the archive root),
+## into $(DIST)/trickle-tabs-<version>.zip; tests/unit/package.test.mjs compares the list and the archive
+DIST ?= dist
 package:
 	version=$$(node -p "require('./src/manifest.json').version") && \
-	mkdir -p dist && rm -f "dist/trickle-tabs-$$version.zip" && \
-	(cd src && zip -r -X -q "../dist/trickle-tabs-$$version.zip" . -x '*.DS_Store') && \
-	echo "dist/trickle-tabs-$$version.zip"
+	mkdir -p "$(DIST)" && rm -f "$(DIST)/trickle-tabs-$$version.zip" && \
+	archive="$$(cd "$(DIST)" && pwd)/trickle-tabs-$$version.zip" && \
+	(cd src && zip -X -q "$$archive" -@ < ../package-files.txt) && \
+	echo "$(DIST)/trickle-tabs-$$version.zip"

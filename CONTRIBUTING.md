@@ -16,7 +16,7 @@ select the reload button in `brave://extensions` after each change.
 | `make validate` | Runs every check: the static checks, then the browser test. |
 | `make check` | Checks the JavaScript syntax, the manifest and the site in `site/`; needs Node, Bash and Python 3. |
 | `make test` | Opens a headless Brave with a temporary profile and tests background tabs on a local site. |
-| `make package` | Zips `src/` into `dist/trickle-tabs-<version>.zip`, the file a release carries. |
+| `make package` | Zips the files `package-files.txt` names, paths inside `src/`, into `dist/trickle-tabs-<version>.zip`, the file a release carries. |
 
 `make test` skips the browser test when no Chromium browser is installed. Set `BROWSER_PATH` to use
 another Chromium browser.
