@@ -174,8 +174,8 @@
           "type": "install",
           "id": "availability",
           "title": "Install it",
-          "text": "You need Brave 1.96 or later, on macOS, Windows or Linux.",
-          "note": "The button downloads the zip file of its [latest release on GitHub](https://github.com/martonpaulo/trickle-tabs/releases/latest), which you load with **Load unpacked** in `brave://extensions` and Brave does not update. For updates by themselves, add it from the Chrome Web Store:",
+          "text": "You need Brave 1.96 or later, on macOS, Windows or Linux. Add it from the Chrome Web Store with these steps, and Brave updates it by itself.",
+          "note": "Or use the button: it downloads the zip file of the [latest release on GitHub](https://github.com/martonpaulo/trickle-tabs/releases/latest), which you load with **Load unpacked** in `brave://extensions`. Brave does not update that copy.",
           "steps": [
             "Open [Trickle Tabs in the Chrome Web Store](https://chromewebstore.google.com/detail/trickle-tabs/aphndoefahloioaaeamfjocojdpamnpg) in Brave.",
             "Select **Add to Brave**, then **Add extension**.",
