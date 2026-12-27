@@ -7,6 +7,10 @@ on:
     workflows: [Validate]
     types: [completed]
     branches: [main]
+  # Once a day the last deployed commit is published again, so the download and store numbers stay
+  # current (martonpaulo/workbench#3146).
+  schedule:
+    - cron: '41 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,6 +24,7 @@ jobs:
   scope:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
@@ -42,8 +47,11 @@ jobs:
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          publish() { echo "publish=$1" >> "$GITHUB_OUTPUT"; echo "publish=$1: $2"; exit 0; }
-          echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          # A doubt publishes the candidate, except in the daily run, which publishes only the commit already live.
+          publish() {
+            if [ "$EVENT" = schedule ]; then echo "publish=false" >> "$GITHUB_OUTPUT"; echo "publish=false: $2"; exit 0; fi
+            echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"; echo "publish=$1" >> "$GITHUB_OUTPUT"; echo "publish=$1: $2"; exit 0
+          }
 
           # Manual dispatch is the explicit recovery path: always publish.
           [ "$EVENT" = workflow_dispatch ] && publish true "manual dispatch"
@@ -60,6 +68,11 @@ jobs:
             if [ "$ok" = true ]; then LAST=$sha; break; fi
           done <<< "$deployments"
 
+          # The daily run publishes the commit already live again, never an unvalidated newer one.
+          if [ "$EVENT" = schedule ] && [ -n "$LAST" ]; then
+            echo "sha=$LAST" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"; echo "publish=true: daily numbers for $LAST"; exit 0
+          fi
+
           [ -n "$LAST" ] || publish true "no successful deployment found"
           git cat-file -e "$LAST^{commit}" 2>/dev/null || publish true "last deployed $LAST not fetchable"
 
@@ -68,7 +81,7 @@ jobs:
           # Every input of the published pages: the site, this workflow, and the
           # scripts the build runs on its staged copy.
           CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml \
-            scripts/version-site-assets.sh scripts/validate-site.sh scripts/render-download-count.sh \
+            scripts/version-site-assets.sh scripts/validate-site.sh scripts/render-download-count.sh scripts/store_counts.py \
             scripts/lib/cli.sh docs/readme/header/count.json) \
             || publish true "diff failed"
           echo "changed published input:"; echo "${CHANGED:-(none)}"
@@ -102,6 +115,8 @@ jobs:
           # The numbers and the README header's round pictures (martonpaulo/workbench#3127); a number GitHub does not
           # give keeps the last published one, and a count under its minimum is an empty picture.
           scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^trickle-tabs-[0-9.]+[.]zip$'
+          # Each published store's own number, shown from 100 (martonpaulo/workbench#3146).
+          python3 scripts/store_counts.py --site "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
