@@ -90,5 +90,41 @@
     {
       "label": "deploy"
     }
+  ],
+  "frozen": [
+    {
+      "what": "a family of storage keys",
+      "value": "trickle-tabs.",
+      "files": [
+        "src/rules.js",
+        "src/background.js",
+        "src/stored-data.js"
+      ],
+      "state": "kept",
+      "reason": "each installed copy keeps its settings, state and stats under it in chrome.storage"
+    },
+    {
+      "what": "a Chrome Web Store item",
+      "value": "aphndoefahloioaaeamfjocojdpamnpg",
+      "files": [
+        "AGENTS.md",
+        "docs/chrome-web-store.md",
+        "README.md",
+        "site-source/site.json"
+      ],
+      "state": "kept",
+      "reason": "the Chrome Web Store holds it, and installed copies update through it"
+    },
+    {
+      "what": "a public address",
+      "value": "trickletabs.martonpaulo.com",
+      "files": [
+        "site/CNAME",
+        "site-source/site.json",
+        "product.json"
+      ],
+      "state": "kept",
+      "reason": "visitors' links, the store listing and search engines hold it, and DNS points it at GitHub Pages"
+    }
   ]
 }
