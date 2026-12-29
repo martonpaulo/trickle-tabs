@@ -1,6 +1,6 @@
 // Makes the Chrome Web Store images in design/chrome-web-store/: five screenshots of 1280x800 and two
 // promotional tiles. The popup and the settings page are the real ones, in a headless Brave with a
-// temporary profile and invented sites. Run on a Mac, as they use the system font: node scripts/store-images.mjs
+// temporary profile and invented sites. The settings and popup use the system font, so make all the pictures on one computer: node scripts/store-images.mjs
 import { createServer } from 'node:http';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,10 +20,12 @@ const SLEEPING_MOON = '#FFD68C';
 const START_URL = 'http://home.example/';
 const HTTP_OK = 200;
 const PORT = 9392;
+const PREVIEWS_LIMIT_MS = 60000; // the tabs load two at a time, each waiting two seconds for its icon
 const POPUP_SCALE = 1.12;
 const SETTINGS_SCALE = 1.25;
 const SLEPT_TODAY = 31;
 const FREE_SHARE = 0.62;
+const GROUPS = ['Claude', 'Travel'];
 
 const PAGES = [
   ['kitchen.example', 'Lentil soup with lemon'], ['kitchen.example', 'Bread for beginners'], ['kitchen.example', 'Ten quick lunches'],
@@ -62,6 +64,8 @@ async function openPage(url, { before, size, scale }) {
 }
 
 async function picture(page, clip) {
+  // A switch can still be moving, and the address of a settings section scrolls the page to it.
+  await browser.evaluate(page, 'document.getAnimations().forEach((animation) => animation.finish()); scrollTo(0, 0); true');
   const { result } = await browser.send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) }, page);
   return result.data;
 }
@@ -84,7 +88,7 @@ try {
   const extension = await browser.evaluate(worker, 'chrome.runtime.id');
   await browser.evaluate(worker, `Promise.all(${JSON.stringify([...PAGES, ...DUPLICATES])}.map(({ url }) => chrome.tabs.create({ url, active: false }))).then(() => true)`);
   const count = PAGES.length + DUPLICATES.length;
-  await patience.until(() => browser.evaluate(worker, `chrome.tabs.query({}).then((tabs) => tabs.filter((tab) => tab.discarded && tab.title && tab.url.includes('.example/')).length === ${count})`), 'every tab to sleep with its title');
+  await patience.until(() => browser.evaluate(worker, `chrome.tabs.query({}).then((tabs) => tabs.filter((tab) => tab.discarded && tab.title && tab.url.includes('.example/')).length === ${count})`), 'every tab to sleep with its title', { minLimitMs: PREVIEWS_LIMIT_MS });
 
   // The popup opens over a page in Brave. Here it is a tab of its own, so it is told which tab it is
   // over, and how much memory is free, which would differ on each computer.
@@ -119,6 +123,7 @@ try {
   await settings('screenshot-2-sleep.png', 'sleep');
   await framed('screenshot-3-duplicates.png', SCREENSHOT, shot('Close the tabs you opened twice.', 'It finds pages that are already open. You choose which tabs close.', await popup('find-duplicates')));
   await framed('screenshot-4-bookmarks.png', SCREENSHOT, shot('Save the tabs you want to keep.', 'Choose the tabs and the folder. No sleeping tab wakes up.', await popup('bookmark-tabs')));
+  await browser.evaluate(worker, `chrome.storage.local.set({ 'trickle-tabs.settings': { keepAwakeGroups: ${JSON.stringify(GROUPS)} } }).then(() => true)`);
   await settings('screenshot-5-always-awake.png', 'always-awake');
 
   const tile = (name) => `<div class="tile" style="--name:${name}px"><h1 class="name">${moon(MOON)}<span>Trickle Tabs</span></h1>

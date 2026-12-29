@@ -72,6 +72,7 @@ WHAT IT DOES
 - Background tabs wait in a queue. Two at a time, they load only until their title and icon appear.
 - A tab you did not look at for 10 minutes goes to sleep, or for 3 minutes when memory is low. You can change both times.
 - Tabs that play sound, pinned tabs, tabs with text you did not send, and the sites you choose stay awake.
+- Tab groups you choose by name load at once and stay awake, such as the group of an assistant that works in your tabs.
 - When you start a video or a song, the other players of the same site pause. You can turn this off.
 - From its menu you can copy the tabs of a window as a Markdown list, close duplicate tabs, and save tabs as bookmarks.
 
@@ -83,6 +84,7 @@ To work, it uses:
 - the address and title of your tabs, to load a waiting tab later and to know which sites stay awake;
 - whether a text field in a page is empty, so that a tab with unsent text does not sleep. The text is never kept, copied or sent;
 - whether a page plays sound, so that one player of a site plays at a time;
+- the names of your tab groups, only after you add a group to the list of groups that stay awake;
 - your list of bookmark folders, only when you choose to save tabs as bookmarks.
 
 GOOD TO KNOW
@@ -199,6 +201,8 @@ No account is needed. The extension is made for Brave (Chromium); the browser na
 3. Select the toolbar icon. Select "Put other tabs to sleep": the number of sleeping tabs goes up.
 4. In the same menu, try "Copy tabs as Markdown", "Close duplicate tabs" and "Save tabs as bookmarks".
 5. Type in a text field of a page, open another tab, and select "Put other tabs to sleep": the tab with the text stays awake.
+6. Put a tab in a tab group and name the group Work. Select the toolbar icon, then Settings, Always awake, Add group. Type Work and select Add: the browser asks for the optional permission to view tab groups. Select Allow.
+7. Open another tab and select "Put other tabs to sleep": the tab in the group Work stays awake.
 ```
 
 ## What the store states

@@ -6,7 +6,8 @@
 //
 // Tabs nobody looked at for a while also go to sleep (discarded); the time depends on how much
 // memory is free. Some tabs never sleep: sites in the keep-awake list, sites allowed to send
-// notifications, tab groups the person chose, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
+// notifications, tab groups the person chose, and pages with typed text not sent yet. Brave's
+// Memory Saver is told the same.
 // The toolbar icon shows how many tabs sleep.
 // When the person starts a player with sound, the other players of the same site pause, in every
 // tab; a player that starts on its own while another one of the site plays pauses itself.
