@@ -2,10 +2,10 @@
   "start": "<!-- header:start: written by readme_header.py from product.json; never edit by hand -->",
   "end": "<!-- header:end -->",
   "product": "6c02a2c93a3e1da11b2bb33395ec6f2676434405166d902bcc71acac576d865b",
-  "block": "44ffdc67cd8908ce3505b7024566c41e0b14010d23661a5ccf78343e306342d5",
+  "block": "fe4cb9f91e40e3099f8a349eabe863731c614e224016c66dcf065efab17b4edd",
   "pictures": {
     "chrome-web-store.png": "fbf289fca885e58a1507cc8c69a9df68f35e83e683825b3ad6cd617b0a17d79c",
-    "count.json": "b2a0f90d79316a0dba669350b1cee51c2f847380c0eb4892da18deda08025a31",
+    "count.json": "6c2ffd6a6c02bd33f5fbded7304119a9a4e10b8ed66f32cc849107414bdf37f2",
     "website-dark.svg": "db4d1c3b41b6f7fee99c6431abebe82e82430bf8a57bece6964287997c4d6b22",
     "website-light.svg": "ad13bc76e6b6fbd686e21794c843a8349385e55bb93b9a7d86354ecb73cd2b48"
   },

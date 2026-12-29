@@ -251,5 +251,5 @@ lead with the store and keep the direct download as the second way. The official
 Chrome Web Store" button takes the main piece's place, unchanged, once the shared site library draws a
 store button ([martonpaulo/workbench#3127](https://github.com/martonpaulo/workbench/issues/3127)); until
 then the main piece stays the direct download. `product.json` records the listing as `published`, the
-README header shows the store's badge, the social card names the store, and the daily deploy reads its
-number of users (`scripts/store_counts.py`).
+README header shows the store's badge, the social card names the store, and the daily deploy adds its
+number of users (`scripts/store_counts.py`) to the one download total.

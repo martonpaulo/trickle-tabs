@@ -112,11 +112,10 @@ jobs:
           cp -R site "$RUNNER_TEMP/site"
           printf '%s\n' "$SHA" > "$RUNNER_TEMP/site/build.txt"
           scripts/version-site-assets.sh --site "$RUNNER_TEMP/site"
-          # The numbers and the README header's round pictures (martonpaulo/workbench#3127); a number GitHub does not
+          # One download total, the release archives and the Chrome Web Store's users, which scripts/store_counts.py
+          # reads (martonpaulo/workbench#3351), and the README header's round pictures (martonpaulo/workbench#3127); a number a source does not
           # give keeps the last published one, and a count under its minimum is an empty picture.
           scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^trickle-tabs-[0-9.]+[.]zip$'
-          # Each published store's own number, shown from 100 (martonpaulo/workbench#3146).
-          python3 scripts/store_counts.py --site "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
