@@ -39,7 +39,7 @@
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trickle Tabs","item":"https://trickletabs.martonpaulo.com/"},{"@type":"ListItem","position":2,"name":"Privacy policy","item":"https://trickletabs.martonpaulo.com/privacy/"}]}
   </script>
 </head>
-<body>
+<body class="doc-page">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="site-header-inner">
@@ -83,6 +83,7 @@
       <p>Nothing. The extension makes no network request of its own. It has no account, no analytics, no crash reports and no advertising. Nobody, including its developer, receives any data from it.</p>
       <p>To decide which tab waits, loads or sleeps, it reads these facts in Brave, on your computer only: the address and title of each tab, to load a waiting tab later and to check the sites that stay awake; whether a tab is pinned, plays sound, or is the tab you look at; and how much memory the computer has free.</p>
       <p>It reads whether a site may send you notifications, from Brave's own site settings, and does not change them.</p>
+      <p>It reads the names of your tab groups only after you add a group to the list of groups that stay awake, to keep the tabs of those groups loaded. It changes no group.</p>
       <p>It checks whether a page holds text you typed and did not send. It checks only whether the field is empty, and never keeps, copies or sends the text. It also checks whether a page plays sound, so that only one player of a site plays at a time.</p>
       <p>It reads the names of your bookmark folders only when you choose to save tabs as bookmarks, and it changes your bookmarks only then.</p>
       <p>It uses this data only to decide which tab waits, loads or sleeps, and to run the tools you choose in its menu. The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
@@ -93,7 +94,7 @@
 
     <section class="section" id="kept" aria-labelledby="kept-title">
       <h2 id="kept-title">Where it is kept</h2>
-      <p>In Brave's extension storage on your computer. It never syncs this data to other devices. It stores its on or off state, its settings with your list of sites that stay awake, the number of tabs it put to sleep today, the queue of waiting tabs with their addresses, and which tabs hold unsent text or keep playing. When you choose Light or Dark on this website, your browser keeps that choice for this website only.</p>
+      <p>In Brave's extension storage on your computer. It never syncs this data to other devices. It stores its on or off state, its settings with your lists of sites and tab groups that stay awake, the number of tabs it put to sleep today, the queue of waiting tabs with their addresses, the first name of each new tab group once you allow it to see them, and which tabs hold unsent text or keep playing. When you choose Light or Dark on this website, your browser keeps that choice for this website only.</p>
     </section>
 
     <section class="section" id="shared" aria-labelledby="shared-title">
@@ -102,14 +103,9 @@
       <p>This website is hosted on GitHub Pages, and GitHub may record your IP address for security, as the GitHub privacy statement describes.</p>
     </section>
 
-    <section class="section" id="sign-in" aria-labelledby="sign-in-title">
-      <h2 id="sign-in-title">Sign-in services</h2>
-      <p>It signs in to no service.</p>
-    </section>
-
     <section class="section" id="retention" aria-labelledby="retention-title">
       <h2 id="retention-title">How long</h2>
-      <p>The queue of waiting tabs, and which tabs hold unsent text or keep playing, stay until Brave closes. The on or off state, the settings and today's number of sleeping tabs stay until you remove the extension. When you remove Trickle Tabs, Brave deletes everything the extension stored.</p>
+      <p>The queue of waiting tabs, the first names of tab groups, and which tabs hold unsent text or keep playing, stay until Brave closes. The on or off state, the settings and today's number of sleeping tabs stay until you remove the extension. When you remove Trickle Tabs, Brave deletes everything the extension stored.</p>
     </section>
 
     <section class="section" id="rights" aria-labelledby="rights-title">
@@ -124,13 +120,13 @@
 
     <section class="section" id="changed" aria-labelledby="changed-title">
       <h2 id="changed-title">Last changed</h2>
-      <p>December 27, 2026.</p>
+      <p>December 29, 2026.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <p>Developed by <a target="_blank" href="https://martonpaulo.com" rel="author noopener">Marton Paulo<span class="visually-hidden"> (opens in a new tab)</span></a> · MIT licensed · © <span data-site-year>2026</span> Marton Paulo.</p>
+      <p>Developed by <a target="_blank" href="https://martonpaulo.com" rel="author noopener">Marton Paulo<span class="visually-hidden"> (opens in a new tab)</span></a>&nbsp;· MIT licensed&nbsp;· © <span data-site-year>2026</span> Marton Paulo.</p>
       <nav aria-label="Site links">
         <a target="_blank" href="https://github.com/martonpaulo/trickle-tabs" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
         <a target="_blank" href="https://github.com/martonpaulo/trickle-tabs/issues/new?template=bug_report.yml&amp;title=Trickle%20Tabs%3A%20" rel="noopener">Report a bug<span class="visually-hidden"> (opens in a new tab)</span></a>

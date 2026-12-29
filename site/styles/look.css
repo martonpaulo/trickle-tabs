@@ -137,6 +137,7 @@ h1,
 }
 
 .section > p:not(.eyebrow),
+.doc-page .section > p:not(.eyebrow),
 .showcase-copy > p:not(.eyebrow) {
   margin: var(--space-s) 0 0;
   color: var(--text);
@@ -656,9 +657,10 @@ a.button.primary[href]::after,
 
 .install-steps li {
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  text-wrap: pretty; /* fallback: the text wraps as usual */
 }
 
+/* fallback: the step number keeps its normal weight */
 .install-steps li::marker {
   font-weight: var(--weight-display);
 }
@@ -698,11 +700,14 @@ a.button.primary[href]::after,
 
 /* --- 7. Inner pages ------------------------------------------------------------------ */
 
-.page-hero {
+/* .doc-page: over main.css's document layout, which the look draws its own way (#3292). */
+.page-hero,
+.doc-page .page-hero {
   padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3rem);
 }
 
-.page-hero h1 {
+.page-hero h1,
+.doc-page .page-hero h1 {
   font-size: var(--text-page);
   line-height: 1.02;
 }
@@ -737,6 +742,17 @@ body:not(.home) .section h2:not(.notes-type) {
 
 body:not(.home) .section > :where(:not(.eyebrow, h2)) {
   margin-top: var(--space-s);
+}
+
+/* A document page (#3292) keeps the look's full-width grounds: its column limit
+   is the space it leaves on the right. */
+.doc-page main {
+  padding-bottom: 0;
+}
+
+.doc-page main > :is(.page-hero, .section) {
+  max-width: none;
+  padding-right: max(var(--edge), 100% - var(--width-document) - var(--edge));
 }
 
 /* A page that is only its result (404, 410, a sign-in state) stays on the page
