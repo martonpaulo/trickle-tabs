@@ -13,6 +13,7 @@ check:
 	python3 scripts/croqui_check.py site
 	scripts/version-site-assets.sh --check
 	python3 scripts/text_check.py .
+	python3 scripts/header_check.py
 	python3 scripts/issue_links.py . --repo martonpaulo/trickle-tabs
 	python3 scripts/dry_check.py
 	python3 scripts/sleep_guard.py .
