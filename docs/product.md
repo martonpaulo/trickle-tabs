@@ -47,6 +47,12 @@ moment the tabs open.
   tabs playing audio (even through a quiet passage, when Brave hears nothing for a moment), tabs
   with typed text not sent yet, sites allowed to send notifications, chat and mail sites, and every
   site in the keep-awake list. The same sites are also protected from Brave's Memory Saver.
+- **Chosen tab groups stay loaded.** The person names tab groups; a tab in one loads at once, also in
+  the background, when it enters the group or when Brave restores it, and never sleeps. The choice is a
+  name, because the ID of a group changes: it fits a title that begins with it, without the marks
+  before it, or the first title of a group seen to begin with none. The Claude extension makes each group
+  as "Claude" and can then rename it. The `tabGroups` permission is optional, so Brave asks only the
+  people who add a group ([#42](https://github.com/martonpaulo/trickle-tabs/issues/42)).
 - **One player at a time on each site.** When the person starts a player with sound (a click or a
   key press in the last seconds), the other players of the same site pause, in the same page and in
   every other tab; one host and its subdomains are one site. A player that starts on its own, such as
@@ -122,6 +128,7 @@ title and icon, and each tab loads when you open it. The browser test in
 | Light on the computer: event-driven page scripts, no polling or heavy work | [Constraints](#constraints) (owner decision, 2026-10-04) |
 | Settings page in sections with a side navigation | [What it does](#what-it-does) (Decided on [#3](https://github.com/martonpaulo/trickle-tabs/issues/3)) |
 | Popup tools for the tabs of a window: copy as Markdown, close duplicates, save as bookmarks | [What it does](#what-it-does) (Decided on [#10](https://github.com/martonpaulo/trickle-tabs/issues/10), [#11](https://github.com/martonpaulo/trickle-tabs/issues/11), [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)) |
+| Tab groups are chosen by name, with an optional permission | [What it does](#what-it-does) (an agent assumption on [#42](https://github.com/martonpaulo/trickle-tabs/issues/42)) |
 | Bookmarking chosen tabs is an exception to "Duplicate a native Brave feature" | [What it will never do](#what-it-will-never-do) (Decided on [#12](https://github.com/martonpaulo/trickle-tabs/issues/12)) |
 | Public page at trickletabs.martonpaulo.com; it links to the latest GitHub Release for the download | `AGENTS.md`, Project identity (Decided on [#16](https://github.com/martonpaulo/trickle-tabs/issues/16), changed by [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |
 | Public repository, for anyone using Brave on a slow or low-memory computer | `AGENTS.md`, Project identity; [Who it is for](#who-it-is-for) (Decided on [#6](https://github.com/martonpaulo/trickle-tabs/issues/6)) |

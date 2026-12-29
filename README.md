@@ -40,6 +40,9 @@ text you typed and did not send, sites you allowed to send notifications, and ch
 such as WhatsApp, Telegram, Messenger, Discord, Slack, Teams, Google Meet, Gmail, Google Calendar,
 Outlook and Zoom. Brave's Memory Saver also leaves these sites awake.
 
+**You can also choose tab groups that stay awake.** Their tabs load at once, also in the background,
+and never sleep. Add the group `Claude` to keep the tabs of the Claude extension loaded while it works.
+
 The toolbar icon shows how many tabs sleep.
 
 A waiting or sleeping tab is a normal browser tab, discarded by the browser itself. If you remove
@@ -78,6 +81,7 @@ From there:
 | :--- | :--- |
 | On / Off | Turns Trickle Tabs off: new tabs load normally and no tab sleeps. The icon shows **off**. Brave remembers the choice. |
 | Keep *site* awake | Adds the current site to the keep-awake list, or removes it. |
+| Keep group *name* awake | Adds the current tab's group to the keep-awake list, or removes it. It shows after you add a first group in the settings. |
 | Put this tab to sleep | Asks for a second click, then puts the current tab to sleep and goes back to the tab you used before. |
 | Put other tabs to sleep now | Puts every tab that may sleep to sleep at once, when the computer is slow. |
 | Copy tabs as a Markdown list | Copies every web tab of the window as `- [Title](address)` lines. |
@@ -97,7 +101,12 @@ in the navigation on the left.
 | Put a tab to sleep after | 10 minutes |
 | When memory is low, after | 3 minutes; memory is low below 10% free |
 | Keep at most this many unused tabs awake | 8 tabs |
+| Tab groups that stay awake | none; add a group by its name |
 | Sites that stay awake | chat and mail sites; add or remove any site |
+
+A group's name also fits longer names that begin with it, and ignores a mark before it: `Claude` keeps
+**⌛Claude** and **Claude (MCP)** awake. A new group that starts with a name in the list stays awake until Brave
+closes, also when it is renamed, as Claude does with the name of its session.
 
 ## Check that it works
 
@@ -123,6 +132,7 @@ Trickle Tabs needs these permissions:
 | Read and change data on all websites | To know that a page has text you typed and did not send, and keep its tab awake: it checks only whether the field is empty, and never keeps, copies or sends the text. Also to pause the other players of a site when you start one, and to put a moon before the title of a tab that goes to sleep. |
 | Change the settings of websites | To read which sites you allowed to send notifications. It changes no setting. |
 | Read and change your bookmarks | To save the tabs you check as bookmarks. It reads only the folder names, to let you choose one. |
+| View and manage your tab groups | Optional: Brave asks only when you add the first group. To read the names of your groups and keep the ones you chose awake. It changes no group. |
 | Block content on any page | While a waiting tab loads its title and icon, to block that tab's video, sound, fonts, frames and scripts. |
 
 While a waiting tab loads its title and icon, Trickle Tabs blocks that tab's video, sound, fonts,
@@ -131,8 +141,8 @@ scripts. This is why it asks for the permission to block content. It
 blocks nothing in any other tab.
 
 Trickle Tabs makes no network request of its own and sends nothing anywhere. It reads the address
-of each tab only to load it later and to check the keep-awake sites. It reads how much memory is
-free. It stores its on or off state and its settings, and, until Brave closes, the queue of waiting
+of each tab only to load it later and to check the keep-awake sites, and the names of tab groups only
+after you add one. It reads how much memory is free. It stores its on or off state and its settings, and, until Brave closes, the queue of waiting
 tabs.
 
 ## Limitations

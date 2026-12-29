@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  DEFAULT_SETTINGS, hostMatches, isCallSite, keepsAwake, memoryIsLow, normalizeSite, previewStep, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
+  DEFAULT_SETTINGS, groupMatches, groupName, hostMatches, isCallSite, keepsAwake, keepsGroupAwake, memoryIsLow, normalizeSite, previewStep, reasonToStayAwake, sameSite, tabsToSleep, withDefaults,
 } from '../../src/rules.js';
 
 const settings = { ...DEFAULT_SETTINGS, idleMinutes: 30, pressureIdleMinutes: 5, maxAwakeTabs: null };
@@ -36,6 +36,24 @@ test('chat sites stay awake by default', () => {
   assert.equal(keepsAwake('https://www.youtube.com/watch?v=x', settings), false);
 });
 
+test('a group name fits its status marks and longer names, never another word (#42)', () => {
+  for (const title of ['Claude', '⌛Claude', '🔔 Claude', '✅Claude', 'claude', 'Claude (MCP)', 'Claude 2']) {
+    assert.equal(groupMatches(title, 'Claude'), true, title);
+  }
+  for (const title of ['Claudette', 'Claude2', 'My Claude', '', undefined]) assert.equal(groupMatches(title, 'Claude'), false, String(title));
+  assert.equal(groupMatches('Work', ''), false);
+  assert.equal(groupMatches('🔥', '🔥'), true, 'a name made only of marks still has a name');
+  assert.equal(groupName(' ⌛Claude '), 'Claude');
+});
+
+test('a group stays awake by its title now or by its first title (#42)', () => {
+  const chosen = { ...settings, keepAwakeGroups: ['Claude'] };
+  assert.equal(keepsGroupAwake(['⌛Plan a trip', 'Claude'], chosen), true);
+  assert.equal(keepsGroupAwake(['⌛Plan a trip'], chosen), false);
+  assert.equal(keepsGroupAwake(['Claude'], settings), false, 'no group is chosen by default');
+  assert.deepEqual(withDefaults({ idleMinutes: 5 }).keepAwakeGroups, [], 'settings saved before the choice existed name no group');
+});
+
 test('what a person types becomes a plain site name', () => {
   assert.equal(normalizeSite('  https://www.Example.com/path?q=1 '), 'example.com');
   assert.equal(normalizeSite('chat.example.org/support'), 'chat.example.org');
@@ -68,6 +86,7 @@ test('tabs that must stay awake give their reason', () => {
   assert.equal(reasonToStayAwake(tab({ status: 'loading' }), settings), 'loading');
   assert.equal(reasonToStayAwake(tab({ url: 'brave://settings' }), settings), 'not a web page');
   assert.equal(reasonToStayAwake(tab({ url: 'https://discord.com/app' }), settings), 'site kept awake');
+  assert.equal(reasonToStayAwake(tab({ groupKept: true }), settings), 'group kept awake');
   // A call site stays awake even off the keep-awake list (#18).
   assert.equal(reasonToStayAwake(tab({ url: 'https://meet.google.com/abc-defg-hij' }), { ...settings, keepAwake: [] }), 'call');
   assert.equal(reasonToStayAwake(tab({ url: 'https://us02web.zoom.us/j/1' }), { ...settings, keepAwake: [] }), 'call');

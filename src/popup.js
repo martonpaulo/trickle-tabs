@@ -2,10 +2,10 @@ import './messages.js';
 import * as browser from './browser/api.js';
 import { copy } from './copy.js';
 import { $, notify } from './dom.js';
-import { loadFacts } from './facts.js';
+import { groupTitles, loadFacts } from './facts.js';
 import { bookmarkFolders, bookmarkFor, cleanTitle, findDuplicates, toMarkdown, webTabs, withQueuedUrls } from './tab-tools.js';
 import {
-  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, freePercent, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
+  ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, freePercent, groupMatches, groupName, idleMinutesNow, isAsleep, isWebUrl, keepsAwake, memoryIsLow, normalizeSite,
   ratioToPercent, reasonToStayAwake, withDefaults,
 } from './rules.js';
 
@@ -61,24 +61,32 @@ async function render() {
   $('site').className = web ? 'site' : 'muted';
   $('keep').hidden = !web;
   $('keep').checked = Boolean(web && keepsAwake(current.url, settings));
-  const withFacts = await loadFacts([current]);
+  const withFacts = await loadFacts([current], settings);
   const reason = web ? reasonToStayAwake({ ...withFacts(current), active: false, status: 'complete' }, settings) : null;
   $('kept').textContent = copy.keptBecause[reason] ?? '';
   $('kept').hidden = !copy.keptBecause[reason];
 
   const { [STATE_KEY]: state } = await browser.storage.session.get(STATE_KEY);
+  // A group with no name cannot be chosen, and names are readable only once the person allowed it.
+  // A tab outside every group has the ID -1, which the browser refuses to look up.
+  const group = current?.groupId >= 0 ? await browser.tabGroups()?.get(current.groupId).catch(() => undefined) : undefined;
+  const { groupKept } = withFacts(current);
+  $('group-row').hidden = !group?.title;
+  $('group').textContent = group?.title ? copy.keepGroupAwake(groupName(group.title)) : '';
+  $('keep-group').checked = groupKept;
+
   $('playing-row').hidden = !(web && enabled && settings.onePlayerPerSite);
   $('playing-label').textContent = copy.keepPlaying;
   $('playing-help').textContent = copy.keepPlayingHelp;
   $('playing').checked = Boolean(current && state?.keepPlaying?.includes(current.id));
 
   $('sleep-this').textContent = confirmTimer ? copy.sleepThisTabConfirm : copy.sleepThisTab;
-  $('sleep-this').hidden = !web;
+  $('sleep-this').hidden = !web || groupKept;
   $('sleep-now').disabled = false;
   $('settings').textContent = copy.settings;
   $('settings').title = copy.opensInNewTab;
   $('settings').setAttribute('aria-description', copy.opensInNewTab);
-  view = { settings, current, enabled };
+  view = { settings, current, enabled, group, state };
 }
 
 await render();
@@ -95,6 +103,16 @@ $('keep').addEventListener('change', async (event) => {
   const list = settings.keepAwake.filter((site) => !keepsAwake(current.url, { keepAwake: [site] }));
   if (event.target.checked) list.push(normalizeSite(current.url));
   await browser.storage.local.set({ [SETTINGS_KEY]: { ...settings, keepAwake: list } });
+  await render();
+});
+
+$('keep-group').addEventListener('change', async (event) => {
+  const { settings, group, state } = view;
+  // Unchecking removes every name that covers this group, such as "Claude" for "Claude (MCP)".
+  const titles = groupTitles(group, state);
+  const names = settings.keepAwakeGroups.filter((name) => !titles.some((title) => groupMatches(title, name)));
+  if (event.target.checked) names.push(groupName(group.title));
+  await browser.storage.local.set({ [SETTINGS_KEY]: { ...settings, keepAwakeGroups: names } });
   await render();
 });
 
@@ -210,7 +228,7 @@ $('copy-tabs').addEventListener('click', async () => {
 
 $('find-duplicates').addEventListener('click', async () => {
   const tabs = await windowTabs();
-  const withFacts = await loadFacts(tabs);
+  const withFacts = await loadFacts(tabs, view.settings);
   const groups = findDuplicates(tabs.map(withFacts));
   if (groups.length === 0) {
     notify($('result'), copy.noDuplicates);

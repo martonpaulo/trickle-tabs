@@ -71,10 +71,10 @@ body {
   margin: 0; background: var(--page); color: var(--text); font: var(--font);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, p, ul { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 h1 { font: var(--font-title); }
-h2 { font: var(--font-heading); }
+h2, h3 { font: var(--font-heading); }
 .muted { color: var(--text-muted); }
 .small { font: var(--font-small); }
 .warn { color: var(--warn); }

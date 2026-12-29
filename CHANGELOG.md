@@ -6,6 +6,13 @@ Every release is a GitHub Release with `trickle-tabs-<version>.zip`. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Tab groups that stay awake: add a group by its name in **Settings**, **Always awake**, such as `Claude`
+  for the tabs of the Claude extension. Its tabs load at once and never sleep. Brave asks for a
+  new permission, to see your tab groups, only when you add the first one
+  ([#42](https://github.com/martonpaulo/trickle-tabs/issues/42)).
+
 ## [0.3.1] - 2026-12-22
 
 ### Changed

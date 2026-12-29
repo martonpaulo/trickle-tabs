@@ -44,10 +44,21 @@
     <section id="always-awake" class="group" aria-labelledby="awake-section">
       <header class="section-header">
         <div class="row-text"><h2 id="awake-section"></h2><p id="awake-help" class="muted"></p></div>
+      </header>
+      <header class="section-header">
+        <div class="row-text"><h3 id="groups-title"></h3><p id="groups-help" class="muted small"></p></div>
+        <button id="open-add-group" class="button" type="button" aria-haspopup="dialog"></button>
+      </header>
+      <div class="card">
+        <ul id="groups" class="rows" aria-labelledby="groups-title"></ul>
+        <p id="empty-groups" class="row muted"></p>
+      </div>
+      <header class="section-header">
+        <div class="row-text"><h3 id="sites-title"></h3></div>
         <button id="open-add" class="button" type="button" aria-haspopup="dialog"></button>
       </header>
       <div class="card">
-        <ul id="sites" class="rows"></ul>
+        <ul id="sites" class="rows" aria-labelledby="sites-title"></ul>
         <p id="empty" class="row muted"></p>
       </div>
       <p class="help"><button id="restore" class="link" type="button"></button></p>
@@ -85,6 +96,21 @@
       <div class="dialog-actions">
         <button id="add-cancel" class="button" type="button"></button>
         <button id="add" class="button primary" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="add-group-dialog" aria-labelledby="add-group-title">
+    <form id="add-group-form" class="dialog-form">
+      <h2 id="add-group-title"></h2>
+      <div class="field">
+        <label for="add-group-input" id="add-group-label"></label>
+        <input id="add-group-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="add-group-hint group-error">
+        <p id="add-group-hint" class="muted small"></p>
+        <p id="group-error" class="error small" role="alert"></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="add-group-cancel" class="button" type="button"></button>
+        <button id="add-group" class="button primary" type="submit"></button>
       </div>
     </form>
   </dialog>

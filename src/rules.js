@@ -38,6 +38,8 @@ export const DEFAULT_SETTINGS = {
   // null means no limit.
   maxAwakeTabs: 8,
   keepAwake: DEFAULT_KEEP_AWAKE,
+  // Names of the tab groups whose tabs always stay loaded (#42).
+  keepAwakeGroups: [],
   // When the person starts a player with sound, the other players of the same site pause.
   onePlayerPerSite: true,
 };
@@ -100,6 +102,25 @@ export function normalizeSite(input) {
   return host.replace(/^www\./, '').replace(/:\d+$/, '');
 }
 
+// A group's name without the marks before its first letter or digit: the Claude extension writes a
+// status there, as in "⌛Claude" (#42). A name made only of marks stays as it is.
+export function groupName(title) {
+  const text = (title ?? '').trim();
+  return text.replace(/^[^\p{L}\p{N}]+/u, '') || text;
+}
+
+// "Claude" fits "Claude", "⌛claude" and "Claude (MCP)", never "Claudette".
+export function groupMatches(title, name) {
+  const t = groupName(title).toLowerCase();
+  const n = groupName(name).toLowerCase();
+  return n !== '' && t.startsWith(n) && !/^[\p{L}\p{N}]/u.test(t.slice(n.length));
+}
+
+// Whether a group stays awake, by its title now or by the first title it got after it began with
+// none: Claude makes each group as "Claude", then can give it the name of its session (#42).
+export const keepsGroupAwake = (titles, settings) => settings.keepAwakeGroups
+  .some((name) => titles.some((title) => groupMatches(title, name)));
+
 export function memoryIsLow(info, settings) {
   if (!info?.capacity) return false;
   return info.availableCapacity / info.capacity < settings.pressureRatio;
@@ -111,12 +132,14 @@ export function reasonToStayAwake(tab, settings) {
   if (isAsleep(tab)) return 'already asleep';
   if (tab.audible) return 'playing sound';
   if (tab.pinned) return 'pinned';
-  // Facts the service worker adds to the tab: typed text not sent yet, and notification permission.
+  // Facts the service worker adds to the tab: typed text not sent yet, notification
+  // permission, and a tab group the person keeps awake.
   if (tab.unsavedText) return 'unsaved text';
   if (tab.notifies) return 'sends notifications';
   if (tab.status !== 'complete') return 'loading';
   if (!isWebUrl(tab.url)) return 'not a web page';
   if (keepsAwake(tab.url, settings)) return 'site kept awake';
+  if (tab.groupKept) return 'group kept awake';
   // A call tab stays awake even when the owner took its site off the keep-awake list (#18).
   if (isCallSite(tab.url)) return 'call';
   // Another extension or the owner asked the browser never to discard this tab.

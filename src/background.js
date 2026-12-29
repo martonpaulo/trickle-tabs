@@ -6,7 +6,7 @@
 //
 // Tabs nobody looked at for a while also go to sleep (discarded); the time depends on how much
 // memory is free. Some tabs never sleep: sites in the keep-awake list, sites allowed to send
-// notifications, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
+// notifications, tab groups the person chose, and pages with typed text not sent yet. Brave's Memory Saver is told the same.
 // The toolbar icon shows how many tabs sleep.
 // When the person starts a player with sound, the other players of the same site pause, in every
 // tab; a player that starts on its own while another one of the site plays pauses itself.
@@ -17,7 +17,7 @@
 import './messages.js';
 import * as browser from './browser/api.js';
 import { copy } from './copy.js';
-import { knownToNotify, loadFacts, notifies } from './facts.js';
+import { keptGroups, knownToNotify, loadFacts, notifies } from './facts.js';
 import {
   ENABLED_KEY, SETTINGS_KEY, STATE_KEY, STATS_KEY, dayOf, isAsleep, isWebUrl, isCallSite, keepsAwake, memoryIsLow, previewStep, sameSite,
   tabsToSleep, withDefaults,
@@ -37,9 +37,11 @@ const ICON_GRACE_MS = 2000; // the browser fetches the favicon only after the pa
 // marked: [tabId], tabs this extension marked as not discardable because their site stays awake.
 // unsaved: { [tabId]: [frameId] }, frames that hold typed text not sent yet.
 // keepPlaying: [tabId], tabs whose players other players of the same site never pause, until closed.
-let state = { queue: [], previewing: {}, fresh: [], marked: [], unsaved: {}, keepPlaying: [] };
+// firstTitles: { [groupId]: title }, the first title of each tab group seen to begin with none ('').
+let state = { queue: [], previewing: {}, fresh: [], marked: [], unsaved: {}, keepPlaying: [], firstTitles: {} };
 let enabled = true;
 let settings = withDefaults();
+let awakeGroups = new Set(); // IDs of the open tab groups the person keeps awake
 const timers = new Map();
 
 const ready = (async () => {
@@ -197,6 +199,7 @@ async function hold(tabId, url) {
   state.queue.push({ tabId: newId, url });
   await save();
   await pump();
+  if (awakeGroups.size) checkGroups(); // The tab can enter a kept group while it is being held.
 }
 
 async function startPreview(tabId, url, { navigate }) {
@@ -227,6 +230,7 @@ async function finishPreview(tabId) {
   await save();
   await discard(tabId);
   await pump();
+  if (awakeGroups.size) checkGroups(); // The tab can enter a kept group while it is discarded.
 }
 
 async function pump() {
@@ -235,6 +239,32 @@ async function pump() {
     await startPreview(tabId, url, { navigate: true });
   }
 }
+
+// Loads a tab in full now, whether it waits in the queue, loads its preview or sleeps.
+async function loadInFull(tabId, { asleep = false } = {}) {
+  const waiting = state.queue.find((q) => q.tabId === tabId);
+  const previewing = Boolean(state.previewing[tabId]);
+  forget(tabId);
+  await save();
+  // A tab discarded before it loaded has no page to reload, so load its URL now.
+  if (waiting) await browser.tabs.update(tabId, { url: waiting.url }).catch(() => {});
+  // A tab opened during its preview misses what the preview blocked, so load it again in full.
+  else if (previewing || asleep) await browser.tabs.reload(tabId).catch(() => {});
+}
+
+// Applies the person's choice of tab groups: every tab of a kept group loads and is marked for the
+// browser, and a tab that left one loses its mark (#42).
+const checkGroups = coalesced(async () => {
+  awakeGroups = await keptGroups(settings);
+  await markAwakeSites();
+  if (!enabled || awakeGroups.size === 0) return;
+  const tabs = (await browser.tabs.query({})).filter((tab) => awakeGroups.has(tab.groupId));
+  for (const tab of tabs) {
+    const asleep = isAsleep(tab);
+    if (asleep || state.previewing[tab.id] || state.queue.some((q) => q.tabId === tab.id)) await loadInFull(tab.id, { asleep });
+  }
+  await pump();
+});
 
 // Repairs the work a stopped service worker left: previews whose timer was lost, tabs that no
 // longer exist, and a queue that stopped moving.
@@ -257,18 +287,19 @@ async function sweep() {
   }
   await pump();
   await markAwakeSites();
+  if (settings.keepAwakeGroups.length) checkGroups();
   await sleepIdleTabs();
   refreshBadge();
 }
 
-// Tells the browser, and so Brave's Memory Saver, never to discard tabs of keep-awake sites,
-// and removes that mark from tabs this extension marked when their site no longer stays awake.
+// Tells the browser, and so Brave's Memory Saver, never to discard tabs of keep-awake sites and
+// groups, and removes that mark from tabs this extension marked when they no longer stay awake.
 async function markAwakeSites() {
   const marked = new Set(state.marked);
   const tabs = await browser.tabs.query({});
-  const withFacts = await loadFacts(tabs);
+  const withFacts = await loadFacts(tabs, settings);
   for (const tab of tabs.map(withFacts)) {
-    const awake = isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || isCallSite(tab.url) || tab.notifies);
+    const awake = tab.groupKept || (isWebUrl(tab.url) && (keepsAwake(tab.url, settings) || isCallSite(tab.url) || tab.notifies));
     try {
       if (awake && tab.autoDiscardable !== false) {
         await browser.tabs.update(tab.id, { autoDiscardable: false });
@@ -296,8 +327,8 @@ async function sleepIdleTabs({ now = false } = {}) {
   const memory = await browser.system.memory.getInfo().catch(() => undefined);
   const busy = new Set([...state.queue.map((q) => q.tabId), ...Object.keys(state.previewing).map(Number)]);
   const all = await browser.tabs.query({});
-  const withFacts = await loadFacts(all);
-  // Tabs this extension marked stay awake because of their site, so the mark is not a separate reason.
+  const withFacts = await loadFacts(all, settings);
+  // Tabs this extension marked stay awake because of their site or group, so the mark is not a separate reason.
   const tabs = all.map(withFacts).map((t) => (state.marked.includes(t.id) ? { ...t, autoDiscardable: true } : t));
   const rules = now ? { ...settings, idleMinutes: 0, pressureIdleMinutes: 0 } : settings;
   const sleepers = tabsToSleep(tabs, { now: Date.now(), settings: rules, memoryLow: memoryIsLow(memory, settings), busy });
@@ -314,7 +345,7 @@ async function sleepIdleTabs({ now = false } = {}) {
 // A tab the person is looking at cannot be discarded, so another tab becomes active first.
 async function sleepThisTab() {
   const [current] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!current || !isWebUrl(current.url)) return false;
+  if (!current || !isWebUrl(current.url) || awakeGroups.has(current.groupId)) return false;
   const others = (await browser.tabs.query({ windowId: current.windowId })).filter((t) => t.id !== current.id);
   const previous = others.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
   if (!previous) return false;
@@ -327,7 +358,7 @@ async function sleepThisTab() {
 
 browser.tabs.onCreated.addListener(async (tab) => {
   await ready;
-  if (!enabled || tab.active || tab.pinned) return;
+  if (!enabled || tab.active || tab.pinned || awakeGroups.has(tab.groupId)) return;
   const url = tab.pendingUrl || tab.url;
   // A site that stays awake, such as a chat, loads at once even in the background. The check
   // must not wait: the tab makes its first request as soon as it is created.
@@ -341,12 +372,13 @@ browser.tabs.onCreated.addListener(async (tab) => {
 
 browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   await ready;
+  if (changeInfo.groupId !== undefined && settings.keepAwakeGroups.length) checkGroups();
   if (state.fresh.includes(tabId)) {
     const url = tab.pendingUrl || tab.url;
     if (!url) return;
     forget(tabId);
     await save();
-    if (!enabled || !isWebUrl(url) || tab.active || isCallSite(url) || (await staysAwake(url))) return;
+    if (!enabled || !isWebUrl(url) || tab.active || awakeGroups.has(tab.groupId) || isCallSite(url) || (await staysAwake(url))) return;
     // The tab already started loading, so preview it now when there is room.
     if (Object.keys(state.previewing).length < MAX_PARALLEL) return startPreview(tabId, url, { navigate: false });
     return hold(tabId, url);
@@ -384,14 +416,7 @@ browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
 browser.tabs.onActivated.addListener(async ({ tabId }) => {
   await ready;
-  const waiting = state.queue.find((q) => q.tabId === tabId);
-  const previewing = Boolean(state.previewing[tabId]);
-  forget(tabId);
-  await save();
-  // A tab discarded before it loaded has no page to reload, so load its URL now.
-  if (waiting) await browser.tabs.update(tabId, { url: waiting.url }).catch(() => {});
-  // A tab opened during its preview misses what the preview blocked, so load it again in full.
-  if (previewing) await browser.tabs.reload(tabId).catch(() => {});
+  await loadInFull(tabId);
   await pump();
   checkSleep();
 });
@@ -426,6 +451,43 @@ browser.tabs.onRemoved.addListener(async (tabId) => {
   refreshBadge();
 });
 
+// A group can change its title after it is made, so its first title is kept until Brave closes. A
+// group that already had a title when it was first seen has no entry: only its title now counts.
+async function groupChanged(group) {
+  await ready;
+  if (state.firstTitles[group.id] === '' && group.title) {
+    state.firstTitles[group.id] = group.title;
+    await save();
+  }
+  if (settings.keepAwakeGroups.length) checkGroups();
+}
+
+// The browser offers tab groups only once the person allows it, which can be while this worker runs.
+let hearsGroups = false;
+function hearGroups() {
+  const groups = browser.tabGroups();
+  if (!groups || hearsGroups) return;
+  hearsGroups = true;
+  groups.onCreated.addListener(async (group) => {
+    await ready;
+    if (!group.title) state.firstTitles[group.id] ??= '';
+    await save();
+    await groupChanged(group);
+  });
+  groups.onUpdated.addListener(groupChanged);
+  groups.onRemoved.addListener(async (group) => {
+    await ready;
+    delete state.firstTitles[group.id];
+    await save();
+  });
+}
+hearGroups();
+browser.permissions.onAdded.addListener(async () => {
+  hearGroups();
+  await ready;
+  checkGroups();
+});
+
 browser.alarms.onAlarm.addListener(async (alarm) => {
   await ready;
   if (alarm.name === SWEEP_ALARM) await sweep();
@@ -441,7 +503,7 @@ browser.storage.onChanged.addListener(async (changes, area) => {
   }
   if (changes[SETTINGS_KEY]) {
     settings = withDefaults(changes[SETTINGS_KEY].newValue);
-    await markAwakeSites();
+    checkGroups(); // also marks the sites
   }
 });
 

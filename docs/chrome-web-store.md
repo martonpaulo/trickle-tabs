@@ -155,6 +155,12 @@ Reads how much memory is free, to put unused tabs to sleep sooner when memory is
 Reads the address and title of tabs, to load a waiting tab later, to know which sites stay awake, and for the tools that copy, compare and bookmark the open tabs. The addresses stay on the computer.
 ```
 
+`tabGroups` (optional)
+
+```text
+Requested only when the person adds a tab group to the list of groups that stay awake. It reads the names of the open tab groups, to know which tabs must stay loaded. It changes no group. The names stay on the computer.
+```
+
 Host permission (the content scripts match `http://*/*` and `https://*/*`)
 
 ```text
