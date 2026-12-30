@@ -12,3 +12,16 @@ test('the outward-link arrow keeps its link colour in forced colours', () => {
   assert.ok(rule, 'the stylesheet has the a[href^="http"]::after rule');
   assert.match(rule[1], /forced-color-adjust\s*:\s*preserve-parent-color/);
 });
+
+// The popup's row that opens a new tab ends in the site's box with an arrow, never a typed arrow
+// (martonpaulo/workbench#2939).
+test('the popup draws the outward symbol of the site', () => {
+  const popup = readFileSync(new URL('../../src/ui.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const box = "M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4M14 4h6v6M20 4l-9 9";
+  const rule = popup.match(/^\.external::after\s*\{([^}]*)\}/m);
+  assert.ok(rule, 'ui.css has the .external::after rule');
+  assert.ok(rule[1].includes(box), 'the rule draws the box with an arrow');
+  assert.match(rule[1], /forced-color-adjust\s*:\s*preserve-parent-color/);
+  assert.ok(css.includes(box), 'the site draws the same symbol');
+  assert.ok(!popup.includes('↗'), 'no typed arrow is left');
+});
