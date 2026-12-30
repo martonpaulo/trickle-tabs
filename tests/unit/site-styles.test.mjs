@@ -22,6 +22,8 @@ test('the popup draws the outward symbol of the site', () => {
   assert.ok(rule, 'ui.css has the .external::after rule');
   assert.ok(rule[1].includes(box), 'the rule draws the box with an arrow');
   assert.match(rule[1], /forced-color-adjust\s*:\s*preserve-parent-color/);
+  // Its own muted colour would stay in forced colours, apart from the chevrons beside it.
+  assert.match(popup, /@media\s*\(forced-colors:\s*active\)\s*\{\s*\.external::after\s*\{\s*color:\s*inherit;?\s*\}/);
   assert.ok(css.includes(box), 'the site draws the same symbol');
   assert.ok(!popup.includes('↗'), 'no typed arrow is left');
 });

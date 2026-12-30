@@ -116,7 +116,8 @@ button, select, input { font: inherit; color: inherit; }
 .opens::after { content: "›"; }
 /* A row that opens a new tab ends in the box with an arrow of the shared site stylesheet, drawn
    in the muted text colour (martonpaulo/workbench#2939). Forced colours would repaint the
-   background as Canvas and hide it, so it keeps the parent's forced colour. */
+   background as Canvas and hide it, so it is left alone there and takes the row's system colour,
+   as the chevrons do: its own muted colour would otherwise stay. */
 .external::after {
   content: ""; flex: none; width: 0.85em; height: 0.85em;
   background: currentColor;
@@ -126,6 +127,7 @@ button, select, input { font: inherit; color: inherit; }
   mask: var(--external-arrow) center / contain no-repeat;
   --external-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4M14 4h6v6M20 4l-9 9'/%3E%3C/svg%3E");
 }
+@media (forced-colors: active) { .external::after { color: inherit; } }
 
 /* The switch, as on macOS: the accent color when on. */
 .toggle {
