@@ -18,17 +18,18 @@ manifest is invalid. Nothing here writes to the repository or to any upstream.
 `sync` turns a report into issues through `gh`: one open issue per moved source, found by the marker
 on its body's first line, created when missing, edited only when its text changed, and closed once
 the source is unchanged, retired or gone. A created or edited issue carries `type: maintenance` and
-`priority: P3` when the repository has them, and its body holds `## Specify` and `## Clarify`
-(#807). It also gets a pre-plan size from its commit count, the `effort:` label and the body's
+`priority: P2` when the repository has them, and its body holds `## Specify` and `## Clarify`
+(#807). An edit keeps the issue's own lines from `## Clarify` on, and adds no `priority:` to an issue
+that holds one (#2900). It also gets a pre-plan size from its commit count, the `effort:` label and the body's
 `Estimate before planning:` line, so a fastest-first backlog run can order it (#808). `--discover` reads Skill Deck's `discover.py --json` instead of a
 `check` report. With `--runs-rule` (Skill Deck's `runs_rule.py`, the rule `cloud_ready.py` and
-`publish.py issue` share) each created or edited issue also gets `runs: cloud` or `runs: mac` from its
+`publish.py issue` share) each created or edited issue also gets `runs: cloud` or its `needs:` labels from its
 body's verdict over the current checkout, when the repository has the label (#1659). It exits 1, after syncing, when a source is unavailable.
 
 `alert` reads the workflow's `toJSON(needs)` and keeps one issue for the workflow itself (#1234),
 found by `<!-- workflow-alert: NAME -->` on its first line: a job that failed or was cancelled
 creates it, or edits it and comments the new run; every job a success closes it. Each comment opens
-with `<!-- skd-workflow-alert -->`, so no reader takes it for a person's (#2133). The workflow's last
+with the visible line `**Workflow alert (upstream_check.py):**`, so no reader takes it for a person's (#2133). The workflow's last
 job runs it on a scheduled run, whatever the other jobs did, so a run cut at its timeout still
 reaches the owner. `--bisect` is a red run's `ci_bisect:` line (Skill Deck's `scripts/ci_bisect.py`),
 which the red-main issue quotes under Current behavior (#1715). `--failed` is a red run's failed
@@ -54,10 +55,12 @@ XS_COMMITS = 2  # upstream commits at most for an XS issue
 S_COMMITS = 20  # upstream commits at most for an S issue
 MESSAGE_SHA = 7  # characters of a commit shown in a message
 GITHUB_PREFIX = "https://github.com/"
-LABELS = ("type: maintenance", "priority: P3")
+GITHUB_API = "https://api.github.com/repos/"
+NOT_FOUND = 404  # HTTP status of a tag with no release
+LABELS = ("type: maintenance", "priority: P2")  # the type gives P2 (#2846)
 EFFORTS = ("XS", "S", "M", "L", "XL")
-# The `runs:` label each verdict of Skill Deck's runs_rule.py gives; `handoff` and `unknown` give none (#1659).
-RUNS = {"cloud": "runs: cloud", "mac": "runs: mac"}
+# Where the work runs, as Skill Deck's runs_rule.py reads it; its `handoff` and `unknown` give no label (#1659, #3210).
+RUNS = ("runs: ", "needs: ")
 
 
 def effort(result: dict) -> str:
@@ -67,10 +70,15 @@ def effort(result: dict) -> str:
     count = result["count"]
     return "XS" if count <= XS_COMMITS else "S" if count <= S_COMMITS else "M"
 FIELDS = ("id", "repo", "ref", "commit", "upstreamPaths", "localPaths", "patches", "licence")
-OPTIONAL_FIELDS = ("reviewed", "retired")
+# A watched source is followed, not copied (#2820): it has no localPaths or patches, so no reader of
+# localPaths takes the project's own code for a copy.
+COPY_FIELDS = ("localPaths", "patches")
+OPTIONAL_FIELDS = ("reviewed", "retired", "watched", "notesMatch")
 SHA_FIELDS = ("commit", "reviewed")
 # Why a project no longer follows a source: one line, so it fits the report and the closing comment (#1970).
 RETIRED = re.compile(r"\S[^\n]*")
+NOTES_SHOWN = 10  # new releases at most whose notes an issue lists
+NOTES_TIMEOUT = 30  # seconds for one release-notes request
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
 SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9.-]*")
 # A glob is allowed only for tags, where it picks the highest version; a branch is one name.
@@ -98,11 +106,24 @@ def _path_errors(where: str, value: object, *, allow_dot: bool) -> list[str]:
     return errors
 
 
+def _compiles(expression: str) -> bool:
+    try:
+        re.compile(expression)
+    except re.error:
+        return False
+    return True
+
+
 def validate_source(index: int, source: object) -> list[str]:
     if not isinstance(source, dict):
         return [f"sources[{index}]: an object"]
     where = f"sources[{index}]" + (f" ({source['id']})" if isinstance(source.get("id"), str) else "")
-    errors = [f"{where}: missing {name}" for name in FIELDS if name not in source]
+    watched = "watched" in source
+    errors = [f"{where}: missing {name}" for name in FIELDS if name not in source and not (watched and name in COPY_FIELDS)]
+    if watched:
+        errors += [f"{where}: {name} is only for copied code, not beside watched" for name in COPY_FIELDS if name in source]
+        if not (isinstance(source["watched"], str) and RETIRED.fullmatch(source["watched"])):
+            errors.append(f"{where}: watched must be one line saying why the project follows the source without copying it")
     errors += [
         f"{where}: unknown key {name!r}" for name in source if name not in FIELDS + OPTIONAL_FIELDS
     ]
@@ -130,6 +151,11 @@ def validate_source(index: int, source: object) -> list[str]:
         errors.append(f"{where}: retired must be one line saying why the source is no longer followed")
     if "licence" in source and not (isinstance(source["licence"], str) and SPDX.fullmatch(source["licence"])):
         errors.append(f"{where}: licence must be an SPDX identifier or expression")
+    if "notesMatch" in source:
+        if not (isinstance(source["notesMatch"], str) and source["notesMatch"] and _compiles(source["notesMatch"])):
+            errors.append(f"{where}: notesMatch must be a non-empty regular expression")
+        if not watched or not str(source.get("ref", "")).startswith("refs/tags/"):
+            errors.append(f"{where}: notesMatch is only for a watched source on a tag or tag glob")
     return errors
 
 
@@ -193,7 +219,12 @@ PRERELEASE = re.compile(r"\d-[0-9A-Za-z]")
 
 
 def resolve_ref(repo: str, ref: str) -> tuple[str, str]:
-    """The watched ref's full name and commit. A tag glob resolves to its highest release, a tag
+    """The watched ref's full name and commit; `matching_refs` lists them all, highest first."""
+    return matching_refs(repo, ref)[0]
+
+
+def matching_refs(repo: str, ref: str) -> list[tuple[str, str]]:
+    """Each ref the watched ref names, with its commit, the one followed first. A tag glob resolves to its highest release, a tag
     with no pre-release suffix (#1270), and to the highest pre-release only when no release
     matches; `-rc1`-style suffixes sort below their release (`versionsort.suffix=-`)."""
     glob = any(character in ref for character in "*?[")
@@ -216,7 +247,7 @@ def resolve_ref(repo: str, ref: str) -> tuple[str, str]:
         names = [name for name in names if name == ref]
     if not names:
         raise Unavailable(f"{ref} not found upstream")
-    return names[0], commits[names[0]]
+    return [(name, commits[name]) for name in names]
 
 
 def compare(source: dict, workspace: Path) -> dict:
@@ -230,15 +261,20 @@ def compare(source: dict, workspace: Path) -> dict:
         "reviewed": source.get("reviewed"),
         "base": base_name,
         "upstreamPaths": source["upstreamPaths"],
-        "localPaths": source["localPaths"],
-        "patches": source["patches"],
         "licence": source["licence"],
     }
+    if "watched" in source:
+        result["watched"] = source["watched"]
+        if source.get("notesMatch"):
+            result["notesMatch"] = source["notesMatch"]
+    else:
+        result.update({"localPaths": source["localPaths"], "patches": source["patches"]})
     if source.get("retired"):
         result.update({"status": "retired", "reason": source["retired"]})
         return result
     try:
-        head_ref, head = resolve_ref(source["repo"], source["ref"])
+        refs = matching_refs(source["repo"], source["ref"])
+        head_ref, head = refs[0]
         result.update({"headRef": head_ref, "head": head})
         if head in {source["commit"], source.get("reviewed")}:
             result.update({"status": "unchanged", "count": 0, "commits": []})
@@ -259,9 +295,65 @@ def compare(source: dict, workspace: Path) -> dict:
         log = _git("log", f"--max-count={COMMIT_SAMPLE}", "--format=%H%x09%cs%x09%s", f"{base}..{head}", *paths, cwd=mirror)
         commits = [dict(zip(("sha", "date", "subject"), line.split("\t", 2))) for line in log.splitlines() if line.count("\t") >= 2]
         result.update({"status": "moved" if count else "unchanged", "count": count, "commits": commits})
+        if count and source.get("notesMatch"):
+            # A tag is new only when its commit is past the pin or review, never by its place in the list (#2820).
+            newer = set(_git("rev-list", f"{base}..{head}", cwd=mirror).split())
+            result.update(notes_lines(source, refs, newer))
     except Unavailable as error:
         result.update({"status": "unavailable", "reason": str(error)})
     return result
+
+
+def new_tags(refs: list[tuple[str, str]], newer: set) -> list[str]:
+    """The highest tags whose commits are in NEWER, the commits past the pin or review, down to the
+    first that is not, at most NOTES_SHOWN."""
+    names = []
+    for name, sha in refs:
+        if sha not in newer:
+            break
+        names.append(name.removeprefix("refs/tags/"))
+    return names[:NOTES_SHOWN]
+
+
+def release_notes(repository: str, tag: str) -> str:
+    """GitHub's release body for TAG, read with the workflow's token when one is set; empty when the tag
+    has no release. Raises Unavailable on any other failure."""
+    from urllib.error import HTTPError, URLError
+    from urllib.parse import quote
+    from urllib.request import Request, urlopen
+
+    owner_name = repository.removeprefix(GITHUB_PREFIX)
+    request = Request(f"{GITHUB_API}{owner_name}/releases/tags/{quote(tag, safe='')}",
+                      headers={"Accept": "application/vnd.github+json", "User-Agent": "upstream-check"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urlopen(request, timeout=NOTES_TIMEOUT) as response:
+            return json.load(response).get("body") or ""
+    except HTTPError as error:
+        if error.code == NOT_FOUND:
+            return ""
+        raise Unavailable(f"release notes of {tag}: HTTP {error.code}") from None
+    except (URLError, OSError, ValueError) as error:
+        raise Unavailable(f"release notes of {tag}: {error}") from None
+
+
+def notes_lines(source: dict, refs: list[tuple[str, str]], newer: set) -> dict:
+    """The lines of each new release's notes that match the source's notesMatch (#2820)."""
+    repository = source["repo"].rstrip("/").removesuffix(".git")
+    if not repository.startswith(GITHUB_PREFIX):
+        return {"notes": None, "notesReason": "the source is not on GitHub, so no release notes are listed"}
+    pattern = re.compile(source["notesMatch"], re.IGNORECASE)
+    notes = []
+    for tag in new_tags(refs, newer):
+        try:
+            body = release_notes(repository, tag)
+        except Unavailable as error:
+            return {"notes": None, "notesReason": str(error)}
+        lines = [line.strip() for line in body.splitlines() if line.strip() and pattern.search(line)]
+        notes.append({"tag": tag, "url": f"{repository}/releases/tag/{tag}", "lines": lines})
+    return {"notes": notes}
 
 
 def check(sources: list[dict]) -> list[dict]:
@@ -338,6 +430,7 @@ def issue_body(result: dict) -> str:
         "",
         MOTIVATION,
         "",
+        WATCHED_STORY if "watched" in result else
         "As the owner, I want to know when an upstream I adapted moves, so that I adopt or reject the change on purpose.",
         "",
         "### What moved",
@@ -353,9 +446,14 @@ def issue_body(result: dict) -> str:
     ]
     if result.get("reviewed"):
         lines.append(f"- Reviewed commit: `{result['reviewed']}`")
-    lines += [f"- Upstream paths: {code(result['upstreamPaths'])}", f"- Local paths: {code(result['localPaths'])}"]
-    if "licence" in result:
+    lines.append(f"- Upstream paths: {code(result['upstreamPaths'])}")
+    if "watched" in result:
+        lines.append(f"- Watched, not copied: {_safe(result['watched'])}")
+    else:
+        lines.append(f"- Local paths: {code(result['localPaths'])}")
+    if "licence" in result and "watched" not in result:
         lines.append(f"- Local patches: {code([result['patches']]) if result['patches'] else 'none'}")
+    if "licence" in result:
         lines.append(f"- Licence: `{result['licence']}`")
     repository = result["repo"].rstrip("/").removesuffix(".git")
     if repository.startswith(GITHUB_PREFIX):
@@ -364,9 +462,18 @@ def issue_body(result: dict) -> str:
     lines += [f"{commit['sha'][:MESSAGE_SHA]} {commit['date']} {_safe(commit['subject'])}" for commit in result["commits"]]
     if count > len(result["commits"]):
         lines.append(f"... and {count - len(result['commits'])} more")
-    lines += ["```", "", "## Clarify", "", "The choice is the owner's, per source: adopt or reject.", "",
-              f"Estimate before planning: {effort(result)}", ""]
-    if "skill" in result:
+    lines.append("```")
+    lines += notes_section(result)
+    choice = ("The choice is the owner's: check the project against the release, or set it aside." if "watched" in result
+              else "An adoption is the owner's choice, per source. A rejection needs no answer: record it with its reason.")
+    lines += ["", "## Clarify", "", choice, "", f"Estimate before planning: {effort(result)}", ""]
+    if "watched" in result:
+        lines.append(
+            "To follow it, read the release notes, check the project against them, then set `commit` in `upstreams.json` "
+            f"to `{result['head']}`, the commit of `{result['headRef'].removeprefix('refs/tags/')}`. To set it aside, "
+            f"set `reviewed` to that commit. The next `{WORKFLOW}` run closes this issue either way."
+        )
+    elif "skill" in result:
         lines.append(
             f"To decide, run `python3 skills/bench-skills-upstream/scripts/discover.py {result['skill']}` and follow "
             "`bench-skills-upstream`. Its `record` command moves the pin for an adoption or a review, and the next "
@@ -382,12 +489,47 @@ def issue_body(result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+WATCHED_STORY = ("As the owner, I want to know when a source the project depends on without copying it releases, "
+                 "so that I check the project against its release notes on purpose.")
+
+
+def notes_section(result: dict) -> list[str]:
+    """The release notes' matching lines of a watched source (#2820); nothing for a source without notesMatch."""
+    if "notes" not in result:
+        return []
+    if result["notes"] is None:
+        return ["", f"Release notes: not listed, {_safe(result['notesReason'])}."]
+    lines = ["", f"Release notes lines that match `{_safe(result['notesMatch'])}`:"]
+    for release in result["notes"]:
+        lines += ["", f"- [{_safe(release['tag'])}]({release['url']})" + ("" if release["lines"] else ": no matching line")]
+        if release["lines"]:
+            lines += ["", "```text", *(_safe(line) for line in release["lines"]), "```"]
+    return lines
+
+
 def _where(result: dict) -> str:
     return f" on `{result['headRef']}` at `{result['head'][:MESSAGE_SHA]}`" if result.get("head") else ""
 
 
 def _normal(text: str | None) -> str:
     return (text or "").replace("\r\n", "\n").strip()
+
+
+CLARIFY = "## Clarify"
+ESTIMATE_LINE = re.compile(r"^Estimate before planning: \S+$", re.MULTILINE)
+
+
+def merged_body(old: str, new: str) -> str:
+    """The new body with the old issue's own lines kept (#2900): the script owns the marker, Specify and the
+    `Estimate before planning:` line; every other line from `## Clarify` on is the issue's, an owner decision too."""
+    old_lines, new_lines = _normal(old).split("\n"), new.split("\n")
+    if CLARIFY not in old_lines or CLARIFY not in new_lines:
+        return new
+    kept = "\n".join(old_lines[old_lines.index(CLARIFY):])
+    estimate = ESTIMATE_LINE.search(new)
+    if estimate:
+        kept = ESTIMATE_LINE.sub(lambda _: estimate.group(0), kept) if ESTIMATE_LINE.search(kept) else kept
+    return "\n".join(new_lines[:new_lines.index(CLARIFY)]) + "\n" + kept + "\n"
 
 
 def plan_issues(results: list[dict], open_issues: list[dict]) -> list[dict]:
@@ -404,6 +546,8 @@ def plan_issues(results: list[dict], open_issues: list[dict]) -> list[dict]:
         issue = owners.pop(result["id"], None)
         if result["status"] == "moved":
             title, body = issue_title(result), issue_body(result)
+            if issue is not None:
+                body = merged_body(issue.get("body") or "", body)
             if issue is None:
                 actions.append({"action": "create", "id": result["id"], "title": title, "body": body})
             elif issue["title"] != title or _normal(issue.get("body")) != _normal(body):
@@ -441,7 +585,7 @@ ALERT_MARKER = "<!-- workflow-alert: {} -->"
 ALERT_LINE = re.compile(r"\A<!-- workflow-alert: (.+?) -->")
 # Each alert comment's first line: the workflow posts with the owner's token, so without a script marker
 # Workbench's backlog read its comment as a person's to answer (`next_move.py`, #2133).
-COMMENT_MARK = "<!-- skd-workflow-alert -->\n"
+COMMENT_MARK = "**Workflow alert (upstream_check.py):** "  # a visible line, `markers.SCRIPT_LINE` reads it (#3474)
 ALERT_LABELS = ("type: maintenance", "priority: P2")
 MAIN_LABELS = ("type: bug", "priority: P1")  # a red main is a defect, and backlog.py orders it first (#1431)
 SHORT_SHA = 12  # the commit as an issue title names it
@@ -471,6 +615,11 @@ def alert_body(workflow: str, results: dict, run_url: str) -> str:
         f"The scheduled `{workflow}` run opened this issue and keeps it current.")
 
 
+MAIN_WANT = "every session installs and builds on a validated commit"
+# What a red run on the landing branch costs, for a workflow that does not validate (#2241).
+MAIN_WANTS = {"Deploy": "the live site serves the newest commit on {}, never an older build in silence"}
+
+
 def main_body(workflow: str, sha: str, results: dict, run_url: str, bisect: str = "", failed: list[str] | None = None,
               branch: str = "main") -> str:
     """A red run on the default branch: its marker, which backlog.py orders first, and the commit (#1431).
@@ -482,7 +631,7 @@ def main_body(workflow: str, sha: str, results: dict, run_url: str, bisect: str 
         found += "\n\nFailed suites: " + ", ".join(f"`{_safe(suite)}`" for suite in suites) + "."
     return alert_text(
         ON_MAIN.format(workflow, branch),
-        f"As the owner, I want `{workflow}` on {branch} green, so that every session installs and builds on a validated commit.",
+        f"As the owner, I want `{workflow}` on {branch} green, so that " + MAIN_WANTS.get(workflow, MAIN_WANT).format(branch) + ".",
         f"`{workflow}` ended red on {branch} at `{_safe(sha)}`: {run_url}{found}", results,
         f"A new commit on {branch} makes the run green, and this issue closes on its own.",
         f"Read the failed step's log first, then fix it with a new commit on {branch}, never a rewrite of history.",
@@ -558,7 +707,7 @@ def _gh(*args: str, stdin: str | None = None) -> str:
 
 
 def load_verdict(path: Path, root: Path):
-    """body -> verdict, from Skill Deck's `runs_rule.py` at `path` over the checkout `root` (#1659). Only a
+    """body -> its `runs:` or `needs:` labels, from Skill Deck's `runs_rule.py` at `path` over the checkout `root` (#1659). Only a
     checkout that holds the rule passes it, so this asset stays self-contained in every other repository."""
     sys.path.insert(0, str(path.resolve().parent))
     import importlib.util
@@ -566,7 +715,11 @@ def load_verdict(path: Path, root: Path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     checker = module.Checker(root)
-    return lambda body: checker.body_verdict(body, set())
+
+    def labels(body: str) -> list[str]:
+        verdict = checker.body_verdict(body, set())
+        return ["runs: cloud"] if verdict == "cloud" else module.body_needs(body) if verdict == "mac" else []
+    return labels
 
 
 def sync(results: list[dict], repo: str, dry_run: bool, verdict=None) -> int:
@@ -587,18 +740,19 @@ def sync(results: list[dict], repo: str, dry_run: bool, verdict=None) -> int:
         print(f"{'would ' if dry_run else ''}{action['action']} {target} for {action['id']}")
         if dry_run:
             continue
-        runs = RUNS.get(verdict(action["body"])) if verdict and action["action"] != "close" else None
-        runs = [runs] if runs in existing else []
+        runs = [label for label in verdict(action["body"]) if label in existing] if verdict and action["action"] != "close" else []
         if action["action"] == "create":
             wanted = labels + [sizes[action["id"]]] * (sizes[action["id"]] in existing) + runs
             flags = [part for label in wanted for part in ("--label", label)]
             _gh("issue", "create", "--repo", repo, "--title", action["title"], "--body-file", "-", *flags, stdin=action["body"])
         elif action["action"] == "edit":
             size = sizes[action["id"]]
-            wanted = labels + [size] * (size in existing) + runs
-            # One effort: a moved count replaces the old size instead of adding a second (#808); one runs: (#1659).
+            held_priority = any(name.startswith("priority: ") for name in held.get(action["number"], ()))
+            # A priority set on the issue stays its only one (#2900).
+            wanted = [label for label in labels if not (held_priority and label.startswith("priority: "))] + [size] * (size in existing) + runs
+            # One effort: a moved count replaces the old size instead of adding a second (#808); one place to run (#1659).
             stale = sorted(name for name in held.get(action["number"], ())
-                           if (name.startswith("effort: ") and name != size) or (runs and name in RUNS.values() and name not in runs))
+                           if (name.startswith("effort: ") and name != size) or (runs and name.startswith(RUNS) and name not in runs))
             flags = [part for label in wanted for part in ("--add-label", label)]
             flags += [part for label in stale for part in ("--remove-label", label)]
             _gh("issue", "edit", str(action["number"]), "--repo", repo, "--title", action["title"], "--body-file", "-", *flags, stdin=action["body"])
@@ -635,7 +789,7 @@ def main(argv: list[str] | None = None) -> int:
     source.add_argument("--report", type=Path, help="a report written by check --output")
     source.add_argument("--discover", type=Path, help="Skill Deck's discover.py --json report")
     sync_parser.add_argument("--dry-run", action="store_true", help="print the issue changes and make none")
-    sync_parser.add_argument("--runs-rule", type=Path, help="Skill Deck's runs_rule.py: label each issue runs: cloud or mac (#1659)")
+    sync_parser.add_argument("--runs-rule", type=Path, help="Skill Deck's runs_rule.py: label each issue runs: cloud or needs: (#1659)")
     alert_parser = commands.add_parser("alert")
     alert_parser.add_argument("--repo", required=True, help="OWNER/NAME of the repository that gets the issue")
     alert_parser.add_argument("--workflow", required=True, help="the workflow's name")
