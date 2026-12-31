@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { testBrowser } from './test-browser.mjs';
+
 const CANDIDATES = [
   process.env.BROWSER_PATH,
   '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
@@ -16,7 +18,10 @@ export const browserPath = CANDIDATES.find((path) => existsSync(path));
 
 export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = [], profile: reuseProfile, exitLimitMs = 5000 }) {
   const profile = reuseProfile ?? mkdtempSync(join(tmpdir(), 'trickle-tabs-profile-'));
-  const child = spawn(browserPath, [
+  // Through Workbench's launcher where it is installed: its start limit covers the wait for a free place.
+  const { executablePath, args, timeout: startLimitMs = 10_000 } = testBrowser(browserPath);
+  const child = spawn(executablePath, [
+    ...args,
     '--headless=new',
     `--user-data-dir=${profile}`,
     `--remote-debugging-port=${port}`,
@@ -39,7 +44,9 @@ export async function launch({ extensionDir, startUrl, port = 9333, extraArgs = 
   const exited = new Promise((resolve) => child.once('exit', resolve));
 
   let info;
-  for (let i = 0; i < 40 && !info; i++) {
+  let ended = false;
+  void exited.then(() => { ended = true; });
+  for (const limit = Date.now() + startLimitMs; Date.now() < limit && !info && !ended;) {
     await sleep(250);  // timing-independent: the poll interval of a bounded wait for the DevTools port
     info = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => null);
   }
